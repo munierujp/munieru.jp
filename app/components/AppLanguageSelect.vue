@@ -27,9 +27,10 @@
 </template>
 
 <script setup lang="ts">
-/** 言語別URLを通常のページ読み込みで開き、ホーム画面用のManifestも読み直す。 */
+/** 言語別URLへのリンクを表示し、エラー画面では通常のページ読み込みで復帰する。 */
 const { locale, locales, localeProperties, t } = useI18n()
 const switchLocalePath = useSwitchLocalePath()
+const error = useError()
 const items = computed(() => locales.value.map(language => ({
   label: language.name,
   // 言語名をページの言語ではなく、その言語の発音で読み上げるための指定。
@@ -37,8 +38,7 @@ const items = computed(() => locales.value.map(language => ({
   to: switchLocalePath(language.code),
   // Nuxt UIによる現在の言語への再変換を止める。
   locale: false,
-  // SPA遷移では追加用のManifestが最初の言語のまま残るブラウザがあるため、HTMLごと読み込む。
-  external: true,
+  external: Boolean(error.value),
   active: language.code === locale.value
 })))
 </script>
