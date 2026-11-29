@@ -1,11 +1,12 @@
 /**
- * neostandard・Nuxtの規約と、コメント・翻訳辞書のチェックを組み合わせる。
+ * neostandard・Nuxtの規約と、バグ候補・コメント・翻訳辞書のチェックを組み合わせる。
  */
 import withNuxt from './.nuxt/eslint.config.mjs'
 import { neostandard } from 'neostandard'
 import eslintComments from '@eslint-community/eslint-plugin-eslint-comments/configs'
 import tsdoc from 'eslint-plugin-tsdoc'
 import jsdoc from 'eslint-plugin-jsdoc'
+import sonarjs from 'eslint-plugin-sonarjs'
 import vue from 'eslint-plugin-vue'
 import vueI18n from '@intlify/eslint-plugin-vue-i18n'
 import * as jsoncParser from 'jsonc-eslint-parser'
@@ -15,6 +16,16 @@ export default withNuxt(
   { ignores: ['**/*.{yaml,yml}'] },
   // 無制限の無効化や無効化・再有効化の対応ミスは、公式の推奨設定で検出する。
   eslintComments.recommended,
+  {
+    // バグ候補と複雑度は公式推奨設定で検査し、既存のJS・TS・Vueパーサーを維持する。
+    ...sonarjs.configs.recommended,
+    files: ['**/*.{js,mjs,cjs,ts,mts,cts,vue}'],
+    rules: {
+      ...sonarjs.configs.recommended.rules,
+      // 同じ文字列でも意味や変更理由が異なるため、文字列の重複だけでは共通化しない。
+      'sonarjs/no-duplicate-string': 'off'
+    }
+  },
   {
     // Nuxtの解析設定より後に、翻訳JSONのメッセージ検査に必要なパーサーを指定する。
     files: ['i18n/locales/*.json'],
