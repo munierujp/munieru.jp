@@ -89,9 +89,13 @@ export default defineNuxtConfig({
   nitro: {
     preset: 'static',
     prerender: {
-      // 404画面はクライアントで描画するため、そこで使う画像だけは明示して静的生成する。
-      // app/error.vueの144px表示・1倍/2倍密度と、image.qualityの指定に合わせる。
-      routes: ['/', '/en/', '/_ipx/f_webp&q_100&s_144x144/404.png', '/_ipx/f_webp&q_100&s_288x288/404.png']
+      routes: [
+        '/', '/en/',
+        // Manifestはアンカーリンクから検出されないため、言語別に静的生成する。
+        '/manifest/ja.webmanifest', '/manifest/en.webmanifest',
+        // クライアント描画の404画像を、app/error.vueの144px・1倍/2倍とimage.qualityに合わせて生成する。
+        '/_ipx/f_webp&q_100&s_144x144/404.png', '/_ipx/f_webp&q_100&s_288x288/404.png'
+      ]
     }
   }
 })

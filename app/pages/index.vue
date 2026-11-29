@@ -41,6 +41,10 @@ useSeoMeta({
   twitterImageAlt: imageAlt
 })
 useHead(localeHead)
+// ホーム画面用の名前・起動先も、ページの言語と切り替え操作に合わせる。
+useHead(() => ({
+  link: [{ rel: 'manifest', href: `/manifest/${locale.value}.webmanifest` }]
+}))
 // WebSiteと翻訳関係はモジュールに任せ、プロフィールページと人物情報を定義する。
 useSchemaOrg([
   defineWebPage({

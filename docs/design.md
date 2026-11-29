@@ -139,6 +139,17 @@ IPXの生成URLには元画像の拡張子が残るため、NetlifyではWebPの
 - 構造化データはモジュールの標準設定を使い、本番では各URLの初期HTMLへ出力します。画面内で言語を切り替えてもJSON-LDは更新せず、対応するURLを直接取得した際にその言語のデータを返します。
 - 公開URLは`BASE_URL`から`i18n.baseUrl`へ指定し、Nuxt Site Configの標準連携で共有します。`site.url`には重複して指定しません。SEO用の画像の絶対URLはNuxt Site Configの`withSiteUrl()`で組み立て、ページの正規URLはNuxt I18nへ任せます。
 
+## ホーム画面用の名前
+
+ホーム画面への追加用には、日本語「ムニエル」、英語「Munieru」を使います。検索・共有用のタイトルとヘッダーのサイト名は変更しません。
+トップページの`useHead()`で、現在の言語に対応する`/manifest/ja.webmanifest`または`/manifest/en.webmanifest`を登録します。画面内の言語切り替えにも追従します。
+
+名前は`i18n/locales/*.json`の`site.name`を再利用し、`server/routes/manifest/[file].get.ts`でManifestの`name`・`short_name`へ設定します。`nuxt.config.ts`の`nitro.prerender.routes`で日英を静的生成するため、公開時のサーバー処理は不要です。起動先の`start_url`は日本語`/`・英語`/en/`、`display`は`browser`とし、既存の192pxアイコンを使います。
+
+[Web App Manifest](https://web.dev/learn/pwa/web-app-manifest)を標準の設定方法として使います。iOS独自のタイトル用メタタグは、実機で互換対応の必要性を確認してから検討します。iOS 26以降は追加時の「Webアプリとして開く」を利用者が選択でき、起動方法はその選択にも従います（[WebKitの説明](https://webkit.org/blog/17333/webkit-features-in-safari-26-0/)）。
+
+変更時は生成HTMLのManifestリンクとJSONの名前・言語・起動先、既存のタイトル・OGP・canonical・hreflangを確認します。実機ではiOS Safari・Android Chromeから日英それぞれを新規追加し、追加時の名前・アイコン下の省略・起動先を確認します。OS・ブラウザ・端末・表示設定と、iOSの「Webアプリとして開く」の選択を記録し、未確認の条件は確認済みと扱いません。
+
 ## 存在しないURL
 
 存在しないURLは、URLを変えずに404画面を表示します。`app/error.vue`が`UApp`・共通ヘッダー・`UError`・共通フッターを配置し、表示中の言語だけで案内します。`UError`は標準で`main`を出力し、サイト名の`h1`に続くエラー見出しは`h2`にします。表示用データにも実際のステータスを保持し、「404エラー」と重複する数値だけの表示は`ui.statusCode`で隠します。戻るボタンは1個とし、文言はNuxt UI標準の翻訳に任せます。`UError`標準のエラー解除・遷移機能で各言語のトップへ戻します。予期しないエラーでも内部の詳細を公開せず、汎用の案内を表示します。
