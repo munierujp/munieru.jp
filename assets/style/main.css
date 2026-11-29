@@ -11,4 +11,14 @@
     /* 長いURLや連続文字が文節・単語単位では収まらない場合に、はみ出しを防ぐ。 */
     overflow-wrap: anywhere;
   }
+
+  /* 日本語と英数字の間に自動アキを設け、英語ページ内の日本語原題も対象にする。 */
+  :where(:lang(ja)) {
+    text-autospace: normal;
+  }
+
+  /* 日本語から継承する英語の要素と、日付の表示は従来の文字間を維持する。 */
+  :where(:lang(en), time) {
+    text-autospace: no-autospace;
+  }
 }
