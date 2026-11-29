@@ -1,7 +1,7 @@
 <template>
   <UDropdownMenu
     :items="items"
-    :ui="{ content: 'min-w-40' }"
+    :ui="{ content: 'min-w-40', item: 'text-base' }"
   >
     <UButton
       square
