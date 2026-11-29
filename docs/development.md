@@ -193,7 +193,7 @@ npm run lint:eslint -- --fix
 
 認知的複雑度（`cognitive-complexity`、既定の閾値15）、同じ実装の関数（`no-identical-functions`）、重複した分岐や疑わしい条件式などを、推奨ルール・既定の閾値で検査します。ESLint・TypeScriptと一部の検査が重複しますが、ルールを個別に列挙・再構成せず、推奨設定を基本にします。指標を下げることだけを目的に関数を分割しません。
 
-例外は`sonarjs/no-duplicate-string: 'off'`です。同じ文字列でも意味や変更理由が異なるため、文字列の重複だけを理由に共通化しません。それ以外のルールは推奨設定を維持します。
+推奨設定では無効な`no-duplicate-string`だけは`error`で追加し、定数化による変更漏れを防ぎます。閾値などのオプションは既定値を使います。同じ文字列でも意味や変更理由が異なり、共通化が不自然になる場合は、該当箇所に理由とルール名を記載した最小範囲のdisableコメントを使います。それ以外のルールは推奨設定を維持します。
 
 ESLintでは型情報を使う解析を有効にしていません。[SonarJS公式説明](https://github.com/SonarSource/SonarJS/blob/master/packages/analysis/src/jsts/rules/README.md)で型情報が必要とされる正規表現検査などは、推奨設定に含まれていても十分な検出を保証しません。型の整合性は引き続き`npm run typecheck`で検査しますが、SonarJSの型情報を使う検査の代わりにはなりません。現状の規模では型付きlintの設定・実行負担を増やさず、必要になった時点で検討します。
 

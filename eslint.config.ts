@@ -22,8 +22,8 @@ export default withNuxt(
     files: ['**/*.{js,mjs,cjs,ts,mts,cts,vue}'],
     rules: {
       ...sonarjs.configs.recommended.rules,
-      // 同じ文字列でも意味や変更理由が異なるため、文字列の重複だけでは共通化しない。
-      'sonarjs/no-duplicate-string': 'off'
+      // 推奨設定では無効な文字列の重複検査も追加し、定数化による変更漏れを防ぐ。
+      'sonarjs/no-duplicate-string': 'error'
     }
   },
   {
