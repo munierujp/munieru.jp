@@ -34,7 +34,7 @@
 - 配置・余白・文字サイズ・レスポンシブ: 各コンポーネントのTailwindクラス。カードは`UPageCard`の標準スロットとスタイルを使い、画像寸法や補助リンクの重なりだけを各コンポーネントで調整します。
 - 配色: `app/app.config.ts`の`ui.colors`でNuxt UI標準のcyan・zincを選びます。背景色・文字色の具体値は独自定義しません。
 - ページ幅・左右の余白: Nuxt UI標準の`UContainer`を使います。本文フォントは`nuxt.config.ts`の`app.head.bodyAttrs`で指定し、本文の行間はTailwind標準の1.5を使います。部品ごとの行間は各コンポーネントで調整し、背景・文字色はNuxt UIの標準スタイルへ任せます。
-- スタイルの入口: `assets/style/main.css`はTailwind・Nuxt UIのimportだけです。リセットはPreflight、カード全体の主リンクは`UPageCard`を使います。
+- スタイルの入口: `assets/style/main.css`はTailwind・Nuxt UIのimportと共通の折り返し設定です。リセットはPreflight、カード全体の主リンクは`UPageCard`を使います。
 - ファビコン・サイトの静的生成: `nuxt.config.ts`
 - OGP画像の描画: `scripts/generate-ogp.ts`（Takumiの公式Node APIでPNGへ直接出力。通常のサイトビルドから分離）
 
@@ -108,6 +108,8 @@ HTMLをJavaScript文字列として編集する必要はありません。
 本文・見出しには端末に搭載されたフォントを使います。`nuxt.config.ts`の`app.head.bodyAttrs`で`Hiragino Sans`・`Yu Gothic`・`system-ui`・`sans-serif`の順に指定しています。ウェブフォントの取得や配信は行いません。
 
 書体・文字幅・改行位置は端末によって異なります。文字サイズと行間、折り返せるレイアウトで読みやすさを保ちます。本文や各部の配置はコンポーネントのTailwindクラス、部品の外観は`app/app.config.ts`のテーマで調整します。
+
+共通の折り返しは`assets/style/main.css`のbaseレイヤーで`html`に`word-break: auto-phrase`と`overflow-wrap: anywhere`を指定し、子要素へ継承します。ブラウザーが各要素の`lang`に応じて日本語の文節を判定し、英語ページ内の日本語原題にも適用します。英語には通常の単語単位の折り返しを使います。未対応ブラウザーでは`auto-phrase`を無視して通常の折り返しを維持し、長いURL・連続文字などが幅に収まらない場合は`anywhere`で途中改行を許容します。ブラウザーの実験フラグや追加のJavaScript依存は使いません。自動判定なので固有名詞の途中改行を完全には防ぎません。既存の`text-balance`・`text-pretty`や、ボタンなどの改行抑止は維持します。[Chromeの文節改行の説明](https://developer.chrome.com/blog/css-i18n-features?hl=ja)を参照してください。
 
 ## 画像の最適化
 

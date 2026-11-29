@@ -2,3 +2,13 @@
 @import 'tailwindcss';
 /* stylelint-disable-next-line import-notation -- Nuxt UI公式例の文字列importを維持する。 */
 @import '@nuxt/ui';
+
+@layer base {
+  html {
+    /* langに応じて日本語の文節を判定する。未対応ブラウザーは通常の折り返しを使う。 */
+    word-break: auto-phrase;
+
+    /* 長いURLや連続文字が文節・単語単位では収まらない場合に、はみ出しを防ぐ。 */
+    overflow-wrap: anywhere;
+  }
+}
