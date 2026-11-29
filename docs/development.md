@@ -24,7 +24,7 @@ npm run prepare
 
 ## npm scriptsの説明
 
-`npm run about`で説明コマンドの使い方を、`npm run about:lint`や`npm run about:generate:ogp`で各スクリプトの用途・前提条件を表示できます。`package.json`では、対象スクリプトの直前に`about:<コマンド名>`を置きます。スクリプトを追加・変更するときは説明も更新してください。
+`npm run about`で説明コマンドの使い方を、`npm run about:lint`や`npm run about:generate:ogp`で各スクリプトの用途・前提条件を表示できます。`package.json`のscriptsの並び順は、`eslint-plugin-package-json`の推奨設定に従います。スクリプトを追加・変更するときは説明も更新してください。
 
 ## ローカル開発
 
@@ -207,7 +207,7 @@ npm run lint:js -- --fix
 
 推奨ルールでフィールドの型・値、依存区分間の重複、peerDependenciesと関連フィールドの整合などを検査します。`private: true`のサイトに公開用フィールドを要求しないよう、`settings.packageJson.enforceForPrivate: false`を指定します。記載済みフィールドの妥当性検査は維持します。
 
-推奨設定に含まれる`sort-collections`は、依存関係4区分の名前順だけを検査します。scriptsは本ガイドの「説明→コマンド」の組を維持するため対象外とし、`stylistic`プリセットも追加しません。完全固定は推奨設定に含まれないため、`restrict-dependency-ranges`の`rangeType: 'pin'`を追加し、手編集で混入したsemver範囲（`^`・`~`・`*`・比較演算子など）も検出します。このルールはdist-tagや`file:`などの非semver指定を対象にしないため、それらの禁止までは追加しません。
+推奨設定に含まれる`sort-collections`は上書きせず、scriptsを含む既定の対象を検査します。scriptsはpre・postなどのライフサイクルを考慮した並び順に従い、`about:*`を対応するコマンドの直前に置く独自の配置は設けません。`stylistic`プリセットは追加しません。完全固定は推奨設定に含まれないため、`restrict-dependency-ranges`の`rangeType: 'pin'`を追加し、手編集で混入したsemver範囲（`^`・`~`・`*`・比較演算子など）も検出します。このルールはdist-tagや`file:`などの非semver指定を対象にしないため、それらの禁止までは追加しません。
 
 安定版は`jsonc-eslint-parser`を使うため、汎用JSON検査の`@eslint/json`とは別のESLint実行を維持します。`@eslint/json`向けの実験的エントリーポイントは使いません。`lint:json`は引き続きpackage.jsonのJSON構文・重複キーなどを検査し、`lockfile-lint`はpackage-lock.jsonの取得先・HTTPS・SHA-512などを検査します。依存パッケージの脆弱性・公開後の待機日数や、ロックファイルとの一致をこのプラグインで検証するものではありません。
 
