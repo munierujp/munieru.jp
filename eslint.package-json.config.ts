@@ -14,10 +14,6 @@ export default defineConfig(
     settings: {
       // npmへ公開しないサイトには、公開用フィールドの記載を要求しない。
       packageJson: { enforceForPrivate: false }
-    },
-    rules: {
-      // npmのsave-exact設定に加え、手編集したsemver範囲にも完全固定を要求する。
-      'package-json/restrict-dependency-ranges': ['error', { rangeType: 'pin' }]
     }
   }
 )

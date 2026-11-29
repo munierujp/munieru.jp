@@ -16,7 +16,7 @@
     "about:lint:js": "echo \"ESLintを用いてJavaScript・TypeScript・Vue・翻訳辞書を検査します。警告も失敗として扱います。\"",
     "about:lint:json": "echo \"ESLint公式の@eslint/jsonを用いてJSON・JSONCの構文と重複キーなどを検査します。警告も失敗として扱います。Nuxtの準備は不要です。\"",
     "about:lint:lockfile": "echo \"lockfile-lintでpackage-lock.jsonの取得先・名前・SHA-512を検査します。Nuxtの準備は不要です。\"",
-    "about:lint:package-json": "echo \"ESLintを用いてpackage.json固有のフィールド・依存関係・バージョン固定を検査します。Nuxtの準備は不要です。\"",
+    "about:lint:package-json": "echo \"ESLintを用いてpackage.json固有のフィールド・依存関係を検査します。Nuxtの準備は不要です。\"",
     "about:lint:secrets": "echo \"Secretlintを用いてリポジトリ内のファイルに秘密情報が含まれていないか検査します。\"",
     "about:prepare": "echo \"Nuxtの生成ファイルと型定義を準備します。npm ciの後に明示的に実行します。\"",
     "about:preview": "echo \"生成済みの静的サイトをローカルで配信します。先にnpm run generateを実行してください。\"",

@@ -207,11 +207,11 @@ npm run lint:js -- --fix
 
 推奨ルールでフィールドの型・値、依存区分間の重複、peerDependenciesと関連フィールドの整合などを検査します。`private: true`のサイトに公開用フィールドを要求しないよう、`settings.packageJson.enforceForPrivate: false`を指定します。記載済みフィールドの妥当性検査は維持します。
 
-推奨設定に含まれる`sort-collections`は上書きせず、scriptsを含む既定の対象を検査します。scriptsはpre・postなどのライフサイクルを考慮した並び順に従い、`about:*`を対応するコマンドの直前に置く独自の配置は設けません。`stylistic`プリセットは追加しません。完全固定は推奨設定に含まれないため、`restrict-dependency-ranges`の`rangeType: 'pin'`を追加し、手編集で混入したsemver範囲（`^`・`~`・`*`・比較演算子など）も検出します。このルールはdist-tagや`file:`などの非semver指定を対象にしないため、それらの禁止までは追加しません。
+推奨設定に含まれる`sort-collections`は上書きせず、scriptsを含む既定の対象を検査します。scriptsはpre・postなどのライフサイクルを考慮した並び順に従い、`about:*`を対応するコマンドの直前に置く独自の配置は設けません。`stylistic`プリセットは追加しません。追加ルールやルールの上書きは設けず、必要性が生じた場合に個別に検討します。依存の完全固定は既存の`save-exact=true`でインストール時に指定し、手編集されたバージョン範囲を禁止する追加検査は行いません。
 
 安定版は`jsonc-eslint-parser`を使うため、汎用JSON検査の`@eslint/json`とは別のESLint実行を維持します。`@eslint/json`向けの実験的エントリーポイントは使いません。`lint:json`は引き続きpackage.jsonのJSON構文・重複キーなどを検査し、`lockfile-lint`はpackage-lock.jsonの取得先・HTTPS・SHA-512などを検査します。依存パッケージの脆弱性・公開後の待機日数や、ロックファイルとの一致をこのプラグインで検証するものではありません。
 
-採用APIとオプションは[公式の導入説明](https://eslint-plugin-package-json.dev/getting-started/)・[sort-collections](https://eslint-plugin-package-json.dev/rules/sort-collections/)・[restrict-dependency-ranges](https://eslint-plugin-package-json.dev/rules/restrict-dependency-ranges/)を参照してください。
+採用APIとオプションは[公式の導入説明](https://eslint-plugin-package-json.dev/getting-started/)・[sort-collections](https://eslint-plugin-package-json.dev/rules/sort-collections/)を参照してください。
 
 ### バグ候補・複雑度の検査
 
