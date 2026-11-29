@@ -91,12 +91,12 @@ Deploy Previewの検索除外は、[Netlifyが標準で付与する`X-Robots-Tag
 
 PR・既定ブランチ（master）へのpush・手動実行で、以下のチェックをそれぞれ実行します。
 
-- `.github/workflows/lint-js.yml`・`lint-secrets.yml`・`lint-css.yml`・`lint-html.yml`・`lint-lockfile.yml`・`lint-json.yml`: 検査ごとに独立して実行
+- `.github/workflows/eslint.yml`・`secretlint.yml`・`stylelint.yml`・`markuplint.yml`・`lockfile-lint.yml`: ツールごとに独立して実行。ESLintはコード・翻訳検査とJSON汎用検査を別ステップで実行
 - `.github/workflows/typecheck.yml`: TypeScriptの型チェック
 - `.github/workflows/actionlint.yml`: GitHub Actionsの定義を静的検査
 
 actionlint以外の各ワークフローは`.nvmrc`のNode.jsを使い、`npm ci`を先に実行します。
-このうち`lint-lockfile.yml`・`lint-json.yml`はNuxtに依存しないため準備を省略し、それ以外は`npm run prepare`も実行します。
+このうち`lockfile-lint.yml`はNuxtに依存しないため準備を省略し、それ以外は`npm run prepare`も実行します。
 リポジトリを参照するActionsは完全なコミットSHAで固定し、コメントに完全なリリースバージョンを記載します。Dockerイメージはバージョンとdigestで固定します。権限は`contents: read`のみです。
 公開はNetlify、依存更新はRenovateで行います。
 
@@ -171,7 +171,7 @@ Nuxt本体は生成されたTSConfigを使用し、ツール用の`tsconfig.tool
 
 ## 検査コマンドの命名
 
-`lint:*`は使用ツールではなく検査対象で名前を揃え、実際のツールと対象範囲は`about:lint:*`で確認できます。`npm run lint`で全6種類を順番に実行します。GitHub Actionsのワークフロー・ジョブ・検査ステップの表示名も`lint:js`などのコマンド名に揃えます。ファイル名は`lint-js.yml`、ジョブIDは`lint-js`のように、コマンド名のコロンをハイフンに置き換えます。
+`lint:*`は検査対象で名前を揃え、実際のツールと対象範囲は`about:lint:*`で確認できます。`npm run lint`で全6種類を順番に実行します。READMEのバッジとGitHub Actionsのワークフロー名・ファイル名・ジョブIDは、`eslint`・`stylelint`などのツール名に揃えます。検査ステップ名には`lint:js`などのnpm scripts名を使い、対象を区別します。
 
 | コマンド | 検査対象 | ツール |
 | --- | --- | --- |
@@ -265,7 +265,7 @@ ESLint公式の[`@eslint/json`](https://github.com/eslint/json#readme)を使い�
 
 拡張子が`.json`の設定ファイルもコメントを維持します。JSONCの末尾カンマは公式の既定どおり許可しません。対象を上記に限定するため、`package-lock.json`・依存パッケージ・生成物は検査しません。ESLintが既定で探索するJSも、この設定では除外します。JSON Schemaによる設定内容や、`package.json`固有のフィールドの検証は行いません。
 
-翻訳プラグインは`jsonc-eslint-parser`のASTと`parserServices`を使い、`@eslint/json`の言語設定とは併用できません。`npm run lint:js`でコード・翻訳検査、`npm run lint:json`でJSON・JSONCの汎用検査を別々に実行します。両方とも警告を失敗として扱い、`npm run lint`にも含めます。GitHub Actionsでは`lint-js.yml`・`lint-json.yml`で独立して実行します。JSONの汎用検査はNuxtの生成ファイルを使わないため、`npm ci`後の`npm run prepare`は不要です。翻訳辞書は両方の検査対象で、静的な翻訳キー参照・メッセージ構文の検査を維持します。全言語のキー一致は引き続き保証しません。
+翻訳プラグインは`jsonc-eslint-parser`のASTと`parserServices`を使い、`@eslint/json`の言語設定とは併用できません。`npm run lint:js`でコード・翻訳検査、`npm run lint:json`でJSON・JSONCの汎用検査を別々に実行します。両方とも警告を失敗として扱い、`npm run lint`にも含めます。GitHub Actionsでは`eslint.yml`の同じジョブで、`lint:js`と`lint:json`を別ステップとして順番に実行し、依存インストールとNuxtの準備を共有します。先行ステップが失敗すると後続の検査はスキップされます。JSONの汎用検査はNuxtの生成ファイルを使わないため、`npm ci`後の`npm run prepare`は不要です。翻訳辞書は両方の検査対象で、静的な翻訳キー参照・メッセージ構文の検査を維持します。全言語のキー一致は引き続き保証しません。
 
 ## lockfile-lint
 
@@ -281,7 +281,7 @@ npm run lint:lockfile
 
 検査はlockfile-lintの標準機能だけで行い、独自の補助スクリプトは追加しません。取得先の`resolved`自体が欠落したエントリーではホスト・HTTPS・名前の検査が省略されるため、取得先の存在は保証しません。厳密モードによるSHA-512の要求は維持し、取得先・ハッシュを持たない同梱依存は同梱元の宣言・SHA-512で検査します。`integrityExclude`による個別の検査除外は追加しません。
 
-`npm run lint`の先頭と、GitHub Actionsの`lint-lockfile.yml`で同じコマンドを実行します。Nuxtの生成ファイルを使わないため、この検査だけなら`npm ci`後の`npm run prepare`は不要です。
+`npm run lint`の先頭と、GitHub Actionsの`lockfile-lint.yml`で同じコマンドを実行します。Nuxtの生成ファイルを使わないため、この検査だけなら`npm ci`後の`npm run prepare`は不要です。
 
 検査対象はlockfileのメタ情報です。ダウンロードした配布物とハッシュの照合はnpmが行い、既知の脆弱性の検査は`npm audit`が担当します。公式レジストリ内の悪意あるパッケージを判別するものではなく、CIでの`npm ci`による取得も事前に防ぎません。
 
@@ -295,7 +295,7 @@ npm run lint:secrets
 
 作業ツリー内のファイルを対象とし、隠しファイルもチェックします。`.gitignore`の対象（依存関係・生成物・`.env`など）とGitの管理データは対象外です。Gitの過去の履歴はスキャンしません。
 v14では組み込みの除外・`.gitignore`・`.secretlintignore`・`--secretlintignore`の除外がそれぞれ適用され、いずれかで除外されたファイルは検査しません。`!`による再追加は同じ種類のignoreファイル内だけで有効です。現在は`.secretlintignore`や追加のignore指定を使っていません。
-GitHub Actionsの`lint-secrets.yml`でも独立して実行します。指摘内容は既定のマスク表示を使い、誤検出があれば該当箇所だけを調整します。
+GitHub Actionsの`secretlint.yml`でも独立して実行します。指摘内容は既定のマスク表示を使い、誤検出があれば該当箇所だけを調整します。
 
 ## Stylelint
 
@@ -308,7 +308,7 @@ npm run lint:css -- --fix
 
 `-- --fix`を渡すと自動修正できる指摘を修正します。ルールは標準設定のまま使います。Tailwind CSS・Nuxt UI公式例の文字列`@import`を維持するため、各importの直前に理由付きの`stylelint-disable-next-line import-notation`を置きます。
 Vueコンポーネント内には現在`<style>`がないため、CSSファイルだけが対象です。今後Vue内にCSSを書く場合は、Vue用の構文解析設定と対象ファイルを追加してください。
-GitHub Actionsの`lint-css.yml`でも実行します。
+GitHub Actionsの`stylelint.yml`でも実行します。
 
 ## markuplint
 
@@ -318,7 +318,7 @@ Vue用の公式推奨設定`markuplint:recommended-vue`と`@markuplint/vue-parse
 npm run lint:html
 ```
 
-警告も失敗として扱い、GitHub Actionsの`lint-html.yml`でも実行します。JavaScript・TypeScriptやVueコードのチェックはESLintが担当します。
+警告も失敗として扱い、GitHub Actionsの`markuplint.yml`でも実行します。JavaScript・TypeScriptやVueコードのチェックはESLintが担当します。
 カスタムコンポーネントを展開した最終HTMLの検証は行いません。
 
 `list-style: none`を指定したリストがSafariでもリストとして読み上げられるよう、`ul`の`role="list"`は維持しています。使用中のMarkuplintは行単位のdisableコメントに対応していないため、`nodeRules`で`ul[role="list"]`に限り、暗黙のroleと重複するという指摘を除外します（[MDNの説明](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/list-style#accessibility)）。
