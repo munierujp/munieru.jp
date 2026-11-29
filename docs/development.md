@@ -123,7 +123,7 @@ npm run typecheck
 ```
 
 Nuxtが生成する設定を使い、Vueのテンプレート・props・共通処理・Nuxt設定をチェックします。
-型チェック用の開発依存はTypeScript 6.0.3・vue-tsc 3.3.14・Node.js 26用の型定義です。TypeScript 7は現在のvue-tscでは起動できないため採用していません。
+型チェック用の開発依存はTypeScript 6.0.3・vue-tsc 3.3.14・Node.js 26用の型定義です。TypeScriptの更新制約と解除条件は、後述の「npm設定」にまとめています。
 `scripts/*.ts`はNode.js 26の標準TS対応で実行します。`tsconfig.tools.json`では`@tsconfig/bases/node26`・`@tsconfig/bases/node-ts`・`@tsconfig/bases/strictest`を重ね、配列要素の未存在・未使用変数・省略可能プロパティの扱いなども含めてスクリプト・リンター設定を検査し、GitHub Actionsでも同じ`npm run typecheck`を使います。専用ローダーがTSに対応しないSecretlintの設定は、`@ts-check`付きのJSを使います。
 
 `shared/`はNuxtが生成する共有コンテキストの設定で検査します。公開値は`shared/utils/site.ts`、OGP寸法は`shared/utils/ogp.ts`に定義し、Nuxt設定とOGP生成スクリプトでも共有します。
@@ -325,7 +325,11 @@ npm run lint:markuplint
 `.npmrc` ではインストール時のスクリプト実行抑止、バージョン固定、対応npmでの公開後7日間の待機を設定しています。
 `min-release-age` が適用されるかは使用するnpmの対応状況によります。
 
-TypeScriptはESLintのTypeScriptパーサーが対応する6系を使います。7系への更新時は、`typescript-eslint`のpeer dependencyの対応範囲を確認してください。
+TypeScriptは6系を使います。現在の`@typescript-eslint/parser`・`@typescript-eslint/eslint-plugin` 8.72.1のpeer dependencyは`>=4.8.4 <6.1.0`で、7系は対応範囲外です（[公式の対応範囲](https://typescript-eslint.io/users/dependency-versions/)）。vue-tsc 3.3.14も`typescript/lib/tsc`を使う実装のため、peer dependencyの`>=5.0.0`だけで7系との互換性を判断しません。
+
+[Issue #492](https://github.com/munierujp/munieru.jp/issues/492)の方針として、このリポジトリの`.github/renovate.json`に`typescript`の`allowedVersions: "<7"`を指定し、6系の更新提案を継続します。共有の`renovate-config`にはこの制約を追加しません（[Renovateの公式設定](https://docs.renovatebot.com/configuration-options/#packagerulesallowedversions)）。既存の7系更新PR [#481](https://github.com/munierujp/munieru.jp/pull/481)は、設定反映後に互換性未対応を理由としてクローズする方針です。
+
+制限の解除時は、vue-tscの7系対応とESLint関連パーサーのpeer dependencyの対応範囲を確認します。7系へ更新した状態で、`--force`や`--legacy-peer-deps`を使わずに`npm ci`・`npm run prepare`・`npm run typecheck`・`npm run lint`・`npm run generate`が成功することを確認し、Renovateの制限とこの説明を一緒に更新してください。
 Takumiは2.15.0を維持しています。2.20.0では同じヒラギノのTTCを渡しても名前の字形・文字幅が変わるため、更新時は日英のOGP画像を再生成して比較してください。
 
 ## 設定ファイル・コメントの方針
