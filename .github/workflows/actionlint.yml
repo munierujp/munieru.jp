@@ -22,13 +22,16 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # 公式推奨のスクリプトをコミットSHAで固定し、本体も指定バージョンを取得する。
+      # 公式スクリプトと本体を同じリリースから取得し、バージョンは1か所で管理する。
       - name: Download actionlint
         id: get_actionlint
         shell: bash
+        env:
+          # renovate: datasource=github-tags depName=rhysd/actionlint extractVersion=^v(?<version>\d+\.\d+\.\d+)$
+          ACTIONLINT_VERSION: 1.7.12
         run: |
-          curl --fail --silent --show-error --location https://raw.githubusercontent.com/rhysd/actionlint/914e7df21a07ef503a81201c76d2b11c789d3fca/scripts/download-actionlint.bash --output "$RUNNER_TEMP/download-actionlint.bash"
-          bash "$RUNNER_TEMP/download-actionlint.bash" 1.7.12 "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location "https://raw.githubusercontent.com/rhysd/actionlint/v${ACTIONLINT_VERSION}/scripts/download-actionlint.bash" --output "$RUNNER_TEMP/download-actionlint.bash"
+          bash "$RUNNER_TEMP/download-actionlint.bash" "$ACTIONLINT_VERSION" "$RUNNER_TEMP"
       - name: actionlint
         shell: bash
         run: ${{ steps.get_actionlint.outputs.executable }} -color

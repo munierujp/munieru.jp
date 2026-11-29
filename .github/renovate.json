@@ -1,18 +1,7 @@
 {
   "extends": [
-    "github>munierujp/renovate-config"
-  ],
-  // 公式スクリプトのSHAと本体バージョンを、同じリリースの1依存として更新する。
-  "customManagers": [
-    {
-      "customType": "regex",
-      "managerFilePatterns": ["/^\\.github/workflows/actionlint\\.yml$/"],
-      "matchStrings": [
-        "https://raw\\.githubusercontent\\.com/rhysd/actionlint/(?<currentDigest>[a-f0-9]{40})/scripts/download-actionlint\\.bash[^\\r\\n]*\\r?\\n\\s+bash \"\\$RUNNER_TEMP/download-actionlint\\.bash\" (?<currentValue>\\d+\\.\\d+\\.\\d+) "
-      ],
-      "depNameTemplate": "rhysd/actionlint",
-      "datasourceTemplate": "github-tags",
-      "extractVersionTemplate": "^v(?<version>\\d+\\.\\d+\\.\\d+)$"
-    }
+    "github>munierujp/renovate-config",
+    // コメント付きの*_VERSION環境変数を公式プリセットで更新する。
+    "customManagers:githubActionsVersions"
   ]
 }

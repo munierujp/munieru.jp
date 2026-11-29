@@ -106,7 +106,9 @@ actionlint以外の各ワークフローは`.nvmrc`のNode.jsを使い、`npm ci
 
 [公式がGitHub Actionsでの利用に推奨するダウンロードスクリプト](https://github.com/rhysd/actionlint/blob/main/docs/usage.md#use-actionlint-on-github-actions)でactionlintを取得し、ファイル指定なしの標準動作で`.github/workflows/`内の全ワークフローを検査します。actionlint自身のワークフローも対象です。Actionsの構文・式の型・ジョブ間の参照などを検査し、検出時はCIを失敗させます。Node.js・npm依存関係・Nuxtの準備は不要です。
 
-スクリプトの取得元はリリースのコミットSHA、本体は同じリリースのバージョンに固定し、ダウンロード先には`RUNNER_TEMP`を使います。スクリプトの取得に失敗した場合は、その時点で停止します。`.github/renovate.json`の`customManagers`で、取得URLのSHAと次の行の本体バージョンを1つの依存として抽出します。Renovateが`rhysd/actionlint`の正式な`vX.Y.Z`タグを参照し、バージョンと対応するコミットSHAを同じPRで更新します。更新PRでは公式リリースの内容と全ワークフローの検査結果を確認してください。取得コマンドの形式を変更する場合は、正規表現による抽出設定も合わせて確認します。
+スクリプトの取得元はリリースタグ、本体は同じリリースのバージョンに固定し、ダウンロード先には`RUNNER_TEMP`を使います。取得元タグと本体の指定には、Downloadステップの環境変数`ACTIONLINT_VERSION`を共用します。スクリプトの取得に失敗した場合は、その時点で停止します。タグは付け替え可能なため、スクリプトの内容をコミットSHAで固定する構成ではありません。
+
+`.github/renovate.json`では、Renovate公式の[`customManagers:githubActionsVersions`](https://docs.renovatebot.com/presets-customManagers/#custommanagersgithubactionsversions)を使用します。`ACTIONLINT_VERSION`直前の`renovate:`コメントで参照先とタグの形式を指定し、Renovateが`rhysd/actionlint`の正式な`vX.Y.Z`タグからバージョンを更新します。独自の抽出設定や共有プリセットは追加しません。更新PRでは公式リリースの内容と全ワークフローの検査結果を確認してください。
 
 ローカル実行は任意とし、追加ツールを通常の開発の必須条件にしないため、`npm run lint`には含めません。[公式の導入手順](https://github.com/rhysd/actionlint/blob/main/docs/install.md)に従ってactionlintを用意し、リポジトリのルートで`actionlint`を実行します。CIと揃える場合はワークフローに記載したバージョンを使用してください。ShellCheck・pyflakesは利用可能な環境で標準連携が有効になります。GitHubのUbuntuランナーにはShellCheckがプリインストールされていますが、ローカルの検査範囲は追加ツールの有無により異なります。
 
