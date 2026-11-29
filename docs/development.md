@@ -97,20 +97,20 @@ PR・既定ブランチ（master）へのpush・手動実行で、以下のチ�
 
 actionlint以外の各ワークフローは`.nvmrc`のNode.jsを使い、`npm ci`を先に実行します。
 このうち`lockfile-lint.yml`はNuxtに依存しないため準備を省略し、それ以外は`npm run prepare`も実行します。
-公式ActionsはリリースのコミットSHAで固定し、権限は`contents: read`のみです。
+リポジトリを参照するActionsは完全なコミットSHAで固定し、コメントに完全なリリースバージョンを記載します。Dockerイメージはバージョンとdigestで固定します。権限は`contents: read`のみです。
 公開はNetlify、依存更新はRenovateで行います。
 
 生成HTML・画像・配信サーバーの結合テストは[Issue #451](https://github.com/munierujp/munieru.jp/issues/451)で管理します。
 
 ### actionlint
 
-[公式がGitHub Actionsでの利用に推奨するダウンロードスクリプト](https://github.com/rhysd/actionlint/blob/main/docs/usage.md#use-actionlint-on-github-actions)でactionlintを取得し、ファイル指定なしの標準動作で`.github/workflows/`内の全ワークフローを検査します。actionlint自身のワークフローも対象です。Actionsの構文・式の型・ジョブ間の参照などを検査し、検出時はCIを失敗させます。Node.js・npm依存関係・Nuxtの準備は不要です。
+[公式ドキュメントで案内されているDockerイメージ](https://github.com/rhysd/actionlint/blob/main/docs/usage.md#use-actionlint-on-github-actions)を使い、ファイル指定なしの標準動作で`.github/workflows/`内の全ワークフローを検査します。actionlint自身のワークフローも対象です。Actionsの構文・式の型・ジョブ間の参照などを検査し、検出時はCIを失敗させます。Node.js・npm依存関係・Nuxtの準備は不要です。
 
-スクリプトの取得元はリリースタグ、本体は同じリリースのバージョンに固定し、ダウンロード先には`RUNNER_TEMP`を使います。取得元タグと本体の指定には、Downloadステップの環境変数`ACTIONLINT_VERSION`を共用します。スクリプトの取得に失敗した場合は、その時点で停止します。タグは付け替え可能なため、スクリプトの内容をコミットSHAで固定する構成ではありません。
+`rhysd/actionlint`のバージョンと`sha256`のdigestを固定します。タグの参照先が変更されても、digestで指定したイメージを使います。公式イメージにはShellCheck・pyflakesも含まれるため、CIではこれらの標準連携も有効です。ダウンロード用スクリプトや独自のインストール処理は追加しません。
 
-`.github/renovate.json`から参照する[共通設定](https://github.com/munierujp/renovate-config)経由で、Renovate公式の[`customManagers:githubActionsVersions`](https://docs.renovatebot.com/presets-customManagers/#custommanagersgithubactionsversions)を使用します。`ACTIONLINT_VERSION`直前の`renovate:`コメントで参照先とタグの形式を指定し、Renovateが`rhysd/actionlint`の正式な`vX.Y.Z`タグからバージョンを更新します。サイト側に公式プリセットの重複指定や独自の抽出設定は置きません。更新PRでは公式リリースの内容と全ワークフローの検査結果を確認してください。
+Renovateの標準の`github-actions`マネージャーが`uses: docker://...`を検出し、バージョンとdigestを更新します。独自の抽出設定や環境変数の注釈は不要です。[共通設定](https://github.com/munierujp/renovate-config)では、公式の`helpers:pinGitHubActionDigests`と`docker:pinDigests`でActions・Dockerイメージの固定を促します。更新PRでは公式リリースの内容・変更された参照先と全ワークフローの検査結果を確認してください。固定は、選択した配布物自体の安全性を保証するものではありません。
 
-ローカル実行は任意とし、追加ツールを通常の開発の必須条件にしないため、`npm run lint`には含めません。[公式の導入手順](https://github.com/rhysd/actionlint/blob/main/docs/install.md)に従ってactionlintを用意し、リポジトリのルートで`actionlint`を実行します。CIと揃える場合はワークフローに記載したバージョンを使用してください。ShellCheck・pyflakesは利用可能な環境で標準連携が有効になります。GitHubのUbuntuランナーにはShellCheckがプリインストールされていますが、ローカルの検査範囲は追加ツールの有無により異なります。
+ローカル実行は任意とし、`npm run lint`には含めません。[公式の導入手順](https://github.com/rhysd/actionlint/blob/main/docs/install.md)に従ってactionlintを用意し、リポジトリのルートで`actionlint`を実行します。CIと揃える場合はワークフローと同じバージョンの公式イメージを使ってください。ローカルの実行ファイルを使う場合、ShellCheck・pyflakesとの連携はこれらの導入状況により異なります。
 
 ## TypeScriptと型チェック
 
