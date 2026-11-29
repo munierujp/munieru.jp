@@ -27,10 +27,9 @@
 </template>
 
 <script setup lang="ts">
-/** 言語別URLへのリンクを表示し、エラー画面では通常のページ読み込みで復帰する。 */
+/** 言語別URLを通常のページ読み込みで開き、ホーム画面用のManifestも読み直す。 */
 const { locale, locales, localeProperties, t } = useI18n()
 const switchLocalePath = useSwitchLocalePath()
-const error = useError()
 const items = computed(() => locales.value.map(language => ({
   label: language.name,
   // 言語名をページの言語ではなく、その言語の発音で読み上げるための指定。
@@ -38,7 +37,8 @@ const items = computed(() => locales.value.map(language => ({
   to: switchLocalePath(language.code),
   // Nuxt UIによる現在の言語への再変換を止める。
   locale: false,
-  external: Boolean(error.value),
+  // iPhone Safariで最初の言語のManifestが残らないよう、HTMLごと読み込む。
+  external: true,
   active: language.code === locale.value
 })))
 </script>

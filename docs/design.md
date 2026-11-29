@@ -59,7 +59,7 @@ HTMLをJavaScript文字列として編集する必要はありません。
 
 ### ページ遷移の通知
 
-`app/app.vue`の`NuxtRouteAnnouncer`で、言語切り替えなどに伴うページタイトルの変更を支援技術へ通知します。標準の`polite`設定を使い、見た目やキーボードのフォーカスは変更しません。
+`app/app.vue`の`NuxtRouteAnnouncer`で、クライアント側のページ遷移に伴うタイトルの変更を支援技術へ通知します。標準の`polite`設定を使い、見た目やキーボードのフォーカスは変更しません。言語選択は通常のページ読み込みのため、この通知の対象にはなりません。
 
 ### フッター
 
@@ -142,11 +142,11 @@ IPXの生成URLには元画像の拡張子が残るため、NetlifyではWebPの
 ## ホーム画面用の名前
 
 ホーム画面への追加用には、日本語「ムニエル」、英語「Munieru」を使います。検索・共有用のタイトルとヘッダーのサイト名は変更しません。
-トップページの`useHead()`で、現在の言語に対応する`/manifest/ja.webmanifest`または`/manifest/en.webmanifest`を登録します。通常ページの言語選択はSPA遷移を維持します。iPhone Safariでは、日本語から英語への切り替え直後はホーム画面用の名前が日本語のまま残り、リロード後は英語になるとの実機報告があります（iOSのバージョンは未確認）。ManifestのDOM上の参照先更新と、Safariの追加用情報への反映は区別します。
+トップページの`useHead()`で、現在の言語に対応する`/manifest/ja.webmanifest`または`/manifest/en.webmanifest`を登録します。iPhone Safariでは、SPAで日本語から英語へ切り替えた直後はホーム画面用の名前が日本語のまま残り、リロード後は英語になるとの実機報告があります。Apple用タイトルメタタグの動的更新でも改善しなかったため、言語リンクはNuxt標準の`external: true`で通常のページ読み込みを行い、切り替え先のHTMLとManifestを読み直します。同一サイト内でも内部ルーターを使わず遷移させるための指定です。言語切り替え時にはページ全体を読み込み、ページ内の一時的な状態は引き継ぎません。
 
 名前は`i18n/locales/*.json`の`site.name`を再利用し、`server/routes/manifest/[file].get.ts`でManifestの`name`・`short_name`へ設定します。`nuxt.config.ts`の`nitro.prerender.routes`で日英を静的生成するため、公開時のサーバー処理は不要です。起動先の`start_url`は日本語`/`・英語`/en/`、`display`は`browser`とし、既存の192pxアイコンを使います。
 
-[Web App Manifest](https://web.dev/learn/pwa/web-app-manifest)を標準の設定方法として使い、iPhone Safari向けの互換対応として、[Appleが案内する`apple-mobile-web-app-title`](https://developer.apple.com/library/archive/documentation/AppleApplications/Reference/SafariWebContent/ConfiguringWebApplications/ConfiguringWebApplications.html)もトップページの`useSeoMeta()`で`site.name`へ設定します。メタタグは言語に追従させますが、Safariでの動的変更の採用とManifestとの優先順位は実機確認が必要です。名前の反映だけでなく、Manifestが最初の言語のまま参照されて起動先も戻らないかを確認します。iOS 26以降は追加時の「Webアプリとして開く」を利用者が選択でき、起動方法はその選択にも従います（[WebKitの説明](https://webkit.org/blog/17333/webkit-features-in-safari-26-0/)）。
+[Web App Manifest](https://web.dev/learn/pwa/web-app-manifest)を標準の設定方法として使い、効果が確認できなかった`apple-mobile-web-app-title`は追加しません。iOS 26以降は追加時の「Webアプリとして開く」を利用者が選択でき、起動方法はその選択にも従います（[WebKitの説明](https://webkit.org/blog/17333/webkit-features-in-safari-26-0/)）。
 
 変更時は生成HTMLのManifestリンクとJSONの名前・言語・起動先、既存のタイトル・OGP・canonical・hreflangを確認します。実機ではiOS Safari・Android Chromeから日英それぞれを新規追加し、追加時の名前・アイコン下の省略・起動先を確認します。OS・ブラウザ・端末・表示設定と、iOSの「Webアプリとして開く」の選択を記録し、未確認の条件は確認済みと扱いません。
 

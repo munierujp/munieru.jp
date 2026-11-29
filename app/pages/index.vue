@@ -28,8 +28,6 @@ const imageAlt = computed(() => `${config.name} / ${BASE_URL}`)
 // 通常のメタ情報とOGP・Xカードを、標準APIへまとめて登録する。
 useSeoMeta({
   title: () => config.name,
-  // iPhone Safari向けのホーム画面用の名前。ページタイトルとは分けて言語に追従させる。
-  appleMobileWebAppTitle: displayName,
   description: () => config.description,
   author: displayName,
   ogTitle: () => config.name,
@@ -43,7 +41,7 @@ useSeoMeta({
   twitterImageAlt: imageAlt
 })
 useHead(localeHead)
-// ホーム画面用の名前・起動先の指定をページの言語に合わせる。
+// ホーム画面用の名前・起動先をページの言語に合わせる。言語選択ではHTMLごと読み直す。
 useHead(() => ({
   link: [{ rel: 'manifest', href: `/manifest/${locale.value}.webmanifest` }]
 }))
