@@ -1,4 +1,4 @@
-name: lint:css
+name: lint:js
 
 on:
   pull_request:
@@ -14,8 +14,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  css:
-    name: lint:css
+  lint-js:
+    name: lint:js
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -33,5 +33,5 @@ jobs:
       # .npmrcでインストールスクリプトを無効にしているため、明示的に準備する。
       - name: Prepare Nuxt
         run: npm run prepare
-      - name: lint:css
-        run: npm run lint:css
+      - name: lint:js
+        run: npm run lint:js
