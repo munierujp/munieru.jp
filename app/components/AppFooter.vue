@@ -1,7 +1,7 @@
 <template>
   <UFooter class="text-muted">
     <small
-      class="text-xs"
+      class="text-sm"
       :lang="locale"
     >{{ t('site.copyright', { name: t('site.name') }) }}</small>
     <template #right>
