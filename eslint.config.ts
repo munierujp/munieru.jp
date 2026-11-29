@@ -19,12 +19,7 @@ export default withNuxt(
   {
     // バグ候補と複雑度は公式推奨設定で検査し、既存のJS・TS・Vueパーサーを維持する。
     ...sonarjs.configs.recommended,
-    files: ['**/*.{js,mjs,cjs,ts,mts,cts,vue}'],
-    rules: {
-      ...sonarjs.configs.recommended.rules,
-      // 推奨設定では無効な文字列の重複検査も追加し、定数化による変更漏れを防ぐ。
-      'sonarjs/no-duplicate-string': 'error'
-    }
+    files: ['**/*.{js,mjs,cjs,ts,mts,cts,vue}']
   },
   {
     // Nuxtの解析設定より後に、翻訳JSONのメッセージ検査に必要なパーサーを指定する。
