@@ -17,8 +17,8 @@
     text-autospace: normal;
   }
 
-  /* 日本語から継承する英語の要素と、日付の表示は従来の文字間を維持する。 */
-  :where(:lang(en), time) {
+  /* 英語の要素は日本語からの自動アキの継承を解除する。 */
+  :where(:lang(en)) {
     text-autospace: no-autospace;
   }
 }
