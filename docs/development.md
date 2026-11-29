@@ -93,13 +93,22 @@ PR・既定ブランチ（master）へのpush・手動実行で、以下のチ�
 
 - `.github/workflows/eslint.yml`・`secretlint.yml`・`stylelint.yml`・`markuplint.yml`・`lockfile-lint.yml`: リンターごとに独立して実行
 - `.github/workflows/typecheck.yml`: TypeScriptの型チェック
+- `.github/workflows/actionlint.yml`: GitHub Actionsの定義を静的検査
 
-各ワークフローは`.nvmrc`のNode.jsを使い、`npm ci`を先に実行します。
-`lockfile-lint.yml`はNuxtに依存しないため準備を省略し、それ以外は`npm run prepare`も実行します。
+actionlint以外の各ワークフローは`.nvmrc`のNode.jsを使い、`npm ci`を先に実行します。
+このうち`lockfile-lint.yml`はNuxtに依存しないため準備を省略し、それ以外は`npm run prepare`も実行します。
 公式ActionsはリリースのコミットSHAで固定し、権限は`contents: read`のみです。
 公開はNetlify、依存更新はRenovateで行います。
 
 生成HTML・画像・配信サーバーの結合テストは[Issue #451](https://github.com/munierujp/munieru.jp/issues/451)で管理します。
+
+### actionlint
+
+[公式がGitHub Actionsでの利用に推奨するダウンロードスクリプト](https://github.com/rhysd/actionlint/blob/main/docs/usage.md#use-actionlint-on-github-actions)でactionlintを取得し、ファイル指定なしの標準動作で`.github/workflows/`内の全ワークフローを検査します。actionlint自身のワークフローも対象です。Actionsの構文・式の型・ジョブ間の参照などを検査し、検出時はCIを失敗させます。Node.js・npm依存関係・Nuxtの準備は不要です。
+
+スクリプトの取得元はv1.7.12のコミットSHA、本体は1.7.12に固定し、ダウンロード先には`RUNNER_TEMP`を使います。スクリプトの取得に失敗した場合は、その時点で停止します。更新時は公式リリースを確認し、ワークフロー内のスクリプト取得URLのコミットSHAと本体のバージョンを合わせて手動更新し、全ワークフローの検査を確認してください。この取得方法の更新にRenovateの追加設定は用意していません。
+
+ローカル実行は任意とし、追加ツールを通常の開発の必須条件にしないため、`npm run lint`には含めません。[公式の導入手順](https://github.com/rhysd/actionlint/blob/main/docs/install.md)に従ってactionlintを用意し、リポジトリのルートで`actionlint`を実行します。CIと揃える場合は1.7.12を使用してください。ShellCheck・pyflakesは利用可能な環境で標準連携が有効になります。GitHubのUbuntuランナーにはShellCheckがプリインストールされていますが、ローカルの検査範囲は追加ツールの有無により異なります。
 
 ## TypeScriptと型チェック
 
