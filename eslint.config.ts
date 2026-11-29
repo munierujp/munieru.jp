@@ -1,5 +1,6 @@
 /**
  * neostandard・Nuxtの規約と、バグ候補・コメント・翻訳辞書のチェックを組み合わせる。
+ * JSON・JSONCの汎用検査はeslint.json.config.tsで別に実行する。
  */
 import withNuxt from './.nuxt/eslint.config.mjs'
 import { neostandard } from 'neostandard'

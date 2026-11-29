@@ -32,5 +32,7 @@ jobs:
       # .npmrcでインストールスクリプトを無効にしているため、明示的に準備する。
       - name: Prepare Nuxt
         run: npm run prepare
-      - name: eslint
-        run: npm run lint:eslint
+      - name: lint:js
+        run: npm run lint:js
+      - name: lint:json
+        run: npm run lint:json

@@ -91,7 +91,7 @@ Deploy Previewの検索除外は、[Netlifyが標準で付与する`X-Robots-Tag
 
 PR・既定ブランチ（master）へのpush・手動実行で、以下のチェックをそれぞれ実行します。
 
-- `.github/workflows/eslint.yml`・`secretlint.yml`・`stylelint.yml`・`markuplint.yml`・`lockfile-lint.yml`: リンターごとに独立して実行
+- `.github/workflows/eslint.yml`・`secretlint.yml`・`stylelint.yml`・`markuplint.yml`・`lockfile-lint.yml`: ツールごとに独立して実行。ESLintはコード・翻訳検査とJSON汎用検査を別ステップで実行
 - `.github/workflows/typecheck.yml`: TypeScriptの型チェック
 - `.github/workflows/actionlint.yml`: GitHub Actionsの定義を静的検査
 
@@ -169,6 +169,19 @@ Nuxt本体は生成されたTSConfigを使用し、ツール用の`tsconfig.tool
 
 このリポジトリでは型検査だけを行うため`noEmit`を指定します。`node-ts`の`rewriteRelativeImportExtensions`により`.ts`付きimportが許可されるので、`allowImportingTsExtensions`の個別指定は不要です。`allowJs`で型付きJS設定も検査します。ツール用の検査対象は`include`で`scripts/**/*.ts`とESLint・Stylelint・Markuplint・Secretlintの設定ファイルを明示し、プロジェクト全体の探索と個別の除外設定は使いません。対象ファイルからimportされるファイルも型検査に含まれます。Vue・Nuxt用のソースと`nuxt.config.ts`はNuxtが生成するTSConfigに任せます。新しい設定ファイルや別のツール用ディレクトリを追加したときは`include`も更新します。Nodeの直接実行時にtsconfigが読み込まれるわけではなく、これらはTypeScriptによる事前検査の設定です。
 
+## 検査コマンドの命名
+
+`lint:*`は検査対象で名前を揃え、実際のツールと対象範囲は`about:lint:*`で確認できます。`npm run lint`で全6種類を順番に実行します。READMEのバッジとGitHub Actionsのワークフロー名・ファイル名・ジョブIDは、`eslint`・`stylelint`などのツール名に揃えます。検査ステップ名には`lint:js`などのnpm scripts名を使い、対象を区別します。
+
+| コマンド | 検査対象 | ツール |
+| --- | --- | --- |
+| `lint:js` | JavaScript・TypeScript・Vueのコードと翻訳 | ESLint |
+| `lint:json` | JSON・JSONC | ESLint・@eslint/json |
+| `lint:css` | CSS | Stylelint |
+| `lint:html` | Vueテンプレートのマークアップ | Markuplint |
+| `lint:secrets` | 秘密情報 | Secretlint |
+| `lint:lockfile` | ロックファイル | lockfile-lint |
+
 ## ESLint
 
 Nuxt公式の`@nuxt/eslint`で、Vue・TypeScript・JavaScriptの推奨ルールをチェックします。
@@ -180,16 +193,16 @@ Nuxt設定の`ui.eslint: true`で、Nuxt UI公式の`@nuxt/ui/eslint`も生成�
 公式設定はVueの`class`・`:ui`と、`defineAppConfig`内のテーマのクラスを検査します。Nuxt UIの配色読み取りとクラス検査が設定を追跡できるよう、`app/app.config.ts`の`ui`は変数へ切り出さず直接記述します。配色の定義はここだけに置き、独自の解析処理や色定義の二重管理は追加しません。
 
 ```sh
-npm run lint:eslint
-npm run lint:eslint -- --fix
+npm run lint:js
+npm run lint:js -- --fix
 ```
 
-自動修正が必要な場合は`-- --fix`を渡します。専用のfixスクリプトは設けず、`npm run lint`はnpm-run-all2の`run-s`で5種類のリンターを順に実行します。JS・TSの整形はneostandardに従います。Vueテンプレートは`eslint-plugin-vue`の公式`flat/recommended`を使い、属性の順序・1行の属性数・改行・インデントを推奨設定に従って自動修正します。ページ・エラー画面などの命名に関するNuxt固有の例外を維持するため、このプリセットは`nuxt/disables/routes`の前へ追加します。ルールを個別に列挙せず、警告も`--max-warnings=0`で失敗として扱います。
+自動修正が必要な場合は`-- --fix`を渡します。専用のfixスクリプトは設けず、`npm run lint`はnpm-run-all2の`run-s`で6種類の検査を順に実行します。JS・TSの整形はneostandardに従います。Vueテンプレートは`eslint-plugin-vue`の公式`flat/recommended`を使い、属性の順序・1行の属性数・改行・インデントを推奨設定に従って自動修正します。ページ・エラー画面などの命名に関するNuxt固有の例外を維持するため、このプリセットは`nuxt/disables/routes`の前へ追加します。ルールを個別に列挙せず、警告も`--max-warnings=0`で失敗として扱います。
 表示ページは`main`をルート要素とし、Nuxtの単一ルートのルールを適用します。`app/app.vue`がヘッダー・ページ・フッターを直接配置し、ページ側で本文の領域を定義します。外枠が1種類のため、レイアウトファイルは設けません。
 
 ### バグ候補・複雑度の検査
 
-`eslint-plugin-sonarjs`のFlat Config用公式推奨設定`sonarjs.configs.recommended`を、JS（`.js`・`.mjs`・`.cjs`）・TS（`.ts`・`.mts`・`.cts`）・Vueのscriptへ適用します。既存のパーサーとNuxtの自動インポート向け設定を維持し、翻訳JSONやYAMLへ対象を広げません。検査は既存の`npm run lint:eslint`とESLintワークフローで実行します。
+`eslint-plugin-sonarjs`のFlat Config用公式推奨設定`sonarjs.configs.recommended`を、JS（`.js`・`.mjs`・`.cjs`）・TS（`.ts`・`.mts`・`.cts`）・Vueのscriptへ適用します。既存のパーサーとNuxtの自動インポート向け設定を維持し、翻訳JSONやYAMLへ対象を広げません。検査は既存の`npm run lint:js`とESLintワークフローで実行します。
 
 認知的複雑度（`cognitive-complexity`、既定の閾値15）、同じ実装の関数（`no-identical-functions`）、重複した分岐や疑わしい条件式などを、推奨ルール・既定の閾値で検査します。ESLint・TypeScriptと一部の検査が重複しますが、ルールを個別に列挙・再構成せず、推奨設定を基本にします。指標を下げることだけを目的に関数を分割しません。
 
@@ -217,7 +230,7 @@ console.log(result)
 `eslint-plugin-tsdoc`の`tsdoc/syntax`をエラーとして適用し、TSファイル（`.ts`・`.mts`・`.cts`）とVueのscript内に書かれたTSDocの構文を検査します。
 タグや`@param name - 説明`などの書式を検査しますが、コメントの記載漏れ、説明内容の正しさ、実際の引数との一致までは検査しません。
 TSDocの本文でタグではない`@`を書く場合は、インラインコードで囲むかエスケープします。
-検査は既存の`npm run lint:eslint`と同じGitHub Actionsで実行します。
+検査は既存の`npm run lint:js`と同じGitHub Actionsで実行します。
 
 ### コメントの記載・整合性
 
@@ -227,13 +240,13 @@ JS（`.js`・`.mjs`・`.cjs`）には`flat/recommended-error`、TS（`.ts`・`.m
 関数へのコメントの記載必須化も推奨設定に従い、関数宣言が対象になります。公開APIだけに限定する独自設定は設けません。
 TSDoc向けの推奨設定が、TSDocにない型注釈を要求する`require-throws-type`・`require-yields-type`・`require-next-type`を無効にします。個別のルール上書きは設けません。
 TSDoc固有の構文は引き続き`tsdoc/syntax`で検査し、JSでは型付きJSDocを利用できます。
-検査は`npm run lint:eslint`と既存のESLintワークフローで実行します。
+検査は`npm run lint:js`と既存のESLintワークフローで実行します。
 
 ### 翻訳辞書の検査
 
-`@intlify/eslint-plugin-vue-i18n`の公式`recommended`を直接組み込み、ルールの追加・上書きはしません。辞書の場所を`localeDir`、メッセージ構文を`messageSyntaxVersion: '^11.0.0'`で指定します。存在しない静的な翻訳キーの参照・翻訳文の直書き・辞書のHTML・メッセージ構文を推奨ルールで検査し、警告も`--max-warnings=0`で失敗として扱います。日付・分類の区切り記号`/`は日英共通のため、各カードの該当行に理由付きの`eslint-disable-next-line`を置きます。検査は既存の`npm run lint:eslint`とGitHub Actionsで実行します。
+`@intlify/eslint-plugin-vue-i18n`の公式`recommended`を直接組み込み、ルールの追加・上書きはしません。辞書の場所を`localeDir`、メッセージ構文を`messageSyntaxVersion: '^11.0.0'`で指定します。存在しない静的な翻訳キーの参照・翻訳文の直書き・辞書のHTML・メッセージ構文を推奨ルールで検査し、警告も`--max-warnings=0`で失敗として扱います。日付・分類の区切り記号`/`は日英共通のため、各カードの該当行に理由付きの`eslint-disable-next-line`を置きます。検査は既存の`npm run lint:js`とGitHub Actionsで実行します。
 
-Vue・TSのパーサーは後段のNuxt設定を優先します。外部JSON辞書のメッセージ検査に必要な`jsonc-eslint-parser`だけは、Nuxt設定より後に明示します。YAMLの汎用検査は別Issueで扱うため、今回は`**/*.{yaml,yml}`をESLintの対象外にし、翻訳プリセットによって既存のCIファイルへ解析対象が広がることを防ぎます。JSON・JSONCの汎用検査や設定内容の検証を追加するものではありません。
+Vue・TSのパーサーは後段のNuxt設定を優先します。外部JSON辞書のメッセージ検査に必要な`jsonc-eslint-parser`だけは、Nuxt設定より後に明示します。YAMLの汎用検査は別Issueで扱うため、`**/*.{yaml,yml}`をESLintの対象外にし、翻訳プリセットによって既存のCIファイルへ解析対象が広がることを防ぎます。JSON・JSONCの汎用検査は別設定で実行します。
 
 外部プリセットの型定義と`exactOptionalPropertyTypes`の不整合は、該当する参照だけに理由付きの`@ts-expect-error`を置きます。適用範囲を組み立てるための`defineConfig`や型変換は使いません。上流の型が修正されて指定が不要になれば、TypeScriptが未使用として検出します。
 
@@ -241,12 +254,25 @@ Vue・TSのパーサーは後段のNuxt設定を優先します。外部JSON辞�
 
 未使用キーの削除と動的キーの禁止は有効にしません。作品分類の動的なキーや、Nuxt Site Config・OGP生成が直接参照する辞書項目を維持するためです。動的に組み立てたキーの存在や、TSのコンテンツデータ内にある日英の文章は、この検査では確認できません。コンテンツデータの対応言語の不足は`LocalizedText`の型で検査します。
 
+### JSON・JSONCの汎用検査
+
+ESLint公式の[`@eslint/json`](https://github.com/eslint/json#readme)を使い、`eslint.json.config.ts`で`json/recommended`を適用します。構文エラー・重複キー・空のキー・正規化されていないキー・相互運用に安全でない値を検査します。インデントやキーの並び替えなどの整形ルールは追加しません。
+
+| 形式 | 対象 | 言語設定 |
+| --- | --- | --- |
+| JSON | `package.json`・`i18n/locales/*.json` | `json/json` |
+| コメント付きJSON | `tsconfig.json`・`tsconfig.tools.json`・`.github/renovate.json` | `json/jsonc` |
+
+拡張子が`.json`の設定ファイルもコメントを維持します。JSONCの末尾カンマは公式の既定どおり許可しません。対象を上記に限定するため、`package-lock.json`・依存パッケージ・生成物は検査しません。ESLintが既定で探索するJSも、この設定では除外します。JSON Schemaによる設定内容や、`package.json`固有のフィールドの検証は行いません。
+
+翻訳プラグインは`jsonc-eslint-parser`のASTと`parserServices`を使い、`@eslint/json`の言語設定とは併用できません。`npm run lint:js`でコード・翻訳検査、`npm run lint:json`でJSON・JSONCの汎用検査を別々に実行します。両方とも警告を失敗として扱い、`npm run lint`にも含めます。GitHub Actionsでは`eslint.yml`の同じジョブで、`lint:js`と`lint:json`を別ステップとして順番に実行し、依存インストールとNuxtの準備を共有します。先行ステップが失敗すると後続の検査はスキップされます。JSONの汎用検査はNuxtの生成ファイルを使わないため、`npm ci`後の`npm run prepare`は不要です。翻訳辞書は両方の検査対象で、静的な翻訳キー参照・メッセージ構文の検査を維持します。全言語のキー一致は引き続き保証しません。
+
 ## lockfile-lint
 
 `lockfile-lint` 5.1.0で`package-lock.json`の配布元・パッケージ名・整合性情報を検査します。設定は`lockfile-lint.config.js`に直接記述し、`// @ts-check`とツール用TSConfigで検査します。設定の専用ローダーはTSに対応しないため、ESMのJavaScriptを使います。
 
 ```sh
-npm run lint:lockfile-lint
+npm run lint:lockfile
 ```
 
 取得先はnpm公式レジストリのHTTPSに限定し、ホスト名のないURLを許可しません。URLとパッケージ名を照合し、`validateIntegrityStrict: true`で完全なSHA-512の存在・形式を要求します。従来の`validateIntegrity`だけでは欠落や短いハッシュを検出できないため使いません（[公式説明](https://github.com/lirantal/lockfile-lint/tree/master/packages/lockfile-lint#strict-integrity-validation)）。
@@ -264,7 +290,7 @@ npm run lint:lockfile-lint
 Secretlint v14の`@secretlint/core`に組み込まれた公式推奨プリセットで、APIキー・トークン・秘密鍵などの混入をチェックします。設定IDは`@secretlint/secretlint-rule-preset-recommend`を使い、同名のパッケージはインストールしません（[公式の移行ガイド](https://github.com/secretlint/secretlint/blob/v14.0.1/docs/migrations/v13-to-v14.md)）。設定は`.secretlintrc.js`へ直接記述し、`// @ts-check`と`@secretlint/types`の型定義で設定の構造を検査します。このファイルはSecretlintの専用ローダーがCommonJSとして読み込むため、プロジェクトが`"type": "module"`でも`module.exports`を使います。
 
 ```sh
-npm run lint:secretlint
+npm run lint:secrets
 ```
 
 作業ツリー内のファイルを対象とし、隠しファイルもチェックします。`.gitignore`の対象（依存関係・生成物・`.env`など）とGitの管理データは対象外です。Gitの過去の履歴はスキャンしません。
@@ -276,8 +302,8 @@ GitHub Actionsの`secretlint.yml`でも独立して実行します。指摘内�
 公式の`stylelint-config-standard`で、`assets/**/*.css`をチェックします。設定は`stylelint.config.ts`です。
 
 ```sh
-npm run lint:stylelint
-npm run lint:stylelint -- --fix
+npm run lint:css
+npm run lint:css -- --fix
 ```
 
 `-- --fix`を渡すと自動修正できる指摘を修正します。ルールは標準設定のまま使います。Tailwind CSS・Nuxt UI公式例の文字列`@import`を維持するため、各importの直前に理由付きの`stylelint-disable-next-line import-notation`を置きます。
@@ -289,7 +315,7 @@ GitHub Actionsの`stylelint.yml`でも実行します。
 Vue用の公式推奨設定`markuplint:recommended-vue`と`@markuplint/vue-parser`・`@markuplint/vue-spec`を使い、`app/**/*.vue`のHTML構造・属性・アクセシビリティをチェックします。設定は`markuplint.config.ts`です。`@markuplint/ml-config`の型定義で設定の構造を検査します。
 
 ```sh
-npm run lint:markuplint
+npm run lint:html
 ```
 
 警告も失敗として扱い、GitHub Actionsの`markuplint.yml`でも実行します。JavaScript・TypeScriptやVueコードのチェックはESLintが担当します。
