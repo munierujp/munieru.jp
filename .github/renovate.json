@@ -1,5 +1,13 @@
 {
   "extends": [
     "github>munierujp/renovate-config"
+  ],
+  // TypeScript 7はvue-tsc・ESLintパーサーとの互換性確認まで提案しない（#492）。
+  // 両ツールの対応と通常の依存導入・型チェック・lint・静的生成の成功後に解除する。
+  "packageRules": [
+    {
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<7"
+    }
   ]
 }
