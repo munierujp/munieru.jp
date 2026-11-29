@@ -187,6 +187,16 @@ npm run lint:eslint -- --fix
 自動修正が必要な場合は`-- --fix`を渡します。専用のfixスクリプトは設けず、`npm run lint`はnpm-run-all2の`run-s`で5種類のリンターを順に実行します。JS・TSの整形はneostandardに従います。Vueテンプレートは`eslint-plugin-vue`の公式`flat/recommended`を使い、属性の順序・1行の属性数・改行・インデントを推奨設定に従って自動修正します。ページ・エラー画面などの命名に関するNuxt固有の例外を維持するため、このプリセットは`nuxt/disables/routes`の前へ追加します。ルールを個別に列挙せず、警告も`--max-warnings=0`で失敗として扱います。
 表示ページは`main`をルート要素とし、Nuxtの単一ルートのルールを適用します。`app/app.vue`がヘッダー・ページ・フッターを直接配置し、ページ側で本文の領域を定義します。外枠が1種類のため、レイアウトファイルは設けません。
 
+### バグ候補・複雑度の検査
+
+`eslint-plugin-sonarjs`のFlat Config用公式推奨設定`sonarjs.configs.recommended`を、JS（`.js`・`.mjs`・`.cjs`）・TS（`.ts`・`.mts`・`.cts`）・Vueのscriptへ適用します。既存のパーサーとNuxtの自動インポート向け設定を維持し、翻訳JSONやYAMLへ対象を広げません。検査は既存の`npm run lint:eslint`とESLintワークフローで実行します。
+
+認知的複雑度（`cognitive-complexity`、既定の閾値15）、同じ実装の関数（`no-identical-functions`）、重複した分岐や疑わしい条件式などを、推奨ルール・既定の閾値で検査します。ESLint・TypeScriptと一部の検査が重複しますが、ルールを個別に列挙・再構成せず、推奨設定を基本にします。指標を下げることだけを目的に関数を分割しません。
+
+SonarJSのルールは個別に上書きせず、推奨設定をそのまま使います。`no-duplicate-string`も推奨設定に従い、4.2.2では無効です。指摘に例外が必要な場合は、該当箇所に理由とルール名を記載した最小範囲のdisableコメントを使います。
+
+ESLintでは型情報を使う解析を有効にしていません。[SonarJS公式説明](https://github.com/SonarSource/SonarJS/blob/master/packages/analysis/src/jsts/rules/README.md)で型情報が必要とされる正規表現検査などは、推奨設定に含まれていても十分な検出を保証しません。型の整合性は引き続き`npm run typecheck`で検査しますが、SonarJSの型情報を使う検査の代わりにはなりません。現状の規模では型付きlintの設定・実行負担を増やさず、必要になった時点で検討します。
+
 ### ESLint制御コメント
 
 `@eslint-community/eslint-plugin-eslint-comments`のFlat Config用`recommended`を使います。
