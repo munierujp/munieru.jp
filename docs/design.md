@@ -59,7 +59,7 @@ HTMLをJavaScript文字列として編集する必要はありません。
 
 ### ページ遷移の通知
 
-`app/app.vue`の`NuxtRouteAnnouncer`で、言語切り替えなどに伴うページタイトルの変更を支援技術へ通知します。標準の`polite`設定を使い、見た目やキーボードのフォーカスは変更しません。
+`app/app.vue`の`NuxtRouteAnnouncer`で、クライアント側のページ遷移に伴うタイトルの変更を支援技術へ通知します。標準の`polite`設定を使い、見た目やキーボードのフォーカスは変更しません。言語選択は通常のページ読み込みのため、この通知の対象にはなりません。
 
 ### フッター
 
@@ -142,7 +142,7 @@ IPXの生成URLには元画像の拡張子が残るため、NetlifyではWebPの
 ## ホーム画面用の名前
 
 ホーム画面への追加用には、日本語「ムニエル」、英語「Munieru」を使います。検索・共有用のタイトルとヘッダーのサイト名は変更しません。
-トップページの`useHead()`で、現在の言語に対応する`/manifest/ja.webmanifest`または`/manifest/en.webmanifest`を登録します。画面内の言語切り替えにも追従します。
+トップページの`useHead()`で、現在の言語に対応する`/manifest/ja.webmanifest`または`/manifest/en.webmanifest`を登録します。SPA遷移でManifestのリンク先だけを更新しても、ホーム画面への追加時には最初の言語が使われる場合があります。言語選択のリンクはNuxt標準の`external: true`で通常のページ読み込みを行い、切り替え先のHTMLとManifestを読み直します。言語切り替え時にはページ全体を読み込み、ページ内の一時的な状態は引き継ぎません。
 
 名前は`i18n/locales/*.json`の`site.name`を再利用し、`server/routes/manifest/[file].get.ts`でManifestの`name`・`short_name`へ設定します。`nuxt.config.ts`の`nitro.prerender.routes`で日英を静的生成するため、公開時のサーバー処理は不要です。起動先の`start_url`は日本語`/`・英語`/en/`、`display`は`browser`とし、既存の192pxアイコンを使います。
 
