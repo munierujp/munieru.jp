@@ -50,7 +50,7 @@
   "type": "module",
   "devDependencies": {
     "@eslint-community/eslint-plugin-eslint-comments": "4.8.1",
-    "@iconify-json/lucide": "1.2.153",
+    "@iconify-json/lucide": "1.2.158",
     "@iconify-json/simple-icons": "1.2.102",
     "@intlify/eslint-plugin-vue-i18n": "4.5.1",
     "@markuplint/ml-config": "5.6.1",
