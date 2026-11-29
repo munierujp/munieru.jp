@@ -13,7 +13,7 @@ import vueI18n from '@intlify/eslint-plugin-vue-i18n'
 import * as jsoncParser from 'jsonc-eslint-parser'
 
 export default withNuxt(
-  // YAMLの汎用検査は別Issueで扱い、翻訳プリセットによる対象形式の拡大を避ける。
+  // YAMLの汎用検査は専用設定で実行し、翻訳プリセットによる対象形式の拡大を避ける。
   { ignores: ['**/*.{yaml,yml}'] },
   // 無制限の無効化や無効化・再有効化の対応ミスは、公式の推奨設定で検出する。
   eslintComments.recommended,
