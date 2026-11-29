@@ -10,15 +10,8 @@
 
     /* 長いURLや連続文字が文節・単語単位では収まらない場合に、はみ出しを防ぐ。 */
     overflow-wrap: anywhere;
-  }
 
-  /* 日本語と英数字の間に自動アキを設け、英語ページ内の日本語原題も対象にする。 */
-  :where(:lang(ja)) {
+    /* 和文と英数字の境界に自動アキを設ける。英語ページ内の和欧混在文も対象にする。 */
     text-autospace: normal;
-  }
-
-  /* 英語の要素は日本語からの自動アキの継承を解除する。 */
-  :where(:lang(en)) {
-    text-autospace: no-autospace;
   }
 }
