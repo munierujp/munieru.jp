@@ -59,7 +59,7 @@ HTMLをJavaScript文字列として編集する必要はありません。
 
 ### ページ遷移の通知
 
-`app/app.vue`の`NuxtRouteAnnouncer`で、言語切り替えなどに伴うページタイトルの変更を支援技術へ通知します。標準の`polite`設定を使い、見た目やキーボードのフォーカスは変更しません。
+`app/app.vue`の`NuxtRouteAnnouncer`で、クライアント側のページ遷移に伴うタイトルの変更を支援技術へ通知します。標準の`polite`設定を使い、見た目やキーボードのフォーカスは変更しません。言語選択は通常のページ読み込みのため、この通知の対象にはなりません。
 
 ### フッター
 
@@ -138,6 +138,17 @@ IPXの生成URLには元画像の拡張子が残るため、NetlifyではWebPの
 - 言語別の`WebSite`のURL・ID・サイト名・説明・言語と翻訳関係は`nuxt-schema-org`の標準生成に任せます。型付きAPIで`ProfilePage`と共通の`Person`を定義し、人物のIDと人物への参照は明示します。`Person.description`には画面に表示する`profile.summary`を再利用し、各言語の人物説明を出力します。公開アカウントとの対応は`app/data/serviceLinks.ts`から取得します。
 - 構造化データはモジュールの標準設定を使い、本番では各URLの初期HTMLへ出力します。画面内で言語を切り替えてもJSON-LDは更新せず、対応するURLを直接取得した際にその言語のデータを返します。
 - 公開URLは`BASE_URL`から`i18n.baseUrl`へ指定し、Nuxt Site Configの標準連携で共有します。`site.url`には重複して指定しません。SEO用の画像の絶対URLはNuxt Site Configの`withSiteUrl()`で組み立て、ページの正規URLはNuxt I18nへ任せます。
+
+## ホーム画面用の名前
+
+ホーム画面への追加用には、日本語「ムニエル」、英語「Munieru」を使います。検索・共有用のタイトルとヘッダーのサイト名は変更しません。
+トップページの`useHead()`で、現在の言語に対応する`/manifest/ja.webmanifest`または`/manifest/en.webmanifest`を登録します。iPhone Safariでは、SPAで日本語から英語へ切り替えた直後はホーム画面用の名前が日本語のまま残り、リロード後は英語になるとの実機報告があります。Apple用タイトルメタタグの動的更新でも改善しなかったため、言語リンクはNuxt標準の`external: true`で通常のページ読み込みを行い、切り替え先のHTMLとManifestを読み直します。同一サイト内でも内部ルーターを使わず遷移させるための指定です。言語切り替え時にはページ全体を読み込み、ページ内の一時的な状態は引き継ぎません。
+
+名前は`i18n/locales/*.json`の`site.name`を再利用し、`server/routes/manifest/[file].get.ts`でManifestの`name`・`short_name`へ設定します。`nuxt.config.ts`の`nitro.prerender.routes`で日英を静的生成するため、公開時のサーバー処理は不要です。起動先の`start_url`は日本語`/`・英語`/en/`、`display`は`browser`とし、既存の192pxアイコンを使います。
+
+[Web App Manifest](https://web.dev/learn/pwa/web-app-manifest)を標準の設定方法として使い、効果が確認できなかった`apple-mobile-web-app-title`は追加しません。iOS 26以降は追加時の「Webアプリとして開く」を利用者が選択でき、起動方法はその選択にも従います（[WebKitの説明](https://webkit.org/blog/17333/webkit-features-in-safari-26-0/)）。
+
+変更時は生成HTMLのManifestリンクとJSONの名前・言語・起動先、既存のタイトル・OGP・canonical・hreflangを確認します。実機ではiOS Safari・Android Chromeから日英それぞれを新規追加し、追加時の名前・アイコン下の省略・起動先を確認します。OS・ブラウザ・端末・表示設定と、iOSの「Webアプリとして開く」の選択を記録し、未確認の条件は確認済みと扱いません。
 
 ## 存在しないURL
 
