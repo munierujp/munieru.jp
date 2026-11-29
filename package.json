@@ -30,8 +30,8 @@
     "lint:stylelint": "stylelint \"assets/**/*.css\" --max-warnings=0",
     "about:lint:markuplint": "echo \"Markuplintを用いてapp内のVueテンプレートのマークアップを検査します。警告も失敗として扱います。\"",
     "lint:markuplint": "markuplint \"app/**/*.vue\" --max-warnings=0",
-    "about:lint:eslint": "echo \"ESLintを用いてJavaScript・TypeScript・Vue・翻訳辞書を検査します。警告も失敗として扱います。\"",
-    "lint:eslint": "eslint . --max-warnings=0"
+    "about:lint:eslint": "echo \"ESLintを用いてJavaScript・TypeScript・Vue・翻訳辞書を検査し、続けてJSON・JSONCの汎用検査を実行します。警告も失敗として扱います。\"",
+    "lint:eslint": "eslint . --max-warnings=0 && eslint --config eslint.json.config.ts . --max-warnings=0"
   },
   "engines": {
     "node": "26.6.0"
@@ -50,6 +50,7 @@
   "type": "module",
   "devDependencies": {
     "@eslint-community/eslint-plugin-eslint-comments": "4.8.1",
+    "@eslint/json": "2.1.1",
     "@iconify-json/lucide": "1.2.158",
     "@iconify-json/simple-icons": "1.2.103",
     "@intlify/eslint-plugin-vue-i18n": "4.5.1",

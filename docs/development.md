@@ -233,13 +233,26 @@ TSDoc固有の構文は引き続き`tsdoc/syntax`で検査し、JSでは型付�
 
 `@intlify/eslint-plugin-vue-i18n`の公式`recommended`を直接組み込み、ルールの追加・上書きはしません。辞書の場所を`localeDir`、メッセージ構文を`messageSyntaxVersion: '^11.0.0'`で指定します。存在しない静的な翻訳キーの参照・翻訳文の直書き・辞書のHTML・メッセージ構文を推奨ルールで検査し、警告も`--max-warnings=0`で失敗として扱います。日付・分類の区切り記号`/`は日英共通のため、各カードの該当行に理由付きの`eslint-disable-next-line`を置きます。検査は既存の`npm run lint:eslint`とGitHub Actionsで実行します。
 
-Vue・TSのパーサーは後段のNuxt設定を優先します。外部JSON辞書のメッセージ検査に必要な`jsonc-eslint-parser`だけは、Nuxt設定より後に明示します。YAMLの汎用検査は別Issueで扱うため、今回は`**/*.{yaml,yml}`をESLintの対象外にし、翻訳プリセットによって既存のCIファイルへ解析対象が広がることを防ぎます。JSON・JSONCの汎用検査や設定内容の検証を追加するものではありません。
+Vue・TSのパーサーは後段のNuxt設定を優先します。外部JSON辞書のメッセージ検査に必要な`jsonc-eslint-parser`だけは、Nuxt設定より後に明示します。YAMLの汎用検査は別Issueで扱うため、`**/*.{yaml,yml}`をESLintの対象外にし、翻訳プリセットによって既存のCIファイルへ解析対象が広がることを防ぎます。JSON・JSONCの汎用検査は別設定で実行します。
 
 外部プリセットの型定義と`exactOptionalPropertyTypes`の不整合は、該当する参照だけに理由付きの`@ts-expect-error`を置きます。適用範囲を組み立てるための`defineConfig`や型変換は使いません。上流の型が修正されて指定が不要になれば、TypeScriptが未使用として検出します。
 
 日英辞書のキーを総当たりで一致させる`no-missing-keys-in-other-locales`は推奨設定に含まれないため追加しません。静的に参照されたキーの存在は推奨の`no-missing-keys`で検査しますが、各言語に同じキーが揃うことまでは保証しません。
 
 未使用キーの削除と動的キーの禁止は有効にしません。作品分類の動的なキーや、Nuxt Site Config・OGP生成が直接参照する辞書項目を維持するためです。動的に組み立てたキーの存在や、TSのコンテンツデータ内にある日英の文章は、この検査では確認できません。コンテンツデータの対応言語の不足は`LocalizedText`の型で検査します。
+
+### JSON・JSONCの汎用検査
+
+ESLint公式の[`@eslint/json`](https://github.com/eslint/json#readme)を使い、`eslint.json.config.ts`で`json/recommended`を適用します。構文エラー・重複キー・空のキー・正規化されていないキー・相互運用に安全でない値を検査します。インデントやキーの並び替えなどの整形ルールは追加しません。
+
+| 形式 | 対象 | 言語設定 |
+| --- | --- | --- |
+| JSON | `package.json`・`i18n/locales/*.json` | `json/json` |
+| コメント付きJSON | `tsconfig.json`・`tsconfig.tools.json`・`.github/renovate.json` | `json/jsonc` |
+
+拡張子が`.json`の設定ファイルもコメントを維持します。JSONCの末尾カンマは公式の既定どおり許可しません。対象を上記に限定するため、`package-lock.json`・依存パッケージ・生成物は検査しません。ESLintが既定で探索するJSも、この設定では除外します。JSON Schemaによる設定内容や、`package.json`固有のフィールドの検証は行いません。
+
+翻訳プラグインは`jsonc-eslint-parser`のASTと`parserServices`を使い、`@eslint/json`の言語設定とは併用できません。`npm run lint:eslint`で、従来のコード・翻訳検査の後に、別設定でJSON・JSONCを検査します。両方とも警告を失敗として扱い、既存のESLintワークフローでも同じコマンドを実行します。翻訳辞書は両方の検査対象で、静的な翻訳キー参照・メッセージ構文の検査を維持します。全言語のキー一致は引き続き保証しません。
 
 ## lockfile-lint
 
