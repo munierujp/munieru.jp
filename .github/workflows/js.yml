@@ -1,4 +1,4 @@
-name: lockfile-lint
+name: js
 
 on:
   pull_request:
@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  lockfile-lint:
+  js:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -27,8 +27,10 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      # インストールスクリプトは.npmrcで無効化済み。この検査はNuxtの準備を必要としない。
       - name: Install dependencies
         run: npm ci
-      - name: lockfile-lint
-        run: npm run lint:lockfile
+      # .npmrcでインストールスクリプトを無効にしているため、明示的に準備する。
+      - name: Prepare Nuxt
+        run: npm run prepare
+      - name: js
+        run: npm run lint:js

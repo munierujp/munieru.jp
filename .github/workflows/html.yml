@@ -1,4 +1,4 @@
-name: secretlint
+name: html
 
 on:
   pull_request:
@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  secretlint:
+  html:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -32,5 +32,5 @@ jobs:
       # .npmrcでインストールスクリプトを無効にしているため、明示的に準備する。
       - name: Prepare Nuxt
         run: npm run prepare
-      - name: secretlint
-        run: npm run lint:secrets
+      - name: html
+        run: npm run lint:html
