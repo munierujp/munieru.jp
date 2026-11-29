@@ -36,3 +36,5 @@ jobs:
         run: npm run lint:js
       - name: lint:json
         run: npm run lint:json
+      - name: lint:package-json
+        run: npm run lint:package-json
