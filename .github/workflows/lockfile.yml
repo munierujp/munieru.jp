@@ -1,4 +1,4 @@
-name: lockfile
+name: lint:lockfile
 
 on:
   pull_request:
@@ -15,6 +15,7 @@ concurrency:
 
 jobs:
   lockfile:
+    name: lint:lockfile
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -30,5 +31,5 @@ jobs:
       # インストールスクリプトは.npmrcで無効化済み。この検査はNuxtの準備を必要としない。
       - name: Install dependencies
         run: npm ci
-      - name: lockfile
+      - name: lint:lockfile
         run: npm run lint:lockfile

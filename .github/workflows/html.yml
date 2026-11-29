@@ -1,4 +1,4 @@
-name: html
+name: lint:html
 
 on:
   pull_request:
@@ -15,6 +15,7 @@ concurrency:
 
 jobs:
   html:
+    name: lint:html
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -32,5 +33,5 @@ jobs:
       # .npmrcでインストールスクリプトを無効にしているため、明示的に準備する。
       - name: Prepare Nuxt
         run: npm run prepare
-      - name: html
+      - name: lint:html
         run: npm run lint:html
