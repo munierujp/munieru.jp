@@ -33,4 +33,4 @@ jobs:
       - name: Prepare Nuxt
         run: npm run prepare
       - name: eslint
-        run: npm run lint:eslint
+        run: npm run lint:js

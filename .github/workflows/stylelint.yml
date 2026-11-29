@@ -33,4 +33,4 @@ jobs:
       - name: Prepare Nuxt
         run: npm run prepare
       - name: stylelint
-        run: npm run lint:stylelint
+        run: npm run lint:css

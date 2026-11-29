@@ -33,4 +33,4 @@ jobs:
       - name: Prepare Nuxt
         run: npm run prepare
       - name: markuplint
-        run: npm run lint:markuplint
+        run: npm run lint:html
