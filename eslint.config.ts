@@ -63,13 +63,6 @@ export default defineConfig(
         }
       },
       {
-        files: ['.secretlintrc.js'],
-        rules: {
-          // Secretlintの専用ローダーがCommonJSとして読み込むため、ESMへ変換しない。
-          'unicorn/prefer-module': 'off'
-        }
-      },
-      {
         // バグ候補と複雑度は公式推奨設定で検査し、既存のパーサーを維持する。
         ...sonarjs.configs.recommended,
         files: ['**/*.{js,mjs,cjs,ts,mts,cts,vue}']

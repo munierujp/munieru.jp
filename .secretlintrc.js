@@ -7,6 +7,7 @@
 /**
  * @satisfies {import('@secretlint/types').SecretLintConfigDescriptor}
  */
+// eslint-disable-next-line unicorn/prefer-module -- Secretlintの専用ローダーがCommonJSとして読み込むため、ESMへ変換しない。
 module.exports = {
   rules: [
     {
