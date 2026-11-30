@@ -15,8 +15,18 @@ concurrency:
 
 jobs:
   lighthouse:
+    name: lighthouse (${{ matrix.device }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # モバイルは既定値、デスクトップは画面・UA・通信条件を標準プリセットに任せる。
+          - device: mobile
+            options: ''
+          - device: desktop
+            options: --collect.settings.preset=desktop
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -38,7 +48,7 @@ jobs:
         run: /usr/bin/google-chrome --version
       - name: Measure Lighthouse
         id: lighthouse
-        run: npm run lighthouse
+        run: npm run lighthouse -- ${{ matrix.options }}
         env:
           # Ubuntuランナーにインストール済みのChromeを使う。
           CHROME_PATH: /usr/bin/google-chrome
@@ -48,7 +58,7 @@ jobs:
         if: ${{ !cancelled() && (steps.lighthouse.outcome == 'success' || steps.lighthouse.outcome == 'failure') }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: lighthouse-reports
+          name: lighthouse-reports-${{ matrix.device }}
           path: lighthouse-reports/
           # 直近2週間のPR・masterを比較する保存期間。長期比較分は期限前に取得する。
           retention-days: 14
