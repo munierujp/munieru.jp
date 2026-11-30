@@ -2,6 +2,10 @@
 command = "npm run generate"
 publish = ".output/public"
 
+# 公開用のGA4測定IDを本番ビルドだけへ渡し、プレビューには継承しない。
+[context.production.environment]
+GOOGLE_ANALYTICS_ID = "G-2V3G8M4P4T"
+
 # IPXのWebP変換URLには元画像の拡張子が残るため、実形式に合わせて配信する。
 [[headers]]
 for = "/_ipx/f_webp&*/*"

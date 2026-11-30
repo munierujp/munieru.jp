@@ -10,7 +10,7 @@ Google Analytics 4（GA4）のGoogleタグを、Nuxt公式の`@nuxt/scripts` 1�
 2. 「管理」→「データの収集と修正」→「データ ストリーム」→対象のウェブストリームで、`G-`から始まる測定IDを確認します（[Googleの手順](https://support.google.com/analytics/answer/12270356?hl=ja)）。旧`UA-`形式のID・数字だけのプロパティIDやストリームIDは使えません。
 3. ストリームの「拡張計測機能」で「ページビュー」を有効にし、詳細設定の「ブラウザの履歴イベントに基づくページの変更」も有効にします。閲覧状況の把握に不要なその他の拡張計測は無効にします。GTMやNetlify側のスニペット挿入で同じタグを重複導入しません。
 4. Googleシグナル・広告のパーソナライズ・広告サービスとのリンクは使いません。プロパティのイベントデータ保持期間は必要最小限（まず2か月）に設定し、Googleとのデータ共有設定も用途に必要な範囲に限定します。
-5. Netlifyの環境変数に`GOOGLE_ANALYTICS_ID`を登録します。値は手順2の測定ID、スコープはBuilds、デプロイコンテキストはProductionだけにします。
+5. このサイトの測定IDは`netlify.toml`の`[context.production.environment]`に`GOOGLE_ANALYTICS_ID`として設定済みです。変更する場合は手順2で確認したIDへ更新します。本番ビルドだけへ渡され、管理画面での追加登録は不要です。設定ファイルの値は、管理画面・CLI・APIで設定した同名変数より優先されます（[Netlifyの仕様](https://docs.netlify.com/build/environment-variables/overview/#overrides)）。
 6. 本番を再デプロイし、以下の確認を行います。静的生成時に埋め込む値なので、環境変数を変更しただけでは公開済みファイルには反映されません。
 
 `nuxt.config.ts`は`NODE_ENV=production`かつNetlifyの`CONTEXT=production`の場合だけ測定IDを公開設定へ渡します。さらにブラウザで`BASE_URL`と同じホスト名か確認します。このためローカル生成・開発・Deploy Preview・ブランチデプロイと、本番生成物を別ホストで表示した場合はGoogleタグを読み込みません。測定IDが空の場合も無効です。`NUXT_PUBLIC_GOOGLE_ANALYTICS_ID`による上書きは使わず、指定した環境変数だけを設定してください。
