@@ -1,9 +1,6 @@
 {
-  // ESLintによる診断・保存時修正と、Vue・YAML・TOMLの言語サポート。
+  // ESLintによる診断・保存時修正に必要な拡張だけを推奨する。
   "recommendations": [
-    "dbaeumer.vscode-eslint",
-    "Vue.volar",
-    "redhat.vscode-yaml",
-    "tamasfe.even-better-toml"
+    "dbaeumer.vscode-eslint"
   ]
 }

@@ -201,13 +201,15 @@ npm run lint:js -- --fix
 
 ### VS Codeでの診断・保存時の自動修正
 
-このフォルダーをVS Codeで開き、拡張機能の「ワークスペースの推奨事項」から`.vscode/extensions.json`の拡張をインストールします。ESLint拡張（`dbaeumer.vscode-eslint`）が診断と保存時修正を担当し、Vue - Official・YAML・Even Better TOMLが各形式の言語サポートを提供します。初回は`npm ci`・`npm run prepare`を実行してください。ESLintの実行許可を求められた場合は、このワークスペースでの実行を許可します。
+このフォルダーをVS Codeで開き、拡張機能の「ワークスペースの推奨事項」からESLint拡張（`dbaeumer.vscode-eslint`）をインストールします。リポジトリの推奨拡張は、今回の診断と保存時修正に必要なESLintだけです。初回は`npm ci`・`npm run prepare`を実行してください。ESLintの実行許可を求められた場合は、このワークスペースでの実行を許可します。
+
+Vue・YAML・TOMLの言語サポート用の拡張は、必要に応じて利用者が選びます。TOMLなどがPlain Textで開かれる環境では、対応する言語サポートを別途用意してください。ESLintの`files`指定だけでは、VS Codeの言語モードは登録されません。
 
 `.vscode/settings.json`の`eslint.validate`でJS・TS・Vue・JSON・JSONC・YAML・TOMLを指定しています。GitHub Actions拡張を利用している場合の`github-actions-workflow`も含めています。`eslint.validate`を指定すると列挙した言語だけが対象になるため、追加時に既存の言語を落とさないでください。設定ファイルの拡張子が`.json`でも、JSONCとして扱う対象は後述のESLint設定で決まります。
 
 ESLint拡張の既定の`onType`で、編集中に問題が波線と「問題」パネルに表示されます。`editor.codeActionsOnSave`の`source.fixAll.eslint: "explicit"`で、手動保存（macOSでは`⌘S`）時に自動修正可能な指摘を修正します。時間経過によるAuto Saveは対象にしていません。全体のフォーマッターは指定せず、ESLintの修正だけを実行します。構文エラーや翻訳キーの不足など、自動修正できない問題は診断として残るので手作業で直します。ルールのerror／warnの区分は推奨設定に従い、CLI・CIでは警告も失敗として扱います。
 
-型の誤りやVueテンプレートの型診断は、VS Code組み込みのTypeScriptサポートとVue - Officialが担当します。ESLintの診断と`npm run typecheck`の検査範囲は同一ではありません。Stylelint・Markuplint・Secretlint・lockfile-lint・actionlintの検査は、このESLint用の保存設定には含めず、既存のコマンド・CIで実行します。
+型の誤りはVS Code組み込みのTypeScriptサポートが、Vueテンプレートの型診断はVue - Officialなど利用者が導入する言語サポートが担当します。ESLintの診断と`npm run typecheck`の検査範囲は同一ではありません。Stylelint・Markuplint・Secretlint・lockfile-lint・actionlintの検査は、このESLint用の保存設定には含めず、既存のコマンド・CIで実行します。
 
 公式資料: [VS Code ESLintの設定](https://github.com/microsoft/vscode-eslint#settings-options)。診断が出ない場合は「出力」のESLintログで、依存・Nuxtの準備・実行許可・対象ファイルの言語モードを確認します。CLI／ESLint APIによる検出確認と、実際のVS Code拡張による診断・手動保存の確認は区別して記録します。
 
