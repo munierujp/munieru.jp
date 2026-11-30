@@ -111,7 +111,13 @@ actionlint以外の各ワークフローは`.nvmrc`のNode.jsを使い、`npm ci
 
 `npm run generate`の出力`.output/public/`をLHCI標準の静的サーバーで配信し、日本語`/`・英語`/en/`をモバイル条件で各3回計測します。対象URLと4カテゴリは`lighthouserc.js`で指定し、デスクトップ・定期実行・スコアの閾値による合否判定は当初設けません。計測・出力の失敗はCLI、保存の失敗は`actions/upload-artifact`で検知します。独自のレポート内容検証は行いません。CIのChrome起動フラグは共通の`LHCI_SETTINGS__CHROME_FLAGS`で指定し、`collect.settings`のカテゴリ指定を維持します。
 
-`upload.target: 'filesystem'`で、全6回のHTML・JSONと標準の`manifest.json`を`lighthouse-reports/`へ出力し、Actionsの同名の成果物に14日間保存します。4カテゴリのスコアとLCP・CLS・TBTは各レポートで確認できます。`manifest.json`の`isRepresentativeRun`はLHCIが選んだ代表レポートを示し、カテゴリごとに求めた中央値とは異なります。中央値の一覧表や独自の実行条件ファイルは生成しません。外部の公開ストレージへの送信とPRへの自動コメントも行いません。
+ポートは`staticDistDir`の標準動作でLHCIが空きポートを選び、`url`へ差し替えるため省略します。3回はLHCIの既定値でもあり、1回の値に依存せず振れを扱うための初期値です。回数を増やした場合の安定性とCI時間の評価は今後の計測結果に応じて行います。
+
+モバイルは低速端末を模した条件で性能変化を拾うために選び、実際のアクセス比率を根拠としてはいません。日英の両方をデスクトップでも測ると計12回になるため、当初はモバイル各3回に絞ります。4カテゴリは表示速度・アクセシビリティ・一般的な実装品質・SEOを確認するための範囲です。新しいAgentic Browsingカテゴリは今回の計測対象に含めません。自動監査の結果は、表示・操作・アクセシビリティの手動確認を置き換えるものではありません。
+
+LHCI 0.16.1の標準ローダーは`.ts`を設定として読み込まず、明示的な`--config`指定でもJSONとして解釈するため、`lighthouserc.js`を使います。CLI・utilsのnpm配布には設定全体の型定義が含まれていません。`collect.settings`にはCLIが依存するLighthouse公式の`Flags`をJSDocの`@satisfies`で適用し、`tsconfig.tools.json`経由で型検査します。上流リポジトリだけにある型のコピーや、TSを読み込むための独自ローダーは追加しません。
+
+`upload.target: 'filesystem'`で、全6回のHTML・JSONと標準の`manifest.json`を`lighthouse-reports/`へ出力し、Actionsの同名の成果物に14日間保存します。14日は必須値やツールの推奨値ではなく、直近2週間のPR・masterを比較できる期間と保存量の折り合いとして選んだ運用値です。4カテゴリのスコアとLCP・CLS・TBTは各レポートで確認できます。`manifest.json`の`isRepresentativeRun`はLHCIが選んだ代表レポートを示し、カテゴリごとに求めた中央値とは異なります。中央値の一覧表や独自の実行条件ファイルは生成しません。外部の公開ストレージへの送信とPRへの自動コメントも行いません。
 
 比較時はActions実行に紐づくコミット・ランナー・Node.js・Chromeのバージョンをジョブログ、Lighthouseのバージョン・画面サイズ・スロットリングなどをJSONレポートで確認してください。PRでは提案元ブランチとベースのマージ結果を計測します。CLIやLighthouseの版が変わる場合は、比較の基準を取り直します。保存期間を超える比較が必要なら、期限内に成果物をダウンロードしてください。`.lighthouseci/`と`lighthouse-reports/`はGitとESLintの対象外です。
 

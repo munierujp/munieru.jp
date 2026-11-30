@@ -50,5 +50,6 @@ jobs:
         with:
           name: lighthouse-reports
           path: lighthouse-reports/
+          # 直近2週間のPR・masterを比較する保存期間。長期比較分は期限前に取得する。
           retention-days: 14
           if-no-files-found: error
