@@ -7,6 +7,6 @@ export const ci = {
     // 日英トップだけを対象とし、ポートはstaticDistDirの配信時にLHCIが自動設定する。
     url: ['http://localhost/', 'http://localhost/en/']
   },
-  // 公開ストレージへ送信せず、全実行のHTML・JSONを成果物保存用に出力する。
-  upload: { target: 'filesystem', outputDir: './lighthouse-reports' }
+  // 代表レポートを一時公開する。filesystemへ切り替える場合は全実行をこの出力先へ保存する。
+  upload: { target: 'temporary-public-storage', outputDir: './lighthouse-reports' }
 }
