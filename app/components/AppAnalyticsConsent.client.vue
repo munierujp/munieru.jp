@@ -1,6 +1,5 @@
 <template>
   <template v-if="isEnabled">
-    <AppGoogleAnalytics v-if="choice === 'accepted'" />
     <UModal
       v-model:open="open"
       :title="t('analytics.title')"
@@ -46,7 +45,8 @@
  */
 const { t } = useI18n()
 const config = useRuntimeConfig()
-const isEnabled = Boolean(config.public.googleAnalyticsId) && location.hostname === new URL(BASE_URL).hostname
+const { initialize, disableAnalytics } = useGtag()
+const isEnabled = Boolean(config.public.gtag.id) && location.hostname === new URL(BASE_URL).hostname
 /**
  * 同意・拒否を日英共通で180日保存する。未選択や閉じる操作では計測しない。
  */
@@ -59,19 +59,24 @@ const choice = useCookie<'accepted' | 'rejected'>('analytics-consent', {
 const open = ref(choice.value !== 'accepted' && choice.value !== 'rejected')
 
 /**
- * 読み込み済みのタグは取り外すだけでは停止しないため、無効化して再読み込みする。
+ * 同意後にタグを初期化し、撤回時はモジュールのAPIで無効化して再読み込みする。
  * Cookieの保存後に実行し、別タブでの同意撤回も反映する。
  */
 watch(choice, async (value, previous) => {
-  if (!isEnabled || previous !== 'accepted' || value === 'accepted') return
+  if (!isEnabled) return
+  if (value === 'accepted') {
+    initialize()
+    return
+  }
+  if (previous !== 'accepted') return
 
-  Object.assign(globalThis, { [`ga-disable-${config.public.googleAnalyticsId}`]: true })
+  disableAnalytics()
   // タグが後から保存するCookieを撤回時に読み、cookie_domain: 'none'と同じ範囲で削除する。
   useCookie<string | undefined>('_ga', { path: '/' }).value = undefined
-  useCookie<string | undefined>(`_ga_${config.public.googleAnalyticsId.slice(2)}`, { path: '/' }).value = undefined
+  useCookie<string | undefined>(`_ga_${config.public.gtag.id.slice(2)}`, { path: '/' }).value = undefined
   await nextTick()
   location.reload()
-}, { flush: 'post' })
+}, { immediate: true, flush: 'post' })
 
 /**
  * 同意または拒否を保存し、案内を閉じる。

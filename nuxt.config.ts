@@ -15,19 +15,25 @@ export default defineNuxtConfig({
    * 多言語・画像・SEO・アクセス解析・検査・UIを担当するモジュール。
    */
   // Nuxt UIの追加検査を初回の設定生成から含めるため、ESLintはUIの後に読み込む。
-  modules: ['@nuxtjs/i18n', '@nuxt/image', '@nuxtjs/robots', '@nuxtjs/sitemap', 'nuxt-schema-org', '@nuxt/scripts', '@nuxt/ui', '@nuxt/eslint'],
+  modules: ['@nuxtjs/i18n', '@nuxt/image', '@nuxtjs/robots', '@nuxtjs/sitemap', 'nuxt-schema-org', 'nuxt-gtag', '@nuxt/ui', '@nuxt/eslint'],
   /**
-   * 静的配信のため、Googleタグのバンドルとサーバープロキシを使わない。
+   * 本番だけ有効にし、タグの初期化は利用者の同意まで待つ。
    */
-  scripts: {
-    defaultScriptOptions: { bundle: false, proxy: false, warmupStrategy: false }
-  },
-  /**
-   * 測定IDはNetlifyの本番生成時だけ埋め込む。変更後は再デプロイが必要。
-   */
-  runtimeConfig: {
-    public: {
-      googleAnalyticsId: process.env.NODE_ENV === 'production' && process.env.CONTEXT === 'production' ? (process.env.GOOGLE_ANALYTICS_ID ?? '') : ''
+  gtag: {
+    enabled: process.env.NODE_ENV === 'production' && process.env.CONTEXT === 'production',
+    initMode: 'manual',
+    id: process.env.NODE_ENV === 'production' && process.env.CONTEXT === 'production' ? (process.env.GOOGLE_ANALYTICS_ID ?? '') : '',
+    initCommands: [['consent', 'default', {
+      analytics_storage: 'granted',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied'
+    }]],
+    config: {
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+      // 同意の撤回時にこのホストだけで削除できるCookieに限定する。
+      cookie_domain: 'none'
     }
   },
   /**

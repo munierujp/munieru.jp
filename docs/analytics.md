@@ -1,6 +1,6 @@
 # アクセス解析
 
-Google Analytics 4（GA4）のGoogleタグを、Nuxt公式の`@nuxt/scripts` 1系で読み込みます。2系のベータ版や旧Nuxt 2向けの`@nuxtjs/google-analytics`は使いません。PVはGA4の拡張計測に任せ、Nuxtのルーターから手動送信しません。
+Google Analytics 4（GA4）のGoogleタグを、コミュニティ製の`nuxt-gtag` 5系で読み込みます。旧Nuxt 2向けの`@nuxtjs/google-analytics`は使いません。PVはGA4の拡張計測に任せ、Nuxtのルーターから手動送信しません。
 
 現在の言語選択は、Manifestの言語も切り替えるためHTML全体を再読み込みします。その動作を維持し、通常のページ読み込みとNuxtのクライアント遷移の両方にGoogle標準の計測方法を使います。
 
@@ -13,9 +13,9 @@ Google Analytics 4（GA4）のGoogleタグを、Nuxt公式の`@nuxt/scripts` 1�
 5. このサイトの測定IDは`netlify.toml`の`[context.production.environment]`に`GOOGLE_ANALYTICS_ID`として設定済みです。変更する場合は手順2で確認したIDへ更新します。本番ビルドだけへ渡され、管理画面での追加登録は不要です。設定ファイルの値は、管理画面・CLI・APIで設定した同名変数より優先されます（[Netlifyの仕様](https://docs.netlify.com/build/environment-variables/overview/#overrides)）。
 6. 本番を再デプロイし、以下の確認を行います。静的生成時に埋め込む値なので、環境変数を変更しただけでは公開済みファイルには反映されません。
 
-`nuxt.config.ts`は`NODE_ENV=production`かつNetlifyの`CONTEXT=production`の場合だけ測定IDを公開設定へ渡します。さらにブラウザで`BASE_URL`と同じホスト名か確認します。このためローカル生成・開発・Deploy Preview・ブランチデプロイと、本番生成物を別ホストで表示した場合はGoogleタグを読み込みません。測定IDが空の場合も無効です。`NUXT_PUBLIC_GOOGLE_ANALYTICS_ID`による上書きは使わず、指定した環境変数だけを設定してください。
+`nuxt.config.ts`は`NODE_ENV=production`かつNetlifyの`CONTEXT=production`の場合だけ測定IDを公開設定へ渡します。さらにブラウザで`BASE_URL`と同じホスト名か確認します。このためローカル生成・開発・Deploy Preview・ブランチデプロイと、本番生成物を別ホストで表示した場合はGoogleタグを読み込みません。測定IDが空の場合も無効です。`NUXT_PUBLIC_GTAG_ID`などによる上書きは使わず、指定した環境変数だけを設定してください。
 
-公式Scriptsのバンドル・サーバープロキシ・事前接続を無効にし、同意後にブラウザからGoogleの`gtag.js`を直接読み込みます。静的配信にサーバー機能は追加しません。測定IDは秘密情報ではなく、同意後の通信先にも現れる公開識別子です。APIシークレットや管理用の認証情報は設定しません。
+`nuxt-gtag`を`initMode: 'manual'`で設定し、同意後に`useGtag().initialize()`でGoogleの`gtag.js`を直接読み込みます。同意前のタグ読み込み・事前接続は行わず、バンドルやサーバープロキシも使いません。静的配信にサーバー機能は追加しません。測定IDは秘密情報ではなく、同意後の通信先にも現れる公開識別子です。APIシークレットや管理用の認証情報は設定しません。
 
 ## 利用者への案内と同意
 
@@ -24,7 +24,7 @@ Google Analytics 4（GA4）のGoogleタグを、Nuxt公式の`@nuxt/scripts` 1�
 - 同意前・拒否後はGoogleタグを読み込まず、Googleへの解析通信や事前接続も行いません。拒否時のCookieless pingも送る方式ではありません。
 - 同意すると閲覧ページ・参照元・端末情報などをGoogleへ送信し、GAのCookieを保存します。Googleシグナルと広告のパーソナライズをコード側でも無効にし、広告関連のConsent Mode v2の3項目を拒否します。
 - 同意・拒否は必要な設定Cookie `analytics-consent`に180日間保存します。日本語と英語で共有し、フッターからいつでも変更できます。Cookieを削除した場合や保存期限を過ぎた場合は再度選択します。
-- 同意を撤回すると、Googleの`ga-disable-<測定ID>`で送信を止め、今回の導入で使う`_ga`・`_ga_<測定IDのG-以降>` Cookieを削除し、ページを再読み込みします。Cookie削除の範囲を明確にするため、GA側も`cookie_domain: 'none'`のホスト限定Cookieにします。既に送信したデータは撤回操作では削除されません。
+- 同意を撤回すると、`useGtag().disableAnalytics()`で送信を止め、今回の導入で使う`_ga`・`_ga_<測定IDのG-以降>` Cookieを削除し、ページを再読み込みします。Cookie削除の範囲を明確にするため、GA側も`cookie_domain: 'none'`のホスト限定Cookieにします。既に送信したデータは撤回操作では削除されません。
 - 案内から[Googleによるデータの利用](https://policies.google.com/technologies/partner-sites)を開けます。文面は`i18n/locales/ja.json`・`en.json`の`analytics`で管理します。
 
 同意しない閲覧と広告ブロッカー等で遮断された閲覧は集計できません。計測開始前の操作を遡って送信する処理もありません。数値はサイトの全アクセス数とは異なります。収集項目や広告連携を増やす場合は、案内・同意内容と設定をあわせて見直してください。
@@ -53,7 +53,7 @@ Google Analytics 4（GA4）のGoogleタグを、Nuxt公式の`@nuxt/scripts` 1�
 
 ## 参照
 
-- [Nuxt公式Scriptsの安定版ソース](https://github.com/nuxt/scripts/tree/v1.3.12/packages/script)
+- [nuxt-gtagの設定・同意後の初期化・計測停止API](https://nuxt.com/modules/gtag)
 - [GoogleのSPA計測手順](https://developers.google.com/analytics/devguides/collection/ga4/single-page-applications)
 - [Google Analyticsのプライバシー開示ポリシー](https://support.google.com/analytics/answer/7318509)
 - [Googleの基本同意モード](https://developers.google.com/tag-platform/security/guides/consent?consentmode=basic)

@@ -4,7 +4,7 @@
       class="text-sm"
       :lang="locale"
     >{{ t('site.copyright', { name: t('site.name') }) }}</small>
-    <AppAnalyticsConsent v-if="config.public.googleAnalyticsId" />
+    <AppAnalyticsConsent v-if="config.public.gtag.id" />
     <template #right>
       <AppIconLink
         :href="X_URL"
