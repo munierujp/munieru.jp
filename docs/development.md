@@ -109,15 +109,17 @@ actionlint以外の各ワークフローは`.nvmrc`のNode.jsを使い、`npm ci
 
 [web.devの導入記事](https://web.dev/articles/lighthouse-ci?hl=ja#github-actions)に沿って、標準の`lhci autorun`で設定に応じた準備確認・計測・レポート出力を実行します。`--failOnUploadFailure`を指定し、計測だけでなく出力の失敗もCIの失敗として扱います。スコアの閾値は設定せず、記事にある失敗を打ち消す`|| echo`も付けません。設定項目は[現在の公式仕様](https://googlechrome.github.io/lighthouse-ci/docs/configuration.html)で確認します。
 
-`npm run generate`の出力`.output/public/`をLHCI標準の静的サーバーで配信し、日本語`/`・英語`/en/`をモバイル／デスクトップの両方で各3回、合計12回計測します。GitHub Actionsのマトリクスで端末ごとに独立したジョブを実行します。対象URLと4カテゴリは`lighthouserc.js`で指定し、定期実行・スコアの閾値による合否判定は当初設けません。計測・出力の失敗はCLI、保存の失敗は`actions/upload-artifact`で検知します。独自のレポート内容検証は行いません。CIのChrome起動フラグは共通の`LHCI_SETTINGS__CHROME_FLAGS`で指定し、`collect.settings`のカテゴリ指定を維持します。
+`npm run generate`の出力`.output/public/`をLHCI標準の静的サーバーで配信し、日本語`/`・英語`/en/`をモバイル／デスクトップの両方で各3回、合計12回計測します。GitHub Actionsのマトリクスで端末ごとにジョブを実行します。対象URLは`lighthouserc.js`で指定し、カテゴリは制限せずLighthouseの標準監査を実行します。定期実行・スコアの閾値による合否判定は当初設けません。計測・出力の失敗はCLI、保存の失敗は`actions/upload-artifact`で検知します。独自のレポート内容検証は行いません。CIのChrome起動フラグは`LHCI_SETTINGS__CHROME_FLAGS`で指定します。
 
 ポートは`staticDistDir`の標準動作でLHCIが空きポートを選び、`url`へ差し替えるため省略します。回数の指定は省略し、LHCI既定の3回で1回の値に依存せず振れを扱います。回数を増やした場合の安定性とCI時間の評価は今後の計測結果に応じて行います。
 
-モバイルはLighthouseの既定値、デスクトップは標準の`preset: desktop`を使います。デスクトップでは`formFactor`だけを変えるのではなく、画面サイズ・User-Agent・スロットリングもプリセットの条件に揃えます。4カテゴリは表示速度・アクセシビリティ・一般的な実装品質・SEOを確認するための範囲です。新しいAgentic Browsingカテゴリは今回の計測対象に含めません。自動監査の結果は、表示・操作・アクセシビリティの手動確認を置き換えるものではありません。
+モバイルはLighthouseの既定値、デスクトップは標準の`preset: desktop`を使います。デスクトップでは`formFactor`だけを変えるのではなく、画面サイズ・User-Agent・スロットリングもプリセットの条件に揃えます。自動監査の結果は、表示・操作・アクセシビリティの手動確認を置き換えるものではありません。
 
-LHCI 0.16.1の標準ローダーは`.ts`を設定として読み込まず、明示的な`--config`指定でもJSONとして解釈するため、`lighthouserc.js`を使います。CLI・utilsのnpm配布には設定全体の型定義が含まれていません。`collect.settings`にはCLIが依存するLighthouse公式の`Flags`をJSDocの`@satisfies`で適用し、`tsconfig.tools.json`経由で型検査します。上流リポジトリだけにある型のコピーや、TSを読み込むための独自ローダーは追加しません。
+LHCI 0.16.1の標準ローダーは`.ts`を設定として読み込まず、明示的な`--config`指定でもJSONとして解釈するため、`lighthouserc.js`を使います。CLI・utilsのnpm配布には設定全体の型定義が含まれていません。このサイトで使う`collect`・`upload`の項目を検査する最小限のJSDoc型を`ci`全体へ`@satisfies`で適用し、`tsconfig.tools.json`経由で型検査します。これはLHCIの全オプションを表す公式型ではありません。上流リポジトリだけにある型のコピーや、TSを読み込むための独自ローダーは追加しません。
 
-`upload.target: 'filesystem'`で、各ジョブの6回分のHTML・JSONと標準の`manifest.json`を`lighthouse-reports/`へ出力し、Actionsの成果物`lighthouse-reports-mobile`・`lighthouse-reports-desktop`に14日間保存します。`retention-days`を省略した場合はリポジトリの保存設定に従い、[GitHub標準は90日](https://github.com/actions/upload-artifact#retention-period)です。このワークフローの14日は必須値やツールの推奨値ではなく、直近2週間のPR・masterを比較できる期間と保存量の折り合いとして選んだ運用値です。4カテゴリのスコアとLCP・CLS・TBTは各レポートで確認できます。`manifest.json`の`isRepresentativeRun`はLHCIが選んだ代表レポートを示し、カテゴリごとに求めた中央値とは異なります。中央値の一覧表や独自の実行条件ファイルは生成しません。外部の公開ストレージへの送信とPRへの自動コメントも行いません。
+`upload.target: 'filesystem'`で、各ジョブの6回分のHTML・JSONと標準の`manifest.json`を`lighthouse-reports/`へ出力し、Actionsの成果物`lighthouse-reports-mobile`・`lighthouse-reports-desktop`に保存します。`retention-days`は省略してリポジトリの保存設定に従い、[GitHub標準は90日](https://github.com/actions/upload-artifact#retention-period)です。スコアとLCP・CLS・TBTは各レポートで確認できます。`manifest.json`の`isRepresentativeRun`はLHCIが選んだ代表レポートを示し、カテゴリごとに求めた中央値とは異なります。中央値の一覧表や独自の実行条件ファイルは生成しません。外部の公開ストレージへの送信とPRへの自動コメントも行いません。
+
+ジョブの実行制限とマトリクスの失敗時動作も[GitHubの既定値](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax)に任せ、`timeout-minutes`・`fail-fast`は指定しません。既定は360分・`true`で、片方が失敗すると進行中・待機中のもう片方はキャンセルされます。`if-no-files-found`の既定は警告のみの`warn`ですが、レポートが残らない成功扱いを避けるため`error`を指定します。
 
 比較時はActions実行に紐づくコミット・ランナー・Node.js・Chromeのバージョンをジョブログ、Lighthouseのバージョン・画面サイズ・スロットリングなどをJSONレポートで確認してください。PRでは提案元ブランチとベースのマージ結果を計測します。CLIやLighthouseの版が変わる場合は、比較の基準を取り直します。保存期間を超える比較が必要なら、期限内に成果物をダウンロードしてください。`.lighthouseci/`と`lighthouse-reports/`はGitとESLintの対象外です。
 

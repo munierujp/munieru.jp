@@ -17,9 +17,7 @@ jobs:
   lighthouse:
     name: lighthouse (${{ matrix.device }})
     runs-on: ubuntu-latest
-    timeout-minutes: 20
     strategy:
-      fail-fast: false
       matrix:
         include:
           # モバイルは既定値、デスクトップは画面・UA・通信条件を標準プリセットに任せる。
@@ -52,7 +50,7 @@ jobs:
         env:
           # Ubuntuランナーにインストール済みのChromeを使う。
           CHROME_PATH: /usr/bin/google-chrome
-          # 共通の設定キーを使い、collectのsettings全体（カテゴリ指定）を上書きしない。
+          # CI専用Chromeを起動するためのフラグ。
           LHCI_SETTINGS__CHROME_FLAGS: --no-sandbox
       - name: Upload Lighthouse reports
         if: ${{ !cancelled() && (steps.lighthouse.outcome == 'success' || steps.lighthouse.outcome == 'failure') }}
@@ -60,6 +58,5 @@ jobs:
         with:
           name: lighthouse-reports-${{ matrix.device }}
           path: lighthouse-reports/
-          # 直近2週間のPR・masterを比較する保存期間。長期比較分は期限前に取得する。
-          retention-days: 14
+          # 既定のwarnでは成功扱いになるため、レポート欠落は失敗にする。
           if-no-files-found: error
