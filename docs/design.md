@@ -148,6 +148,24 @@ IPXの生成URLには元画像の拡張子が残るため、NetlifyではWebPの
 - 構造化データはモジュールの標準設定を使い、本番では各URLの初期HTMLへ出力します。画面内で言語を切り替えてもJSON-LDは更新せず、対応するURLを直接取得した際にその言語のデータを返します。
 - 公開URLは`BASE_URL`から`i18n.baseUrl`へ指定し、Nuxt Site Configの標準連携で共有します。`site.url`には重複して指定しません。SEO用の画像の絶対URLはNuxt Site Configの`withSiteUrl()`で組み立て、ページの正規URLはNuxt I18nへ任せます。
 
+### 説明文と掲載内容の整合
+
+トップページの`nuxtSiteConfig.description`は、ITエンジニアのムニエルがウェブアプリ・Chrome拡張機能などを個人開発していることと、サイトで読める内容を日英で伝えます。`profile.summary`・`profile.development`、作品・書籍・登壇データ、サービスリンクと照合し、次の方針にしています（[Issue #472](https://github.com/munierujp/munieru.jp/issues/472)）。
+
+| 項目 | 判断と理由 |
+| --- | --- |
+| サイト名・タイトル・著者名 | 現行の名義と一致するため維持。活動の説明はdescriptionで補い、タイトルへ語句を詰め込まない |
+| description | ITエンジニア・個人開発を明記し、作品の例としてウェブアプリ・Chrome拡張機能を挙げる。ライブラリ・CLIもあるため、例示を全作品の分類とは扱わない |
+| 書籍・ブログの表現 | 書籍データは技術同人誌への章の寄稿、ブログは外部へのリンクなので、「技術同人誌への寄稿」「ブログ・SNSへのリンク」と伝える |
+| 居住地・出身地・趣味 | 本人紹介として画面に残し、ページの目的と掲載内容を短く伝えるdescriptionには列挙しない |
+| OGP・Xカード | 通常のdescriptionと同じページを紹介するため、言語ごとに同じ説明文を共有。タイトル・言語別画像・画像の説明・カード形式は維持する |
+| 構造化データ | 本人の紹介が中心なのでProfilePage・Personを維持。WebSite・ProfilePageの説明はサイト説明に追従し、Personの説明は人物紹介の`profile.summary`を再利用。職業・居住地・作品などの専用プロパティは、今回の説明の整理のためには増やさない |
+| キーワード | 活動を伝える語句は自然な説明文に含め、`meta name="keywords"`は追加しない。Google検索ではインデックス登録・ランキングに利用されず、他の対象サービス向けにも今回追加する用途を確認していない |
+
+[Googleのメタタグの説明](https://developers.google.com/search/docs/crawling-indexing/special-tags?hl=ja)をキーワード指定の判断に、[スニペットの指針](https://developers.google.com/search/docs/appearance/snippet?hl=ja)をdescriptionの編集に使います。Googleが説明文をそのまま表示する保証はなく、検索内容や端末の幅によって表示内容・長さは変わります。固定の文字数を満たすために語句を列挙せず、日英で同じ事実を自然に伝えます。
+
+OGPの説明は[Open Graphの仕様](https://ogp.me/#optional)に沿った短い要約を共用します。構造化データは[GoogleのProfilePageの指針](https://developers.google.com/search/docs/appearance/structured-data/profile-page)に照らして本人・表示内容との整合を保ち、項目の追加で検索順位やリッチリザルト表示を保証するものとは扱いません。説明文だけの変更ではOGP画像の再生成は不要です。
+
 ## ホーム画面用の名前
 
 ホーム画面への追加用には、日本語「ムニエル」、英語「Munieru」を使います。検索・共有用のタイトルとヘッダーのサイト名は変更しません。

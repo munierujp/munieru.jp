@@ -1,7 +1,7 @@
 {
   "nuxtSiteConfig": {
     "name": "Munieru OFFICIAL SITE",
-    "description": "Munieru's personal website: profile, blog, social links, skills, works, books, and talks."
+    "description": "Munieru's personal website: an IT engineer's profile, skills, web apps, Chrome extensions and other personal projects, technical zine contributions, talks, and links to a blog and social accounts."
   },
   "site": {
     "name": "Munieru",
