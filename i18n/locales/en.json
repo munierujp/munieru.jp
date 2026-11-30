@@ -1,7 +1,7 @@
 {
   "nuxtSiteConfig": {
     "name": "Munieru OFFICIAL SITE",
-    "description": "Munieru's personal website: an IT engineer's profile, skills, web apps, Chrome extensions and other personal projects, technical zine contributions, talks, and links to a blog and social accounts."
+    "description": "The official website of Munieru, an otaku and IT engineer based in Edogawa, Tokyo, Japan."
   },
   "site": {
     "name": "Munieru",

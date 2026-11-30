@@ -1,7 +1,7 @@
 {
   "nuxtSiteConfig": {
     "name": "ムニエル OFFICIAL SITE",
-    "description": "ウェブアプリやChrome拡張機能などを個人開発するITエンジニア、ムニエルの個人サイト。プロフィール・スキル・作品、技術同人誌への寄稿・登壇、ブログ・SNSへのリンクを紹介しています。"
+    "description": "東京都江戸川区在住のオタク兼ITエンジニア、ムニエルの公式サイト"
   },
   "site": {
     "name": "ムニエル",
