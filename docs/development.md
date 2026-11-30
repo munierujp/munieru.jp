@@ -91,7 +91,7 @@ Deploy Previewの検索除外は、[Netlifyが標準で付与する`X-Robots-Tag
 
 PR・既定ブランチ（master）へのpush・手動実行で、以下のチェックをそれぞれ実行します。
 
-- `.github/workflows/eslint.yml`・`secretlint.yml`・`stylelint.yml`・`markuplint.yml`・`lockfile-lint.yml`: ツールごとに独立して実行。ESLintはコード・翻訳・JSON／JSONC・package.json・YAML・TOMLを`lint:eslint`の1ステップで検査
+- `.github/workflows/eslint.yml`・`secretlint.yml`・`stylelint.yml`・`markuplint.yml`・`lockfile-lint.yml`: ツールごとに独立して実行。ESLintはコード・翻訳・JSON／JSONC・package.json・YAML・TOMLを`lint:js`の1ステップで検査
 - `.github/workflows/typecheck.yml`: TypeScriptの型チェック
 - `.github/workflows/actionlint.yml`: GitHub Actionsの定義を静的検査
 
@@ -171,11 +171,11 @@ Nuxt本体は生成されたTSConfigを使用し、ツール用の`tsconfig.tool
 
 ## 検査コマンドの命名
 
-`lint:*`は検査対象で名前を揃え、実際のツールと対象範囲は下表で確認できます。`npm run lint`で全5種類を順番に実行します。READMEのバッジとGitHub Actionsのワークフロー名・ファイル名・ジョブIDは、`eslint`・`stylelint`などのツール名に揃えます。検査ステップ名には`lint:eslint`などのnpm scripts名を使い、対象を区別します。
+`lint:*`は検査対象で名前を揃え、実際のツールと対象範囲は下表で確認できます。`npm run lint`で全5種類を順番に実行します。READMEのバッジとGitHub Actionsのワークフロー名・ファイル名・ジョブIDは、`eslint`・`stylelint`などのツール名に揃えます。検査ステップ名には`lint:js`などのnpm scripts名を使い、対象を区別します。
 
 | コマンド | 検査対象 | ツール |
 | --- | --- | --- |
-| `lint:eslint` | JavaScript・TypeScript・Vue・翻訳・JSON／JSONC・package.json・YAML・TOML | ESLint |
+| `lint:js` | JavaScript・TypeScript・Vue・翻訳・JSON／JSONC・package.json・YAML・TOML | ESLint |
 | `lint:css` | CSS | Stylelint |
 | `lint:html` | Vueテンプレートのマークアップ | Markuplint |
 | `lint:secrets` | 秘密情報 | Secretlint |
@@ -192,8 +192,8 @@ Nuxt設定の`ui.eslint: true`で、Nuxt UI公式の`@nuxt/ui/eslint`も生成�
 公式設定はVueの`class`・`:ui`と、`defineAppConfig`内のテーマのクラスを検査します。Nuxt UIの配色読み取りとクラス検査が設定を追跡できるよう、`app/app.config.ts`の`ui`は変数へ切り出さず直接記述します。配色の定義はここだけに置き、独自の解析処理や色定義の二重管理は追加しません。
 
 ```sh
-npm run lint:eslint
-npm run lint:eslint -- --fix
+npm run lint:js
+npm run lint:js -- --fix
 ```
 
 自動修正が必要な場合は`-- --fix`を渡します。専用のfixスクリプトは設けず、`npm run lint`はnpm-run-all2の`run-s`で5種類の検査を順に実行します。JS・TSの整形はneostandardに従います。Vueテンプレートは`eslint-plugin-vue`の公式`flat/recommended`を使い、属性の順序・1行の属性数・改行・インデントを推奨設定に従って自動修正します。ページ・エラー画面などの命名に関するNuxt固有の例外を維持するため、このプリセットは`nuxt/disables/routes`の前へ追加します。ルールを個別に列挙せず、警告も`--max-warnings=0`で失敗として扱います。
@@ -213,13 +213,13 @@ ESLint拡張の既定の`onType`で、編集中に問題が波線と「問題」
 
 ### YAMLの汎用検査
 
-[`eslint-plugin-yml`の公式推奨設定](https://ota-meshi.github.io/eslint-plugin-yml/user-guide/)を`eslint.config.ts`から`**/*.{yaml,yml}`へ限定して適用します。`.github/workflows/`など隠しディレクトリも`npm run lint:eslint`とVS Codeで検査します。依存パッケージ・Nuxt生成物（`.nuxt/`・`.output/`・`dist/`）は対象外です。
+[`eslint-plugin-yml`の公式推奨設定](https://ota-meshi.github.io/eslint-plugin-yml/user-guide/)を`eslint.config.ts`から`**/*.{yaml,yml}`へ限定して適用します。`.github/workflows/`など隠しディレクトリも`npm run lint:js`とVS Codeで検査します。依存パッケージ・Nuxt生成物（`.nuxt/`・`.output/`・`dist/`）は対象外です。
 
 公開後7日以上経過した3.10.0へ固定し、Node.js 26.6.0・ESLint 10.15.0は宣言上の対応範囲内です。推奨設定で構文エラー・重複キーなどを検出し、整形ルールや独自の上書きは追加しません。GitHub Actionsの式・入力・参照の検査は引き続きactionlintが担当し、YAML検査だけでActions固有の正しさを保証しません。
 
 ### TOMLの汎用検査
 
-[`eslint-plugin-toml`の公式推奨設定](https://ota-meshi.github.io/eslint-plugin-toml/user-guide/)を`eslint.config.ts`から`**/*.toml`へ限定して適用します。`netlify.toml`などを隠しディレクトリも含めて`npm run lint:eslint`とVS Codeで検査します。依存パッケージ・Nuxt生成物は対象外です。
+[`eslint-plugin-toml`の公式推奨設定](https://ota-meshi.github.io/eslint-plugin-toml/user-guide/)を`eslint.config.ts`から`**/*.toml`へ限定して適用します。`netlify.toml`などを隠しディレクトリも含めて`npm run lint:js`とVS Codeで検査します。依存パッケージ・Nuxt生成物は対象外です。
 
 公開後7日以上経過した1.5.0へ固定し、Node.js 26.6.0・ESLint 10.15.0は宣言上の対応範囲内です。推奨設定で構文エラー・重複キーなどを検出し、整形ルールや独自の上書きは追加しません。Netlify固有の設定項目・配信時の動作は検証しないため、公開設定を変更した場合は引き続きDeploy Previewで確認します。
 
@@ -237,7 +237,7 @@ ESLint拡張の既定の`onType`で、編集中に問題が波線と「問題」
 
 ### バグ候補・複雑度の検査
 
-`eslint-plugin-sonarjs`のFlat Config用公式推奨設定`sonarjs.configs.recommended`を、JS（`.js`・`.mjs`・`.cjs`）・TS（`.ts`・`.mts`・`.cts`）・Vueのscriptへ適用します。既存のパーサーとNuxtの自動インポート向け設定を維持し、翻訳JSONやYAMLへ対象を広げません。検査は既存の`npm run lint:eslint`とESLintワークフローで実行します。
+`eslint-plugin-sonarjs`のFlat Config用公式推奨設定`sonarjs.configs.recommended`を、JS（`.js`・`.mjs`・`.cjs`）・TS（`.ts`・`.mts`・`.cts`）・Vueのscriptへ適用します。既存のパーサーとNuxtの自動インポート向け設定を維持し、翻訳JSONやYAMLへ対象を広げません。検査は既存の`npm run lint:js`とESLintワークフローで実行します。
 
 認知的複雑度（`cognitive-complexity`、既定の閾値15）、同じ実装の関数（`no-identical-functions`）、重複した分岐や疑わしい条件式などを、推奨ルール・既定の閾値で検査します。ESLint・TypeScriptと一部の検査が重複しますが、ルールを個別に列挙・再構成せず、推奨設定を基本にします。指標を下げることだけを目的に関数を分割しません。
 
@@ -265,7 +265,7 @@ console.log(result)
 `eslint-plugin-tsdoc`の`tsdoc/syntax`をエラーとして適用し、TSファイル（`.ts`・`.mts`・`.cts`）とVueのscript内に書かれたTSDocの構文を検査します。
 タグや`@param name - 説明`などの書式を検査しますが、コメントの記載漏れ、説明内容の正しさ、実際の引数との一致までは検査しません。
 TSDocの本文でタグではない`@`を書く場合は、インラインコードで囲むかエスケープします。
-検査は既存の`npm run lint:eslint`と同じGitHub Actionsで実行します。
+検査は既存の`npm run lint:js`と同じGitHub Actionsで実行します。
 
 ### コメントの記載・整合性
 
@@ -275,11 +275,11 @@ JS（`.js`・`.mjs`・`.cjs`）には`flat/recommended-error`、TS（`.ts`・`.m
 関数へのコメントの記載必須化も推奨設定に従い、関数宣言が対象になります。公開APIだけに限定する独自設定は設けません。
 TSDoc向けの推奨設定が、TSDocにない型注釈を要求する`require-throws-type`・`require-yields-type`・`require-next-type`を無効にします。個別のルール上書きは設けません。
 TSDoc固有の構文は引き続き`tsdoc/syntax`で検査し、JSでは型付きJSDocを利用できます。
-検査は`npm run lint:eslint`と既存のESLintワークフローで実行します。
+検査は`npm run lint:js`と既存のESLintワークフローで実行します。
 
 ### 翻訳辞書の検査
 
-`@intlify/eslint-plugin-vue-i18n`の公式`recommended`を直接組み込み、ルールの追加・上書きはしません。辞書の場所を`localeDir`、メッセージ構文を`messageSyntaxVersion: '^11.0.0'`で指定します。存在しない静的な翻訳キーの参照・翻訳文の直書き・辞書のHTML・メッセージ構文を推奨ルールで検査し、警告も`--max-warnings=0`で失敗として扱います。日付・分類の区切り記号`/`は日英共通のため、各カードの該当行に理由付きの`eslint-disable-next-line`を置きます。検査は既存の`npm run lint:eslint`とGitHub Actionsで実行します。
+`@intlify/eslint-plugin-vue-i18n`の公式`recommended`を直接組み込み、ルールの追加・上書きはしません。辞書の場所を`localeDir`、メッセージ構文を`messageSyntaxVersion: '^11.0.0'`で指定します。存在しない静的な翻訳キーの参照・翻訳文の直書き・辞書のHTML・メッセージ構文を推奨ルールで検査し、警告も`--max-warnings=0`で失敗として扱います。日付・分類の区切り記号`/`は日英共通のため、各カードの該当行に理由付きの`eslint-disable-next-line`を置きます。検査は既存の`npm run lint:js`とGitHub Actionsで実行します。
 
 翻訳の推奨設定はJS・TS・Vueと`i18n/locales/*.json`へ限定し、無関係な設定JSON・YAML・TOMLには適用しません。Vue・TSのパーサーは後段のNuxt設定を優先します。外部JSON辞書は`eslint-plugin-jsonc`の言語設定が提供するJSON ASTと`parserServices`で、翻訳と汎用JSONの検査を併用します。
 
