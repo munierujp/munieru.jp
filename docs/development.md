@@ -109,7 +109,7 @@ actionlint以外の各ワークフローは`.nvmrc`のNode.jsを使い、`npm ci
 
 [web.devの導入記事](https://web.dev/articles/lighthouse-ci?hl=ja#github-actions)に沿って、標準の`lhci autorun`で設定に応じた準備確認・計測・レポート出力を実行します。`--failOnUploadFailure`を指定し、計測だけでなく出力の失敗もCIの失敗として扱います。スコアの閾値は設定せず、記事にある失敗を打ち消す`|| echo`も付けません。設定項目は[現在の公式仕様](https://googlechrome.github.io/lighthouse-ci/docs/configuration.html)で確認します。
 
-`npm run generate`の出力`.output/public/`をLHCI標準の静的サーバーで配信し、日本語`/`・英語`/en/`をモバイル条件で各3回計測します。対象URLと4カテゴリは`lighthouserc.js`で指定し、デスクトップ・定期実行・スコアの閾値による合否判定は当初設けません。計測・出力の失敗はCLI、保存の失敗は`actions/upload-artifact`で検知します。独自のレポート内容検証は行いません。
+`npm run generate`の出力`.output/public/`をLHCI標準の静的サーバーで配信し、日本語`/`・英語`/en/`をモバイル条件で各3回計測します。対象URLと4カテゴリは`lighthouserc.js`で指定し、デスクトップ・定期実行・スコアの閾値による合否判定は当初設けません。計測・出力の失敗はCLI、保存の失敗は`actions/upload-artifact`で検知します。独自のレポート内容検証は行いません。CIのChrome起動フラグは共通の`LHCI_SETTINGS__CHROME_FLAGS`で指定し、`collect.settings`のカテゴリ指定を維持します。
 
 `upload.target: 'filesystem'`で、全6回のHTML・JSONと標準の`manifest.json`を`lighthouse-reports/`へ出力し、Actionsの同名の成果物に14日間保存します。4カテゴリのスコアとLCP・CLS・TBTは各レポートで確認できます。`manifest.json`の`isRepresentativeRun`はLHCIが選んだ代表レポートを示し、カテゴリごとに求めた中央値とは異なります。中央値の一覧表や独自の実行条件ファイルは生成しません。外部の公開ストレージへの送信とPRへの自動コメントも行いません。
 
