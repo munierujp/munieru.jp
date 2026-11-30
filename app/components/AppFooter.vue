@@ -4,6 +4,7 @@
       class="text-sm"
       :lang="locale"
     >{{ t('site.copyright', { name: t('site.name') }) }}</small>
+    <AppAnalyticsConsent v-if="config.public.googleAnalyticsId" />
     <template #right>
       <AppIconLink
         :href="X_URL"
@@ -21,4 +22,5 @@
 
 <script setup lang="ts">
 const { locale, t } = useI18n()
+const config = useRuntimeConfig()
 </script>

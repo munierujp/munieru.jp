@@ -12,10 +12,24 @@ export default defineNuxtConfig({
    */
   ssr: true,
   /**
-   * 多言語・画像・SEO・検査・UIを担当するモジュール。
+   * 多言語・画像・SEO・アクセス解析・検査・UIを担当するモジュール。
    */
   // Nuxt UIの追加検査を初回の設定生成から含めるため、ESLintはUIの後に読み込む。
-  modules: ['@nuxtjs/i18n', '@nuxt/image', '@nuxtjs/robots', '@nuxtjs/sitemap', 'nuxt-schema-org', '@nuxt/ui', '@nuxt/eslint'],
+  modules: ['@nuxtjs/i18n', '@nuxt/image', '@nuxtjs/robots', '@nuxtjs/sitemap', 'nuxt-schema-org', '@nuxt/scripts', '@nuxt/ui', '@nuxt/eslint'],
+  /**
+   * 静的配信のため、Googleタグのバンドルとサーバープロキシを使わない。
+   */
+  scripts: {
+    defaultScriptOptions: { bundle: false, proxy: false, warmupStrategy: false }
+  },
+  /**
+   * 測定IDはNetlifyの本番生成時だけ埋め込む。変更後は再デプロイが必要。
+   */
+  runtimeConfig: {
+    public: {
+      googleAnalyticsId: process.env.NODE_ENV === 'production' && process.env.CONTEXT === 'production' ? (process.env.GOOGLE_ANALYTICS_ID ?? '') : ''
+    }
+  },
   /**
    * 端末フォントを使い、Nuxt UI向けのクラス検査を公式ESLint設定へ委ねる。
    */

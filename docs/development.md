@@ -61,6 +61,8 @@ Netlify固有の転送ルールは`public/_redirects`で管理し、NetlifyのDe
 
 ### Deploy Previewの検索除外
 
+アクセス解析は本番限定かつ利用者の同意後に読み込みます。測定IDの登録・GA4側の設定・動作確認は[アクセス解析](analytics.md)を参照してください。
+
 Deploy Previewの検索除外は、[Netlifyが標準で付与する`X-Robots-Tag: noindex`レスポンスヘッダー](https://docs.netlify.com/deploy/deploy-types/deploy-previews/#keep-deploy-previews-out-of-search-indexes)に任せます。この用途だけのメタタグ・ヘッダー設定や、環境別の独自処理は追加しません。これはNetlifyで配信するDeploy Previewの機能であり、ローカルの`npm run preview`には同じヘッダーは付きません。
 
 プレビューでも、トップページのcanonicalは本番の言語別URL（日本語は`https://munieru.jp/`、英語は`https://munieru.jp/en/`）を指します。canonicalによる正規URLの通知と、`noindex`による検索除外は役割が異なります。検索除外の確認では、HTMLのメタタグだけでなく、Deploy PreviewのHTTPレスポンスに`X-Robots-Tag: noindex`が含まれることをブラウザの開発者ツールなどで確認してください。本番ではDeploy Preview用の検索除外を適用しません。

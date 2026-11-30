@@ -44,5 +44,13 @@
     "summary": "I'm an otaku and IT engineer based in Edogawa, Tokyo, Japan. Originally from Kawaguchi, Saitama.",
     "development": "I develop web apps, Chrome extensions, and other personal projects.",
     "hobbies": "My hobbies span entertainment in general, including reading, anime, games, radio, movies, live shows, concerts, festivals, plays, and musicals."
+  },
+  "analytics": {
+    "title": "Analytics and privacy",
+    "description": "With your consent, we use Google Analytics to understand visits and improve this website.",
+    "details": "Pages viewed, referrers and device information are sent to Google, and cookies are stored. Advertising features are disabled. You can use this site without consenting. Your choice is saved for 180 days and can be changed in the footer. Withdrawing consent reloads the page and stops further measurement.",
+    "googlePolicy": "How Google uses data",
+    "accept": "Accept",
+    "reject": "Decline"
   }
 }
