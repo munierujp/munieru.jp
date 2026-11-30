@@ -11,5 +11,7 @@ export const ci = {
       formFactor: 'mobile',
       onlyCategories: ['performance', 'accessibility', 'best-practices', 'seo']
     }
-  }
+  },
+  // 公開ストレージへ送信せず、全実行のHTML・JSONを成果物保存用に出力する。
+  upload: { target: 'filesystem', outputDir: './lighthouse-reports' }
 }

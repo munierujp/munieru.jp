@@ -105,15 +105,32 @@ actionlint以外の各ワークフローは`.nvmrc`のNode.jsを使い、`npm ci
 
 ### Lighthouse CI
 
-[Issue #449](https://github.com/munierujp/munieru.jp/issues/449)の継続計測は、`lighthouse.yml`でPR・masterへのpush・手動実行時に行います。[treosh/lighthouse-ci-action](https://github.com/treosh/lighthouse-ci-action)を完全なコミットSHAで固定し、Action同梱のLighthouse CIを使います。サイト生成は`.nvmrc`のNode.js、Action自体はActionが指定するNode.jsで実行します。Lighthouse用のnpm依存・npm scripts・独自の集計スクリプト・テストは追加しません。Actionの更新はRenovateで管理します。
+[Issue #449](https://github.com/munierujp/munieru.jp/issues/449)の継続計測は、`lighthouse.yml`でPR・masterへのpush・手動実行時に行います。[GoogleChrome/lighthouse-ci](https://github.com/GoogleChrome/lighthouse-ci)の公式CLI `@lhci/cli`を開発依存へ完全固定し、ロックファイルとRenovateで管理します。サイト生成・計測とも`.nvmrc`のNode.jsを使い、CIとローカルで同じ`npm run lighthouse`を実行します。独自の集計スクリプト・テストは追加しません。
 
-`npm run generate`の出力`.output/public/`をLHCI標準の静的サーバーで配信し、日本語`/`・英語`/en/`をモバイル条件で各3回計測します。対象URLと4カテゴリは`lighthouserc.js`で指定し、デスクトップ・定期実行・スコアの閾値による合否判定は当初設けません。計測とレポート出力の失敗はAction、保存の失敗は`actions/upload-artifact`で検知します。独自のレポート内容検証は行いません。
+[web.devの導入記事](https://web.dev/articles/lighthouse-ci?hl=ja#github-actions)に沿って、標準の`lhci autorun`で設定に応じた準備確認・計測・レポート出力を実行します。`--failOnUploadFailure`を指定し、計測だけでなく出力の失敗もCIの失敗として扱います。スコアの閾値は設定せず、記事にある失敗を打ち消す`|| echo`も付けません。設定項目は[現在の公式仕様](https://googlechrome.github.io/lighthouse-ci/docs/configuration.html)で確認します。
 
-結果はActionsの成果物`lighthouse-reports`をダウンロードし、標準HTMLレポートで確認します。4カテゴリのスコアとLCP・CLS・TBTは各レポートに記録され、全6回のHTML・JSONを14日間保存します。中央値の一覧表と独自の`conditions.json`は生成しません。外部の公開ストレージへの送信とPRへの自動コメントも行いません。
+`npm run generate`の出力`.output/public/`をLHCI標準の静的サーバーで配信し、日本語`/`・英語`/en/`をモバイル条件で各3回計測します。対象URLと4カテゴリは`lighthouserc.js`で指定し、デスクトップ・定期実行・スコアの閾値による合否判定は当初設けません。計測・出力の失敗はCLI、保存の失敗は`actions/upload-artifact`で検知します。独自のレポート内容検証は行いません。
 
-比較時はActions実行に紐づくコミット・ランナー・Node.js・Chromeのバージョンをジョブログ、Lighthouseのバージョン・画面サイズ・スロットリングなどをJSONレポートで確認してください。PRでは提案元ブランチとベースのマージ結果を計測します。Actionへの移行や更新によりLighthouseの版が変わる場合は、比較の基準を取り直します。保存期間を超える比較が必要なら、期限内に成果物をダウンロードしてください。`.lighthouseci/`はGitとESLintの対象外です。
+`upload.target: 'filesystem'`で、全6回のHTML・JSONと標準の`manifest.json`を`lighthouse-reports/`へ出力し、Actionsの同名の成果物に14日間保存します。4カテゴリのスコアとLCP・CLS・TBTは各レポートで確認できます。`manifest.json`の`isRepresentativeRun`はLHCIが選んだ代表レポートを示し、カテゴリごとに求めた中央値とは異なります。中央値の一覧表や独自の実行条件ファイルは生成しません。外部の公開ストレージへの送信とPRへの自動コメントも行いません。
 
-ローカルで確認する場合は、`npm run generate`後にローカルへ導入済みのChrome DevToolsのLighthouseを使えます。`npm run preview`の起動手順は本ガイドのビルド・検証・プレビューを参照してください。CIと同じエンジン・条件とは限らないため、厳密な前後比較は同じAction・環境・設定のCI実行で行います。
+比較時はActions実行に紐づくコミット・ランナー・Node.js・Chromeのバージョンをジョブログ、Lighthouseのバージョン・画面サイズ・スロットリングなどをJSONレポートで確認してください。PRでは提案元ブランチとベースのマージ結果を計測します。CLIやLighthouseの版が変わる場合は、比較の基準を取り直します。保存期間を超える比較が必要なら、期限内に成果物をダウンロードしてください。`.lighthouseci/`と`lighthouse-reports/`はGitとESLintの対象外です。
+
+ローカルではChromeを導入し、次を実行します。
+
+```sh
+npm ci
+npm run prepare
+npm run generate
+npm run lighthouse
+```
+
+Chromeが自動検出されない場合は、`CHROME_PATH`を指定してください。macOSの標準インストール例は次のとおりです。
+
+```sh
+CHROME_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' npm run lighthouse
+```
+
+[koh.devの運用記事](https://blog.koh.dev/2020-10-24-lighthouse-ci/)にある複数回計測と実行条件への注意、[ZOZOの導入事例](https://techblog.zozo.com/entry/wear-web-development-lighthouse-ci)にある用途に応じた保存・可視化の選択を参考にしています。このサイトでは標準レポートとActionsの保存で始め、LHCIサーバー・外部データベース・独自集計・定期通知は導入しません。
 
 Chromeとランナーは完全固定ではなく、[Googleの説明](https://developers.google.com/web/tools/lighthouse/variability)のとおり、同じコードでも値は変動します。これはローカル静的配信のシミュレーション値で、実ユーザーの性能やNetlifyのCDN・圧縮・ヘッダー・転送ルールを検証するものではありません。表示や操作の手動確認、生成物・配信サーバーの結合テストも別途行います。
 
