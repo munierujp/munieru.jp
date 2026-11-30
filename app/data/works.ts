@@ -1,6 +1,8 @@
 import type { Work } from '~/types/Work'
 
-/** 日英で共有する作品一覧。言語別の表示文も各項目にまとめる。 */
+/**
+ * 日英で共有する作品一覧。言語別の表示文も各項目にまとめる。
+ */
 export const works: Work[] = [
   {
     key: 'direct_helper',

@@ -31,22 +31,30 @@
 </template>
 
 <script setup lang="ts">
-/** 共通部品とNuxt UI標準の表示・復帰操作で、404を含むエラーを案内する。 */
+/**
+ * 共通部品とNuxt UI標準の表示・復帰操作で、404を含むエラーを案内する。
+ */
 import type { NuxtError } from '#app'
 
 const props = defineProps<{ error: NuxtError }>()
 const { locale, t } = useI18n()
 const localePath = useLocalePath()
 const config = useSiteConfig()
-/** JSON経由のエラーはstatusCodeを持つため、NuxtErrorのstatusと両方を受け付ける。 */
+/**
+ * JSON経由のエラーはstatusCodeを持つため、NuxtErrorのstatusと両方を受け付ける。
+ */
 const status = computed(() => props.error.status ?? props.error.statusCode ?? 500)
-/** 内部のエラー詳細を公開せず、状態に合う案内を現在の言語で表示する。 */
+/**
+ * 内部のエラー詳細を公開せず、状態に合う案内を現在の言語で表示する。
+ */
 const message = computed(() => ({
   status: status.value,
   statusText: t(status.value === 404 ? 'ui.error.notFoundTitle' : 'ui.error.title'),
   message: t(status.value === 404 ? 'ui.error.notFoundDescription' : 'ui.error.description')
 }))
-/** ページタイトルと共有時のタイトルで、状態コードの表示を揃える。 */
+/**
+ * ページタイトルと共有時のタイトルで、状態コードの表示を揃える。
+ */
 const pageTitle = computed(() => status.value === 404 ? message.value.statusText : `${status.value} - ${message.value.statusText}`)
 
 // 共有画像内の名前を表示言語と揃えるため、日英2枚を使い分ける。

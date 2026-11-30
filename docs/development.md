@@ -187,6 +187,10 @@ Nuxt公式の`@nuxt/eslint`で、Vue・TypeScript・JavaScriptの推奨ルール
 CLI・CI・エディターの設定探索の入口は`eslint.config.ts`に統一しています。`--config`や`overrideConfigFile`の指定は不要です。Standard系の規約を提供する`neostandard`と、Nuxtが生成するプロジェクト用の設定を組み合わせます。`ts: true`と`filesTs: ['**/*.vue']`でTypeScriptとVueの`script setup`を対象にし、JSX向けのルールは使いません。neostandardを先に適用し、Vueのパーサー・自動インポートなどは後段のNuxt設定に任せます。TS設定の読み込みにはESLintが対応する`jiti`を使います。
 インストール直後は`npm run prepare`で生成ファイルを用意してください。
 
+`eslint-plugin-unicorn` 73.0.0を開発用依存へ明示し、公式の`configs.recommended`を同じJS・TS・Vueの対象へ適用します。Node.jsの要件は`>=22`、ESLintは`>=10.4`で、指定のNode.js 26.6.0・ESLint 10.15.0は対応範囲内です。Nuxtの`features.tooling`は[実験的機能](https://eslint.nuxt.com/packages/config#module-authors)のため有効化せず、Unicornを直接読み込みます。JSON・YAML・TOMLには適用しません。
+
+[利用者の共有設定](https://github.com/munierujp/eslint-config-typescript/blob/main/index.js)に合わせ、用途別のファイル名・forEach・明示的なundefined・数値区切り・DOM取得メソッド・Array.fromなどの配列生成・一般的な略語を許可します。対応するルール名は`eslint.config.ts`の理由付き設定を参照してください。`switch-case-braces`は`avoid`とし、case節のブロックは必要な場合だけ使用します。Secretlintの専用ローダーがCommonJSを必要とするため、`.secretlintrc.js`の`module.exports`だけは、理由付きの`eslint-disable-next-line unicorn/prefer-module`で除外します。それ以外の推奨ルールは維持し、TSDocのブロックコメントは複数行で記述します（[Unicorn公式](https://github.com/sindresorhus/eslint-plugin-unicorn)）。
+
 Nuxt設定の`ui.eslint: true`で、Nuxt UI公式の`@nuxt/ui/eslint`も生成設定へ追加します。`npm run prepare`だけでも追加検査を含む設定が生成されるよう、モジュールは`@nuxt/ui`の後に`@nuxt/eslint`を読み込みます。検査エンジンの`eslint-plugin-better-tailwindcss`は開発用依存として指定します。標準設定で有効なのは、生の色指定を制限するルールとクラスの競合検査です。クラスの並び替え・改行や、存在しないクラスの検査は有効にしていません。`--max-warnings=0`を使うため、公式設定の警告も検査失敗として扱います。
 
 公式設定はVueの`class`・`:ui`と、`defineAppConfig`内のテーマのクラスを検査します。Nuxt UIの配色読み取りとクラス検査が設定を追跡できるよう、`app/app.config.ts`の`ui`は変数へ切り出さず直接記述します。配色の定義はここだけに置き、独自の解析処理や色定義の二重管理は追加しません。
