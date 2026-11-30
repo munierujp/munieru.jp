@@ -11,7 +11,7 @@ import toml from 'eslint-plugin-toml'
 
 export default defineConfig(
   // 隠しディレクトリの設定は検査し、依存・生成物・自動生成のlockfileを除外する。
-  globalIgnores(['**/node_modules/**', '.nuxt/**', '.output/**', '.data/**', '.nitro/**', 'dist/**', 'package-lock.json']),
+  globalIgnores(['**/node_modules/**', '.nuxt/**', '.output/**', '.data/**', '.nitro/**', 'dist/**', '.lighthouseci/**', 'lighthouse-reports/**', 'package-lock.json']),
   {
     // 翻訳設定を先に適用し、コードのパーサーは後段のNuxt設定を優先する。
     files: ['**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx,vue}', 'i18n/locales/*.json'],

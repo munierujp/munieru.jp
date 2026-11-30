@@ -9,6 +9,10 @@
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "generate:ogp": "node scripts/generate-ogp.ts",
+    "lighthouse": "run-s lighthouse:collect lighthouse:upload lighthouse:summary",
+    "lighthouse:collect": "lhci collect",
+    "lighthouse:summary": "node scripts/lighthouse-summary.ts",
+    "lighthouse:upload": "lhci upload",
     "lint": "run-s lint:lockfile lint:js lint:secrets lint:css lint:html",
     "lint:css": "stylelint \"assets/**/*.css\" --max-warnings=0",
     "lint:html": "markuplint \"app/**/*.vue\" --max-warnings=0",
@@ -17,6 +21,7 @@
     "lint:secrets": "secretlint \"**/*\"",
     "prepare": "nuxt prepare",
     "preview": "nuxt preview",
+    "test:lighthouse": "node --test scripts/lighthouse-summary.test.ts",
     "typecheck": "nuxt typecheck"
   },
   "engines": {
@@ -38,6 +43,7 @@
     "@iconify-json/lucide": "1.2.158",
     "@iconify-json/simple-icons": "1.2.103",
     "@intlify/eslint-plugin-vue-i18n": "4.5.1",
+    "@lhci/cli": "0.16.1",
     "@markuplint/ml-config": "5.6.1",
     "@markuplint/vue-parser": "5.6.1",
     "@markuplint/vue-spec": "5.6.1",

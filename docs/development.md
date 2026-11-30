@@ -94,6 +94,7 @@ PR・既定ブランチ（master）へのpush・手動実行で、以下のチ�
 - `.github/workflows/eslint.yml`・`secretlint.yml`・`stylelint.yml`・`markuplint.yml`・`lockfile-lint.yml`: ツールごとに独立して実行。ESLintはコード・翻訳・JSON／JSONC・package.json・YAML・TOMLを`lint:js`の1ステップで検査
 - `.github/workflows/typecheck.yml`: TypeScriptの型チェック
 - `.github/workflows/actionlint.yml`: GitHub Actionsの定義を静的検査
+- `.github/workflows/lighthouse.yml`: 静的生成後の日英トップをLighthouseで計測し、サマリーと詳細レポートを保存
 
 actionlint以外の各ワークフローは`.nvmrc`のNode.jsを使い、`npm ci`を先に実行します。
 このうち`lockfile-lint.yml`はNuxtに依存しないため準備を省略し、それ以外は`npm run prepare`も実行します。
@@ -101,6 +102,34 @@ actionlint以外の各ワークフローは`.nvmrc`のNode.jsを使い、`npm ci
 公開はNetlify、依存更新はRenovateで行います。
 
 生成HTML・画像・配信サーバーの結合テストは[Issue #451](https://github.com/munierujp/munieru.jp/issues/451)で管理します。
+
+### Lighthouse CI
+
+[Issue #449](https://github.com/munierujp/munieru.jp/issues/449)の継続計測は、独立した`lighthouse.yml`でPR・masterへのpush・手動実行時に行います。`npm run generate`の出力`.output/public/`をLighthouse CI標準の静的サーバーで配信し、日本語`/`・英語`/en/`をモバイル条件で各3回計測します。デスクトップ・定期実行・スコアの下限による合否判定は当初設けません。
+
+`@lhci/cli`は開発依存へ完全固定し、npmのロックファイルとRenovateで管理します。[公式の設定](https://googlechrome.github.io/lighthouse-ci/docs/configuration.html)に従い、`lighthouserc.js`をNode 26の`require(ESM)`で読み込みます。TS設定を独自ローダーで読み込ませることはしません。Chromeはローカルに導入したもの、CIではUbuntuランナーに同梱されたものを使います。
+
+```sh
+npm ci
+npm run prepare
+npm run test:lighthouse
+npm run generate
+npm run lighthouse
+```
+
+`lighthouse`は`lighthouse:collect`・`lighthouse:upload`・`lighthouse:summary`を順に実行します。`collect`は毎回前回の計測データを消してから計測し、`upload`は`filesystem`を指定して外部ストレージへ送らず`lighthouse-reports/`へ出力します。`summary`は日英各3回のHTML・JSONが揃い、計測エラー・URLの不一致・スコアや指標の欠落がないことを検証します。各コマンドの失敗はCIの失敗として扱い、レポートの成果物保存もファイルがなければ失敗させます。検証テストは中央値の算出と異常結果の拒否を確認し、Lighthouseジョブ内で実行します。
+
+Chromeが自動検出されない場合は`CHROME_PATH`へ実行ファイルのパスを指定します。macOSの標準インストール例は次のとおりです。
+
+```sh
+CHROME_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' npm run lighthouse
+```
+
+Actionsのサマリーには4カテゴリのスコア（100点満点）とLCP（ms）・CLS・TBT（ms）の各中央値を表示します。カテゴリ別中央値は複数の実行から個別に算出するため、LHCIが選んだ代表レポート1件の値と一致するとは限りません。スコアが低いこと自体は失敗にしません。
+
+詳細は成果物`lighthouse-reports`の全6回分のHTML・JSONと`conditions.json`を参照します。`conditions.json`には実際に計測したコミット、CIでの提案元コミット、実行URL、Node・OS・ランナーイメージ・Lighthouse・Chrome・計測設定を保存します。ChromeはCIと`CHROME_PATH`指定時に完全なバージョンを記録し、自動検出時はレポートのUser-Agentで代用します。PRではマージ結果をcheckoutするため、計測コミットと提案元コミットを区別します。保存期間は14日間で、それを超える比較が必要なら期限内にダウンロードしてください。`.lighthouseci/`と`lighthouse-reports/`はGitとESLintの対象外です。
+
+比較時は対象コミットと実行条件を揃え、環境やツール更新による変化も確認してください。Chromeとランナーイメージは完全固定ではないため、バージョンを記録しても環境差は残ります。[Googleの説明](https://developers.google.com/web/tools/lighthouse/variability)のとおり、同じコードでも値は変動します。これはローカル静的配信のシミュレーション値で、実ユーザーの性能やNetlifyのCDN・圧縮・ヘッダー・転送ルールを検証するものではありません。表示や操作の手動確認、生成物・配信サーバーの結合テストも別途行います。
 
 ### actionlint
 
