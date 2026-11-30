@@ -184,12 +184,14 @@ Nuxt本体は生成されたTSConfigを使用し、ツール用の`tsconfig.tool
 ## ESLint
 
 Nuxt公式の`@nuxt/eslint`で、Vue・TypeScript・JavaScriptの推奨ルールをチェックします。
-CLI・CI・エディターの設定探索の入口は`eslint.config.ts`に統一しています。`--config`や`overrideConfigFile`の指定は不要です。Standard系の規約を提供する`neostandard`と、Nuxtが生成するプロジェクト用の設定を組み合わせます。`ts: true`と`filesTs: ['**/*.vue']`でTypeScriptとVueの`script setup`を対象にし、JSX向けのルールは使いません。neostandardを先に適用し、Vueのパーサー・自動インポートなどは後段のNuxt設定に任せます。TS設定の読み込みにはESLintが対応する`jiti`を使います。
+CLI・CI・エディターの設定探索の入口は`eslint.config.ts`に統一しています。`--config`や`overrideConfigFile`の指定は不要です。[`@munierujp/eslint-config-typescript`](https://github.com/munierujp/eslint-config-typescript/blob/main/README.ja.md) 50.0.0と、Nuxtが生成するプロジェクト用の設定を組み合わせます。TS設定の読み込みにはESLintが対応する`jiti`を使います。
 インストール直後は`npm run prepare`で生成ファイルを用意してください。
 
-`eslint-plugin-unicorn` 73.0.0を開発用依存へ明示し、公式の`configs.recommended`を同じJS・TS・Vueの対象へ適用します。Node.jsの要件は`>=22`、ESLintは`>=10.4`で、指定のNode.js 26.6.0・ESLint 10.15.0は対応範囲内です。Nuxtの`features.tooling`は[実験的機能](https://eslint.nuxt.com/packages/config#module-authors)のため有効化せず、Unicornを直接読み込みます。JSON・YAML・TOMLには適用しません。
+共有設定の`munieru({ filesTs: ['**/*.vue'] })`で、Standard系規約のneostandard・ESLint制御コメント・SonarJS・Unicorn・JSDoc/TSDocを適用します。JSXは既定で無効です。共有設定を`withNuxt().prepend(...)`で先に適用し、Vueのパーサー・自動インポートなどは後段のNuxt設定に任せます。Nuxtの`eslint.config.standalone`は既定の`true`を維持し、実験的な`features.tooling`は有効化しません。共有設定とNuxt設定はJS・TS・Vueへ限定し、JSON・YAML・TOMLには適用しません。
 
-[利用者の共有設定](https://github.com/munierujp/eslint-config-typescript/blob/main/index.js)に合わせ、用途別のファイル名・forEach・明示的なundefined・数値区切り・DOM取得メソッド・Array.fromなどの配列生成・一般的な略語を許可します。対応するルール名は`eslint.config.ts`の理由付き設定を参照してください。`switch-case-braces`は`avoid`とし、case節のブロックは必要な場合だけ使用します。Secretlintの専用ローダーがCommonJSを必要とするため、`.secretlintrc.js`の`module.exports`だけは、理由付きの`eslint-disable-next-line unicorn/prefer-module`で除外します。それ以外の推奨ルールは維持し、TSDocのブロックコメントは複数行で記述します（[Unicorn公式](https://github.com/sindresorhus/eslint-plugin-unicorn)）。
+[共有設定の実装](https://github.com/munierujp/eslint-config-typescript/blob/main/index.js)に従い、用途別のファイル名・forEach・明示的なundefined・数値区切り・DOM取得メソッド・Array.fromなどの配列生成・一般的な略語を許可します。`switch-case-braces`は`avoid`とし、case節のブロックは必要な場合だけ使用します。短いJSDoc/TSDocは1行で記述でき、タグや説明が複数ある場合は読みやすさに応じて複数行にします。これらのルールをリポジトリ側で重複して指定しません。Secretlintの専用ローダーがCommonJSを必要とするため、`.secretlintrc.js`の`module.exports`だけは、理由付きの`eslint-disable-next-line unicorn/prefer-module`で除外します。
+
+共有設定50.0.0の要件はNode.js `^22.22.2 || >=24.15.0`・ESLint `^10.4.0`・TypeScript `>=4.8.4 <6.1.0`です。このリポジトリの指定バージョンは対応範囲内です。各プラグインは共有設定の依存として管理し、実際の解決バージョンは`package-lock.json`で固定します。更新時は共有設定と同梱プラグインの変更・型チェック・lint結果を確認します。
 
 Nuxt設定の`ui.eslint: true`で、Nuxt UI公式の`@nuxt/ui/eslint`も生成設定へ追加します。`npm run prepare`だけでも追加検査を含む設定が生成されるよう、モジュールは`@nuxt/ui`の後に`@nuxt/eslint`を読み込みます。検査エンジンの`eslint-plugin-better-tailwindcss`は開発用依存として指定します。標準設定で有効なのは、生の色指定を制限するルールとクラスの競合検査です。クラスの並び替え・改行や、存在しないクラスの検査は有効にしていません。`--max-warnings=0`を使うため、公式設定の警告も検査失敗として扱います。
 
@@ -253,17 +255,17 @@ ESLint拡張の既定の`onType`で、編集中に問題が波線と「問題」
 
 ### バグ候補・複雑度の検査
 
-`eslint-plugin-sonarjs`のFlat Config用公式推奨設定`sonarjs.configs.recommended`を、JS（`.js`・`.mjs`・`.cjs`）・TS（`.ts`・`.mts`・`.cts`）・Vueのscriptへ適用します。既存のパーサーとNuxtの自動インポート向け設定を維持し、翻訳JSONやYAMLへ対象を広げません。検査は既存の`npm run lint:js`とESLintワークフローで実行します。
+共有設定に含まれる`eslint-plugin-sonarjs`のFlat Config用公式推奨設定を、JS（`.js`・`.mjs`・`.cjs`）・TS（`.ts`・`.mts`・`.cts`）・Vueのscriptへ適用します。既存のパーサーとNuxtの自動インポート向け設定を維持し、翻訳JSONやYAMLへ対象を広げません。検査は既存の`npm run lint:js`とESLintワークフローで実行します。
 
 認知的複雑度（`cognitive-complexity`、既定の閾値15）、同じ実装の関数（`no-identical-functions`）、重複した分岐や疑わしい条件式などを、推奨ルール・既定の閾値で検査します。ESLint・TypeScriptと一部の検査が重複しますが、ルールを個別に列挙・再構成せず、推奨設定を基本にします。指標を下げることだけを目的に関数を分割しません。
 
-SonarJSのルールは個別に上書きせず、推奨設定をそのまま使います。`no-duplicate-string`も推奨設定に従い、4.2.2では無効です。指摘に例外が必要な場合は、該当箇所に理由とルール名を記載した最小範囲のdisableコメントを使います。
+SonarJSのルールは共有設定に従い、リポジトリ側で個別に上書きしません。`no-duplicate-string`は、同じ文字列でも用途に応じて共通化を判断できるよう共有設定で無効になっています。指摘に例外が必要な場合は、該当箇所に理由とルール名を記載した最小範囲のdisableコメントを使います。
 
 ESLintでは型情報を使う解析を有効にしていません。[SonarJS公式説明](https://github.com/SonarSource/SonarJS/blob/master/packages/analysis/src/jsts/rules/README.md)で型情報が必要とされる正規表現検査などは、推奨設定に含まれていても十分な検出を保証しません。型の整合性は引き続き`npm run typecheck`で検査しますが、SonarJSの型情報を使う検査の代わりにはなりません。現状の規模では型付きlintの設定・実行負担を増やさず、必要になった時点で検討します。
 
 ### ESLint制御コメント
 
-`@eslint-community/eslint-plugin-eslint-comments`のFlat Config用`recommended`を使います。
+共有設定に含まれる`@eslint-community/eslint-plugin-eslint-comments`のFlat Config用`recommended`を使います。
 ルール名のない一括無効化、重複した無効化、無効化・再有効化の対応ミスを検出します。
 制御コメントへの理由の記載は、自動検査では要求しません。
 不要な無効化の検出は既存のESLint本体の`reportUnusedDisableDirectives`に任せ、プラグインの同等ルールは追加しません。
@@ -278,15 +280,15 @@ console.log(result)
 
 ### TSDocコメント
 
-`eslint-plugin-tsdoc`の`tsdoc/syntax`をエラーとして適用し、TSファイル（`.ts`・`.mts`・`.cts`）とVueのscript内に書かれたTSDocの構文を検査します。
+共有設定に含まれる`eslint-plugin-tsdoc`の`tsdoc/syntax`を警告として適用し、TSファイル（`.ts`・`.mts`・`.cts`）とVueのscript内に書かれたTSDocの構文を検査します。
 タグや`@param name - 説明`などの書式を検査しますが、コメントの記載漏れ、説明内容の正しさ、実際の引数との一致までは検査しません。
 TSDocの本文でタグではない`@`を書く場合は、インラインコードで囲むかエスケープします。
 検査は既存の`npm run lint:js`と同じGitHub Actionsで実行します。
 
 ### コメントの記載・整合性
 
-`eslint-plugin-jsdoc`は直接の開発用依存として指定し、プロジェクトのコメント検査に使います。
-JS（`.js`・`.mjs`・`.cjs`）には`flat/recommended-error`、TS（`.ts`・`.mts`・`.cts`）とVueには`flat/recommended-tsdoc-error`を適用します。
+`eslint-plugin-jsdoc`は共有設定の依存として使用し、プロジェクトのコメント検査に使います。
+JS（`.js`・`.mjs`・`.cjs`）には`flat/recommended`、TS（`.ts`・`.mts`・`.cts`）とVueには`flat/recommended-tsdoc`を適用します。JSDoc/TSDocの問題は共有設定に従って警告になりますが、CLI・CIでは既存の`--max-warnings=0`により失敗として扱います。
 コメントの引数名・説明・戻り値の整合性や、タグ・型の記法などを推奨設定に従って検査します。
 関数へのコメントの記載必須化も推奨設定に従い、関数宣言が対象になります。公開APIだけに限定する独自設定は設けません。
 TSDoc向けの推奨設定が、TSDocにない型注釈を要求する`require-throws-type`・`require-yields-type`・`require-next-type`を無効にします。個別のルール上書きは設けません。
@@ -432,4 +434,4 @@ ESLint・Stylelint・Markuplint・Nuxt・多言語設定・共有の公開設定
 
 リンターは公式の推奨設定・共有設定を基本とし、設定ファイルは簡潔に保ちます。少数の箇所だけに必要な例外は、ルール全体を上書きせず、対象コードの理由付きdisableコメントで扱います。ルール名を指定し、行単位など必要最小限の範囲に限定します。ツールがdisableコメントに対応しない場合だけ、対象を絞った例外設定を使います。プロジェクト共通の検査方針としてルールを追加・変更する場合は、設定の直前に理由を記載します。
 
-関数・クラス・型・意味や制約のある変数には、TSDoc形式の`/** ... */`コメントを積極的に記載します。ファイル全体の責務は冒頭の説明コメント、引数は`@param`、戻り値は`@returns`、副作用や設計上の注意は`@remarks`、例外は`@throws`で説明します。独自に定義するオブジェクト型・props・公開設定の各プロパティにもTSDocコメントを記載します。関数宣言と名前付き関数は、`void`・`undefined`を含め戻り値の型を明記します。TypeScriptの型をコメントで繰り返すより、用途・単位・前提条件・変更理由を優先します。JavaScriptでは、必要な型情報をJSDocの型構文で補います。処理途中の判断理由やテンプレート内の説明は、通常のコメントを併用します。
+関数・クラス・型・意味や制約のある変数には、TSDoc形式の`/** ... */`コメントを積極的に記載します。ファイル全体の責務は冒頭の説明コメント、引数は`@param`、戻り値は`@returns`、副作用や設計上の注意は`@remarks`、例外は`@throws`で説明します。独自に定義するオブジェクト型・props・公開設定の各プロパティにもTSDocコメントを記載します。関数宣言と名前付き関数は、`void`・`undefined`を含め戻り値の型を明記します。短い説明は1行の`/** 説明 */`にまとめ、複数のタグや長い説明は複数行で記述します。TypeScriptの型をコメントで繰り返すより、用途・単位・前提条件・変更理由を優先します。JavaScriptでは、必要な型情報をJSDocの型構文で補います。処理途中の判断理由やテンプレート内の説明は、通常のコメントを併用します。

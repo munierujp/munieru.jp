@@ -31,9 +31,7 @@
 import type { Book } from '~/types/Book'
 
 defineProps<{
-  /**
-   * 表紙・紹介文・販売先を含む書籍の情報。
-   */
+  /** 表紙・紹介文・販売先を含む書籍の情報。 */
   book: Book
 }>()
 const { locale, t, d } = useI18n()

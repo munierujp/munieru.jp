@@ -18,13 +18,9 @@ const { locale, t } = useI18n()
 const config = useSiteConfig()
 // HTMLの言語属性・canonical・hreflang・OGPロケールはNuxt I18nに任せる。
 const localeHead = useLocaleHead()
-/**
- * ページの言語に合わせた主名義。メタ情報と構造化データで共有する。
- */
+/** ページの言語に合わせた主名義。メタ情報と構造化データで共有する。 */
 const displayName = computed(() => t('site.name'))
-/**
- * 主名義と異なる文字表記。PersonのalternateNameへ残す。
- */
+/** 主名義と異なる文字表記。PersonのalternateNameへ残す。 */
 const alternateName = computed(() => t('site.alternateName'))
 // 共有画像内の名前を表示言語と揃えるため、日英2枚を使い分ける。
 const image = withSiteUrl(computed(() => locale.value === 'en' ? OG_IMAGE_PATH_EN : OG_IMAGE_PATH))
