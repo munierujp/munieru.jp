@@ -1,6 +1,8 @@
 import type { Talk } from '~/types/Talk'
 
-/** 日英で共有する登壇一覧。言語別の表示文も各項目にまとめる。 */
+/**
+ * 日英で共有する登壇一覧。言語別の表示文も各項目にまとめる。
+ */
 export const talks: Talk[] = [
   {
     key: 'nuxt-3-with-element-plus',

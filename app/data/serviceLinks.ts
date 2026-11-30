@@ -1,6 +1,8 @@
 import type { ServiceLink } from '~/types/ServiceLink'
 
-/** 日英で共有するサービスリンク一覧。サービス名は原表記を維持する。 */
+/**
+ * 日英で共有するサービスリンク一覧。サービス名は原表記を維持する。
+ */
 export const serviceLinks: ServiceLink[] = [
   {
     title: 'X',

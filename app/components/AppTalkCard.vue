@@ -56,7 +56,9 @@
 import type { Talk } from '~/types/Talk'
 
 defineProps<{
-  /** イベント・表紙・発表資料を含む登壇の情報。 */
+  /**
+   * イベント・表紙・発表資料を含む登壇の情報。
+   */
   talk: Talk
 }>()
 const { locale, t, d } = useI18n()

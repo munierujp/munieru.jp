@@ -8,6 +8,7 @@ import eslintComments from '@eslint-community/eslint-plugin-eslint-comments/conf
 import tsdoc from 'eslint-plugin-tsdoc'
 import jsdoc from 'eslint-plugin-jsdoc'
 import sonarjs from 'eslint-plugin-sonarjs'
+import unicorn from 'eslint-plugin-unicorn'
 import vue from 'eslint-plugin-vue'
 import vueI18n from '@intlify/eslint-plugin-vue-i18n'
 import jsonc from 'eslint-plugin-jsonc'
@@ -38,6 +39,36 @@ export default defineConfig(
     extends: [await withNuxt(
       // 無制限の無効化や無効化・再有効化の対応ミスは、公式の推奨設定で検出する。
       eslintComments.recommended,
+      {
+        // Unicorn公式の推奨設定を使い、Nuxtの実験的なtooling機能は有効にしない。
+        ...unicorn.configs.recommended,
+        rules: {
+          ...unicorn.configs.recommended.rules,
+          // Nuxtのページ名・Vueコンポーネントなど、用途ごとの命名を維持する。
+          'unicorn/filename-case': 'off',
+          // 配列の各要素を処理するforEachの使用を許可する。
+          'unicorn/no-for-each': 'off',
+          // 意図を示すための明示的なundefinedを許可する。
+          'unicorn/no-useless-undefined': 'off',
+          // 数値区切りの読みやすさは、値の用途に応じて判断する。
+          'unicorn/numeric-separators-style': 'off',
+          // セレクタに応じたDOM取得メソッドの使い分けを許可する。
+          'unicorn/prefer-query-selector': 'off',
+          // Array.fromなど、スプレッド以外の配列生成も許可する。
+          'unicorn/prefer-spread': 'off',
+          // 一般的に定着している略語の使用を許可する。
+          'unicorn/name-replacements': 'off',
+          // case節のブロックはスコープが必要な場合だけ使用する。
+          'unicorn/switch-case-braces': ['error', 'avoid']
+        }
+      },
+      {
+        files: ['.secretlintrc.js'],
+        rules: {
+          // Secretlintの専用ローダーがCommonJSとして読み込むため、ESMへ変換しない。
+          'unicorn/prefer-module': 'off'
+        }
+      },
       {
         // バグ候補と複雑度は公式推奨設定で検査し、既存のパーサーを維持する。
         ...sonarjs.configs.recommended,

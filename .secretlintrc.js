@@ -4,7 +4,9 @@
  * Secretlintの専用ローダーがCommonJSとして読み込む、型定義付きの検出ルール。
  */
 
-/** @satisfies {import('@secretlint/types').SecretLintConfigDescriptor} */
+/**
+ * @satisfies {import('@secretlint/types').SecretLintConfigDescriptor}
+ */
 module.exports = {
   rules: [
     {

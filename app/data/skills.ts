@@ -1,6 +1,8 @@
 import type { Skill } from '~/types/Skill'
 
-/** 日英で共有するスキル一覧。言語別の表示文も各項目にまとめる。 */
+/**
+ * 日英で共有するスキル一覧。言語別の表示文も各項目にまとめる。
+ */
 export const skills: Skill[] = [
   {
     name: {

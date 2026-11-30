@@ -1,5 +1,7 @@
 // @ts-check
-/** npmの配布元・パッケージ名・SHA-512を検査する。 */
+/**
+ * npmの配布元・パッケージ名・SHA-512を検査する。
+ */
 export default {
   // npmの標準lockfileだけを対象にする。
   path: 'package-lock.json',

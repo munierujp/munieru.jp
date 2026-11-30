@@ -1,6 +1,8 @@
 import type { Book } from '~/types/Book'
 
-/** 日英で共有する書籍一覧。言語別の表示文も各項目にまとめる。 */
+/**
+ * 日英で共有する書籍一覧。言語別の表示文も各項目にまとめる。
+ */
 export const books: Book[] = [
   {
     key: 'tech_do_book_vol_1',
