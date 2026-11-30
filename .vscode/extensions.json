@@ -1,0 +1,9 @@
+{
+  // ESLintによる診断・保存時修正と、Vue・YAML・TOMLの言語サポート。
+  "recommendations": [
+    "dbaeumer.vscode-eslint",
+    "Vue.volar",
+    "redhat.vscode-yaml",
+    "tamasfe.even-better-toml"
+  ]
+}

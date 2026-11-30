@@ -14,10 +14,6 @@
   "include": [
     "scripts/**/*.ts",
     "eslint.config.ts",
-    "eslint.json.config.ts",
-    "eslint.package-json.config.ts",
-    "eslint.toml.config.ts",
-    "eslint.yaml.config.ts",
     "stylelint.config.ts",
     "markuplint.config.ts",
     "lockfile-lint.config.js",

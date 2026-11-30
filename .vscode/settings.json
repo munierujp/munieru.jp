@@ -1,0 +1,19 @@
+{
+  // CLI・CIと同じESLint設定で、編集中に問題を表示する。
+  "eslint.validate": [
+    "javascript",
+    "javascriptreact",
+    "typescript",
+    "typescriptreact",
+    "vue",
+    "json",
+    "jsonc",
+    "yaml",
+    "github-actions-workflow",
+    "toml"
+  ],
+  // 手動保存時に、ESLintが自動修正を提供する指摘をまとめて修正する。
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit"
+  }
+}
