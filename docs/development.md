@@ -91,7 +91,7 @@ Deploy Previewの検索除外は、[Netlifyが標準で付与する`X-Robots-Tag
 
 PR・既定ブランチ（master）へのpush・手動実行で、以下のチェックをそれぞれ実行します。
 
-- `.github/workflows/eslint.yml`・`secretlint.yml`・`stylelint.yml`・`markuplint.yml`・`lockfile-lint.yml`: ツールごとに独立して実行。ESLintはコード・翻訳検査、JSON汎用検査、package.json固有の検査、YAML・TOML汎用検査を別ステップで実行
+- `.github/workflows/eslint.yml`・`secretlint.yml`・`stylelint.yml`・`markuplint.yml`・`lockfile-lint.yml`: ツールごとに独立して実行。ESLintはコード・翻訳・JSON／JSONC・package.json・YAML・TOMLを`lint:js`の1ステップで検査
 - `.github/workflows/typecheck.yml`: TypeScriptの型チェック
 - `.github/workflows/actionlint.yml`: GitHub Actionsの定義を静的検査
 
@@ -171,15 +171,11 @@ Nuxt本体は生成されたTSConfigを使用し、ツール用の`tsconfig.tool
 
 ## 検査コマンドの命名
 
-`lint:*`は検査対象で名前を揃え、実際のツールと対象範囲は下表で確認できます。`npm run lint`で全9種類を順番に実行します。READMEのバッジとGitHub Actionsのワークフロー名・ファイル名・ジョブIDは、`eslint`・`stylelint`などのツール名に揃えます。検査ステップ名には`lint:js`などのnpm scripts名を使い、対象を区別します。
+`lint:*`は検査対象で名前を揃え、実際のツールと対象範囲は下表で確認できます。`npm run lint`で全5種類を順番に実行します。READMEのバッジとGitHub Actionsのワークフロー名・ファイル名・ジョブIDは、`eslint`・`stylelint`などのツール名に揃えます。検査ステップ名には`lint:js`などのnpm scripts名を使い、対象を区別します。
 
 | コマンド | 検査対象 | ツール |
 | --- | --- | --- |
-| `lint:js` | JavaScript・TypeScript・Vueのコードと翻訳 | ESLint |
-| `lint:toml` | TOML（`netlify.toml`など） | ESLint・eslint-plugin-toml |
-| `lint:yaml` | YAML（`.github/workflows/`を含む） | ESLint・eslint-plugin-yml |
-| `lint:json` | JSON・JSONC | ESLint・@eslint/json |
-| `lint:package-json` | package.json固有のフィールド・依存関係 | ESLint・eslint-plugin-package-json |
+| `lint:js` | JavaScript・TypeScript・Vue・翻訳・JSON／JSONC・package.json・YAML・TOML | ESLint |
 | `lint:css` | CSS | Stylelint |
 | `lint:html` | Vueテンプレートのマークアップ | Markuplint |
 | `lint:secrets` | 秘密情報 | Secretlint |
@@ -188,7 +184,7 @@ Nuxt本体は生成されたTSConfigを使用し、ツール用の`tsconfig.tool
 ## ESLint
 
 Nuxt公式の`@nuxt/eslint`で、Vue・TypeScript・JavaScriptの推奨ルールをチェックします。
-設定は`eslint.config.ts`で、Standard系の規約を提供する`neostandard`と、Nuxtが生成するプロジェクト用の設定を組み合わせます。`ts: true`と`filesTs: ['**/*.vue']`でTypeScriptとVueの`script setup`を対象にし、JSX向けのルールは使いません。neostandardを先に適用し、Vueのパーサー・自動インポートなどは後段のNuxt設定に任せます。TS設定の読み込みにはESLintが対応する`jiti`を使います。
+CLI・CI・エディターの設定探索の入口は`eslint.config.ts`に統一しています。`--config`や`overrideConfigFile`の指定は不要です。Standard系の規約を提供する`neostandard`と、Nuxtが生成するプロジェクト用の設定を組み合わせます。`ts: true`と`filesTs: ['**/*.vue']`でTypeScriptとVueの`script setup`を対象にし、JSX向けのルールは使いません。neostandardを先に適用し、Vueのパーサー・自動インポートなどは後段のNuxt設定に任せます。TS設定の読み込みにはESLintが対応する`jiti`を使います。
 インストール直後は`npm run prepare`で生成ファイルを用意してください。
 
 Nuxt設定の`ui.eslint: true`で、Nuxt UI公式の`@nuxt/ui/eslint`も生成設定へ追加します。`npm run prepare`だけでも追加検査を含む設定が生成されるよう、モジュールは`@nuxt/ui`の後に`@nuxt/eslint`を読み込みます。検査エンジンの`eslint-plugin-better-tailwindcss`は開発用依存として指定します。標準設定で有効なのは、生の色指定を制限するルールとクラスの競合検査です。クラスの並び替え・改行や、存在しないクラスの検査は有効にしていません。`--max-warnings=0`を使うため、公式設定の警告も検査失敗として扱います。
@@ -200,30 +196,54 @@ npm run lint:js
 npm run lint:js -- --fix
 ```
 
-自動修正が必要な場合は`-- --fix`を渡します。専用のfixスクリプトは設けず、`npm run lint`はnpm-run-all2の`run-s`で9種類の検査を順に実行します。JS・TSの整形はneostandardに従います。Vueテンプレートは`eslint-plugin-vue`の公式`flat/recommended`を使い、属性の順序・1行の属性数・改行・インデントを推奨設定に従って自動修正します。ページ・エラー画面などの命名に関するNuxt固有の例外を維持するため、このプリセットは`nuxt/disables/routes`の前へ追加します。ルールを個別に列挙せず、警告も`--max-warnings=0`で失敗として扱います。
+自動修正が必要な場合は`-- --fix`を渡します。専用のfixスクリプトは設けず、`npm run lint`はnpm-run-all2の`run-s`で5種類の検査を順に実行します。JS・TSの整形はneostandardに従います。Vueテンプレートは`eslint-plugin-vue`の公式`flat/recommended`を使い、属性の順序・1行の属性数・改行・インデントを推奨設定に従って自動修正します。ページ・エラー画面などの命名に関するNuxt固有の例外を維持するため、このプリセットは`nuxt/disables/routes`の前へ追加します。ルールを個別に列挙せず、警告も`--max-warnings=0`で失敗として扱います。
 表示ページは`main`をルート要素とし、Nuxtの単一ルートのルールを適用します。`app/app.vue`がヘッダー・ページ・フッターを直接配置し、ページ側で本文の領域を定義します。外枠が1種類のため、レイアウトファイルは設けません。
+
+### VS Codeでの診断・保存時の自動修正
+
+このフォルダーをVS Codeで開き、拡張機能の「ワークスペースの推奨事項」からESLint拡張（`dbaeumer.vscode-eslint`）をインストールします。リポジトリの推奨拡張は、今回の診断と保存時修正に必要なESLintだけです。初回は`npm ci`・`npm run prepare`を実行してください。ESLintの実行許可を求められた場合は、このワークスペースでの実行を許可します。
+
+Vue・YAML・TOMLの言語サポート用の拡張は、必要に応じて利用者が選びます。TOMLなどがPlain Textで開かれる環境では、対応する言語サポートを別途用意してください。ESLintの`files`指定だけでは、VS Codeの言語モードは登録されません。
+
+`.vscode/settings.json`の`eslint.validate`でJS・TS・Vue・JSON・JSONC・YAML・TOMLを指定しています。GitHub Actions拡張を利用している場合の`github-actions-workflow`も含めています。`eslint.validate`を指定すると列挙した言語だけが対象になるため、追加時に既存の言語を落とさないでください。設定ファイルの拡張子が`.json`でも、JSONCとして扱う対象は後述のESLint設定で決まります。
+
+ESLint拡張の既定の`onType`で、編集中に問題が波線と「問題」パネルに表示されます。`editor.codeActionsOnSave`の`source.fixAll.eslint: "explicit"`で、手動保存（macOSでは`⌘S`）時に自動修正可能な指摘を修正します。時間経過によるAuto Saveは対象にしていません。全体のフォーマッターは指定せず、ESLintの修正だけを実行します。構文エラーや翻訳キーの不足など、自動修正できない問題は診断として残るので手作業で直します。ルールのerror／warnの区分は推奨設定に従い、CLI・CIでは警告も失敗として扱います。
+
+保存時の実行条件には次の3種類があります（[VS Code公式の説明](https://code.visualstudio.com/updates/v1_83#_code-actions-on-save-and-auto-save)）。手動保存を修正のタイミングにするため、ここでは`explicit`を採用します。
+
+| 値 | 自動修正を実行するタイミング |
+| --- | --- |
+| `explicit` | 手動保存時。従来の`true`に相当 |
+| `always` | 手動保存時と、フォーカス移動・ウィンドウ切り替えによるAuto Save時 |
+| `never` | 保存時には実行しない。従来の`false`に相当 |
+
+`always`でも、時間経過によるAuto Save（`files.autoSave: "afterDelay"`）は対象になりません。`files.autoSave`はこのリポジトリから変更せず、保存方法は利用者の設定を維持します。
+
+型の誤りはVS Code組み込みのTypeScriptサポートが、Vueテンプレートの型診断はVue - Officialなど利用者が導入する言語サポートが担当します。ESLintの診断と`npm run typecheck`の検査範囲は同一ではありません。Stylelint・Markuplint・Secretlint・lockfile-lint・actionlintの検査は、このESLint用の保存設定には含めず、既存のコマンド・CIで実行します。
+
+公式資料: [VS Code ESLintの設定](https://github.com/microsoft/vscode-eslint#settings-options)。診断が出ない場合は「出力」のESLintログで、依存・Nuxtの準備・実行許可・対象ファイルの言語モードを確認します。CLI／ESLint APIによる検出確認と、実際のVS Code拡張による診断・手動保存の確認は区別して記録します。
 
 ### YAMLの汎用検査
 
-[`eslint-plugin-yml`の公式推奨設定](https://ota-meshi.github.io/eslint-plugin-yml/user-guide/)を`eslint.yaml.config.ts`で適用します。`npm run lint:yaml`とESLintワークフローの専用ステップで、`.github/workflows/`など隠しディレクトリを含む`**/*.{yaml,yml}`を検査します。既定で探索されるJS・依存パッケージ・Nuxt生成物（`.nuxt/`・`.output/`・`dist/`）は除外します。Nuxtの準備なしでも単独実行できます。
+[`eslint-plugin-yml`の公式推奨設定](https://ota-meshi.github.io/eslint-plugin-yml/user-guide/)を`eslint.config.ts`から`**/*.{yaml,yml}`へ限定して適用します。`.github/workflows/`など隠しディレクトリも`npm run lint:js`とVS Codeで検査します。依存パッケージ・Nuxt生成物（`.nuxt/`・`.output/`・`dist/`）は対象外です。
 
-公開後7日以上経過した3.10.0へ固定し、Node.js 26.6.0・ESLint 10.15.0は宣言上の対応範囲内です。推奨設定で構文エラー・重複キーなどを検出し、整形ルールや独自の上書きは追加しません。GitHub Actionsの式・入力・参照の検査は引き続きactionlintが担当し、YAML検査だけでActions固有の正しさを保証しません。コード・翻訳検査は引き続きYAMLを除外し、専用設定と分けます。自動修正は`npm run lint:yaml -- --fix`で実行できます。
+公開後7日以上経過した3.10.0へ固定し、Node.js 26.6.0・ESLint 10.15.0は宣言上の対応範囲内です。推奨設定で構文エラー・重複キーなどを検出し、整形ルールや独自の上書きは追加しません。GitHub Actionsの式・入力・参照の検査は引き続きactionlintが担当し、YAML検査だけでActions固有の正しさを保証しません。
 
 ### TOMLの汎用検査
 
-[`eslint-plugin-toml`の公式推奨設定](https://ota-meshi.github.io/eslint-plugin-toml/user-guide/)を`eslint.toml.config.ts`で適用します。`npm run lint:toml`とESLintワークフローの専用ステップで、`netlify.toml`などの`**/*.toml`を隠しディレクトリも含めて検査します。既定で探索されるJS・依存パッケージ・Nuxt生成物（`.nuxt/`・`.output/`・`dist/`）は除外します。Nuxtの準備なしでも単独実行できます。
+[`eslint-plugin-toml`の公式推奨設定](https://ota-meshi.github.io/eslint-plugin-toml/user-guide/)を`eslint.config.ts`から`**/*.toml`へ限定して適用します。`netlify.toml`などを隠しディレクトリも含めて`npm run lint:js`とVS Codeで検査します。依存パッケージ・Nuxt生成物は対象外です。
 
-公開後7日以上経過した1.5.0へ固定し、Node.js 26.6.0・ESLint 10.15.0は宣言上の対応範囲内です。推奨設定で構文エラー・重複キーなどを検出し、整形ルールや独自の上書きは追加しません。Netlify固有の設定項目・配信時の動作は検証しないため、公開設定を変更した場合は引き続きDeploy Previewで確認します。自動修正は`npm run lint:toml -- --fix`で実行できます。
+公開後7日以上経過した1.5.0へ固定し、Node.js 26.6.0・ESLint 10.15.0は宣言上の対応範囲内です。推奨設定で構文エラー・重複キーなどを検出し、整形ルールや独自の上書きは追加しません。Netlify固有の設定項目・配信時の動作は検証しないため、公開設定を変更した場合は引き続きDeploy Previewで確認します。
 
 ### package.json固有の検査
 
-`eslint-plugin-package-json` 1.14.0の安定版`recommended`を、`eslint.package-json.config.ts`でルートの`package.json`だけへ適用します。`npm run lint:package-json`とESLintワークフローの専用ステップで実行します。既存のコード・翻訳向け設定を共有せず、Nuxtの準備なしでも単独で実行できます。Node.js 26.6.0・ESLint 10.15.0は宣言された対応範囲内で、プラグインは公開後7日以上経過したバージョンに固定しています。
+`eslint-plugin-package-json` 1.14.0の安定版`recommended`を、`eslint.config.ts`からルートの`package.json`だけへ適用します。汎用JSON検査と同じESLint実行・エディターの診断に含め、`@eslint/json`向けの実験的エントリーポイントは使いません。Node.js 26.6.0・ESLint 10.15.0は宣言された対応範囲内で、プラグインは公開後7日以上経過したバージョンに固定しています。
 
-推奨ルールでフィールドの型・値、依存区分間の重複、peerDependenciesと関連フィールドの整合などを検査します。`private: true`のサイトに公開用フィールドを要求しないよう、`settings.packageJson.enforceForPrivate: false`を指定します。記載済みフィールドの妥当性検査は維持します。
+推奨ルールでフィールドの型・値、依存区分間の重複、peerDependenciesと関連フィールドの整合などを検査します。`private: true`の場合も各ルールの既定動作に従い、`enforceForPrivate`による一括の例外は設けません。例えば、非公開でも推奨設定の`require-description`・`require-type`は有効で、`require-name`・`require-version`は既定で省略を許可します。記載済みフィールドの妥当性検査は維持します。
 
-推奨設定に含まれる`sort-collections`は上書きせず、scriptsを含む既定の対象を検査します。scriptsはpre・postなどのライフサイクルを考慮した並び順に従います。`stylistic`プリセットは追加しません。追加ルールやルールの上書きは設けず、必要性が生じた場合に個別に検討します。依存の完全固定は既存の`save-exact=true`でインストール時に指定し、手編集されたバージョン範囲を禁止する追加検査は行いません。
+推奨設定に含まれる`sort-collections`は上書きせず、scriptsを含む既定の対象を検査します。scriptsはpre・postなどのライフサイクルを考慮した並び順に従い、自動修正にも対応します。`stylistic`プリセットは追加しません。依存の完全固定は既存の`save-exact=true`でインストール時に指定し、手編集されたバージョン範囲を禁止する追加検査は行いません。
 
-安定版は`jsonc-eslint-parser`を使うため、汎用JSON検査の`@eslint/json`とは別のESLint実行を維持します。`@eslint/json`向けの実験的エントリーポイントは使いません。`lint:json`は引き続きpackage.jsonのJSON構文・重複キーなどを検査し、`lockfile-lint`はpackage-lock.jsonの取得先・HTTPS・SHA-512などを検査します。依存パッケージの脆弱性・公開後の待機日数や、ロックファイルとの一致をこのプラグインで検証するものではありません。
+`lockfile-lint`は引き続きpackage-lock.jsonの取得先・HTTPS・SHA-512などを検査します。依存パッケージの脆弱性・公開後の待機日数や、ロックファイルとの一致をこのプラグインで検証するものではありません。
 
 採用APIとオプションは[公式の導入説明](https://eslint-plugin-package-json.dev/getting-started/)・[sort-collections](https://eslint-plugin-package-json.dev/rules/sort-collections/)を参照してください。
 
@@ -273,9 +293,11 @@ TSDoc固有の構文は引き続き`tsdoc/syntax`で検査し、JSでは型付�
 
 `@intlify/eslint-plugin-vue-i18n`の公式`recommended`を直接組み込み、ルールの追加・上書きはしません。辞書の場所を`localeDir`、メッセージ構文を`messageSyntaxVersion: '^11.0.0'`で指定します。存在しない静的な翻訳キーの参照・翻訳文の直書き・辞書のHTML・メッセージ構文を推奨ルールで検査し、警告も`--max-warnings=0`で失敗として扱います。日付・分類の区切り記号`/`は日英共通のため、各カードの該当行に理由付きの`eslint-disable-next-line`を置きます。検査は既存の`npm run lint:js`とGitHub Actionsで実行します。
 
-Vue・TSのパーサーは後段のNuxt設定を優先します。外部JSON辞書のメッセージ検査に必要な`jsonc-eslint-parser`だけは、Nuxt設定より後に明示します。YAMLの汎用検査は別Issueで扱うため、`**/*.{yaml,yml}`をESLintの対象外にし、翻訳プリセットによって既存のCIファイルへ解析対象が広がることを防ぎます。JSON・JSONCの汎用検査は別設定で実行します。
+Nuxt I18nの設定はこのESLintプラグインへ自動継承されません。`localeDir`を省くと外部辞書を読み込めず、翻訳キーの参照などを検査できません。`messageSyntaxVersion`もインストール済みバージョンからは自動判定されず、省くと複数世代の構文を解析し、一部の推奨ルールで設定不足の診断が出ます。このため、両方の指定を維持します（[公式の設定説明](https://eslint-plugin-vue-i18n.intlify.dev/started#settings-vue-i18n)）。
 
-外部プリセットの型定義と`exactOptionalPropertyTypes`の不整合は、該当する参照だけに理由付きの`@ts-expect-error`を置きます。適用範囲を組み立てるための`defineConfig`や型変換は使いません。上流の型が修正されて指定が不要になれば、TypeScriptが未使用として検出します。
+翻訳の推奨設定はJS・TS・Vueと`i18n/locales/*.json`へ限定し、無関係な設定JSON・YAML・TOMLには適用しません。Vue・TSのパーサーは後段のNuxt設定を優先します。外部JSON辞書は`eslint-plugin-jsonc`の言語設定が提供するJSON ASTと`parserServices`で、翻訳と汎用JSONの検査を併用します。
+
+外部プリセットの型定義と`exactOptionalPropertyTypes`の不整合は、該当する参照だけに理由付きの`@ts-expect-error`を置きます。`files`とネストした推奨設定の適用範囲はESLint標準の`defineConfig`で限定し、独自ラッパーや型変換は使いません。上流の型が修正されて指定が不要になれば、TypeScriptが未使用として検出します。
 
 日英辞書のキーを総当たりで一致させる`no-missing-keys-in-other-locales`は推奨設定に含まれないため追加しません。静的に参照されたキーの存在は推奨の`no-missing-keys`で検査しますが、各言語に同じキーが揃うことまでは保証しません。
 
@@ -283,16 +305,16 @@ Vue・TSのパーサーは後段のNuxt設定を優先します。外部JSON辞�
 
 ### JSON・JSONCの汎用検査
 
-ESLint公式の[`@eslint/json`](https://github.com/eslint/json#readme)を使い、`eslint.json.config.ts`で`json/recommended`を適用します。構文エラー・重複キー・空のキー・正規化されていないキー・相互運用に安全でない値を検査します。インデントやキーの並び替えなどの整形ルールは追加しません。
+[`eslint-plugin-jsonc`の公式推奨設定](https://ota-meshi.github.io/eslint-plugin-jsonc/user-guide/)を`eslint.config.ts`で適用します。公開後7日以上経過した3.4.2へ固定し、Node.js 26.6.0・ESLint 10.15.0は宣言上の対応範囲内です。翻訳・package.jsonの検査と同じJSON ASTを使い、CLI・CI・VS Codeで同じ設定を適用します。`@eslint/json`との実験的な連携や独自ルールは使いません。
 
-| 形式 | 対象 | 言語設定 |
+| 形式 | 対象 | 推奨設定 |
 | --- | --- | --- |
-| JSON | `package.json`・`i18n/locales/*.json` | `json/json` |
-| コメント付きJSON | `tsconfig.json`・`tsconfig.tools.json`・`.github/renovate.json` | `json/jsonc` |
+| JSON | 下記の設定JSON・lockfileを除く`**/*.json`。翻訳・package.jsonを含む | `recommended-with-json` |
+| コメント付きJSON | `**/*.jsonc`・`tsconfig.json`・`tsconfig.tools.json`・`.github/renovate.json`・`.vscode/*.json` | `recommended-with-jsonc` |
 
-拡張子が`.json`の設定ファイルもコメントを維持します。JSONCの末尾カンマは公式の既定どおり許可しません。対象を上記に限定するため、`package-lock.json`・依存パッケージ・生成物は検査しません。ESLintが既定で探索するJSも、この設定では除外します。JSON Schemaによる設定内容や、`package.json`固有のフィールドの検証は行いません。
+構文の不正・重複キー・JSONで許可されないコメントや記法などを検査し、JSONの記法違反の一部は自動修正します。JSONCは推奨設定に従ってコメント・末尾カンマを許可します。従来の`@eslint/json`ではJSONCの末尾カンマも禁止していましたが、その制約を引き継ぐためだけのルールは追加しません。翻訳・package.jsonなど通常のJSONは、引き続きコメント・末尾カンマを禁止します。インデントやキーの並び替えなどの追加整形ルールは設けません。package-lock.json・依存パッケージ・生成物は対象外です。JSON Schemaによる設定内容の検証は行いません。package.json固有のフィールドは前述の専用プラグインが検査します。
 
-翻訳プラグインは`jsonc-eslint-parser`のASTと`parserServices`を使い、`@eslint/json`の言語設定とは併用できません。`npm run lint:js`でコード・翻訳検査、`npm run lint:json`でJSON・JSONCの汎用検査を別々に実行します。両方とも警告を失敗として扱い、`npm run lint`にも含めます。GitHub Actionsでは`eslint.yml`の同じジョブで、`lint:js`と`lint:json`を別ステップとして順番に実行し、依存インストールとNuxtの準備を共有します。先行ステップが失敗すると後続の検査はスキップされます。JSONの汎用検査はNuxtの生成ファイルを使わないため、`npm ci`後の`npm run prepare`は不要です。翻訳辞書は両方の検査対象で、静的な翻訳キー参照・メッセージ構文の検査を維持します。全言語のキー一致は引き続き保証しません。
+従来の`@eslint/json`からの変更で、空・空白だけのキー（`no-empty-keys`）、Unicode正規化されていないキー（`no-unnormalized-keys`）、相互運用に安全でない値（`no-unsafe-values`）の専用検査はなくなります。後者には不正なサロゲート・安全な整数範囲外の値・極小数の精度などが含まれます。JSONC側の`no-infinity`などに一部の重複はありますが同等ではありません。安定した公式推奨設定の範囲で、翻訳・package.jsonとの解析競合を解消し、エディターでも共通の診断・自動修正を使うことを優先しています。構文・重複キー・翻訳メッセージ構文・静的な翻訳キー参照の検査は維持します。
 
 ## lockfile-lint
 

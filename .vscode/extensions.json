@@ -1,0 +1,6 @@
+{
+  // ESLintによる診断・保存時修正に必要な拡張だけを推奨する。
+  "recommendations": [
+    "dbaeumer.vscode-eslint"
+  ]
+}

@@ -34,11 +34,3 @@ jobs:
         run: npm run prepare
       - name: lint:js
         run: npm run lint:js
-      - name: lint:json
-        run: npm run lint:json
-      - name: lint:package-json
-        run: npm run lint:package-json
-      - name: lint:yaml
-        run: npm run lint:yaml
-      - name: lint:toml
-        run: npm run lint:toml
