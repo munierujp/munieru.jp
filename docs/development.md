@@ -115,7 +115,7 @@ actionlint以外の各ワークフローは`.nvmrc`のNode.jsを使い、`npm ci
 
 モバイルはLighthouseの既定値、デスクトップは標準の`preset: desktop`を使います。デスクトップでは`formFactor`だけを変えるのではなく、画面サイズ・User-Agent・スロットリングもプリセットの条件に揃えます。自動監査の結果は、表示・操作・アクセシビリティの手動確認を置き換えるものではありません。
 
-LHCI 0.16.1の標準ローダーは`.ts`を設定として読み込まず、明示的な`--config`指定でもJSONとして解釈するため、`lighthouserc.js`を使います。CLI・utilsのnpm配布には設定全体の型定義が含まれていません。このサイトで使う`collect`・`upload`の項目を検査する最小限のJSDoc型を`ci`全体へ`@satisfies`で適用し、`tsconfig.tools.json`経由で型検査します。これはLHCIの全オプションを表す公式型ではありません。上流リポジトリだけにある型のコピーや、TSを読み込むための独自ローダーは追加しません。
+LHCI 0.16.1の標準ローダーは`.ts`を設定として読み込まず、明示的な`--config`指定でもJSONとして解釈するため、`lighthouserc.js`を使います。CLI・utilsのnpm配布には設定全体の型定義が含まれていないため、`// @ts-check`によるJavaScriptの検査だけを行います。独自の型定義、上流リポジトリだけにある型のコピー、TSを読み込むための独自ローダーは追加しません。
 
 `upload.target: 'filesystem'`で、各ジョブの6回分のHTML・JSONと標準の`manifest.json`を`lighthouse-reports/`へ出力し、Actionsの成果物`lighthouse-reports-mobile`・`lighthouse-reports-desktop`に保存します。`retention-days`は省略してリポジトリの保存設定に従い、[GitHub標準は90日](https://github.com/actions/upload-artifact#retention-period)です。スコアとLCP・CLS・TBTは各レポートで確認できます。`manifest.json`の`isRepresentativeRun`はLHCIが選んだ代表レポートを示し、カテゴリごとに求めた中央値とは異なります。中央値の一覧表や独自の実行条件ファイルは生成しません。外部の公開ストレージへの送信とPRへの自動コメントも行いません。
 

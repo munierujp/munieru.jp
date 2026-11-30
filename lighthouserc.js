@@ -1,8 +1,6 @@
 // @ts-check
 
 /** TS非対応のLHCI標準ローダーへ公開する、静的サイトの計測設定。 */
-// 設定全体の型がnpm未配布のため、このサイトで使う項目をJSDocで検査する。
-/** @satisfies {{ collect: { staticDistDir: string, url: string[] }, upload: { target: 'filesystem', outputDir: string } }} */
 export const ci = {
   collect: {
     staticDistDir: './.output/public',
