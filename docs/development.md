@@ -239,7 +239,7 @@ ESLint拡張の既定の`onType`で、編集中に問題が波線と「問題」
 
 `eslint-plugin-package-json` 1.14.0の安定版`recommended`を、`eslint.config.ts`からルートの`package.json`だけへ適用します。汎用JSON検査と同じESLint実行・エディターの診断に含め、`@eslint/json`向けの実験的エントリーポイントは使いません。Node.js 26.6.0・ESLint 10.15.0は宣言された対応範囲内で、プラグインは公開後7日以上経過したバージョンに固定しています。
 
-推奨ルールでフィールドの型・値、依存区分間の重複、peerDependenciesと関連フィールドの整合などを検査します。`private: true`のサイトに公開用フィールドを要求しないよう、`settings.packageJson.enforceForPrivate: false`を指定します。記載済みフィールドの妥当性検査は維持します。
+推奨ルールでフィールドの型・値、依存区分間の重複、peerDependenciesと関連フィールドの整合などを検査します。`private: true`の場合も各ルールの既定動作に従い、`enforceForPrivate`による一括の例外は設けません。例えば、非公開でも推奨設定の`require-description`・`require-type`は有効で、`require-name`・`require-version`は既定で省略を許可します。記載済みフィールドの妥当性検査は維持します。
 
 推奨設定に含まれる`sort-collections`は上書きせず、scriptsを含む既定の対象を検査します。scriptsはpre・postなどのライフサイクルを考慮した並び順に従い、自動修正にも対応します。`stylistic`プリセットは追加しません。依存の完全固定は既存の`save-exact=true`でインストール時に指定し、手編集されたバージョン範囲を禁止する追加検査は行いません。
 
@@ -293,6 +293,8 @@ TSDoc固有の構文は引き続き`tsdoc/syntax`で検査し、JSでは型付�
 
 `@intlify/eslint-plugin-vue-i18n`の公式`recommended`を直接組み込み、ルールの追加・上書きはしません。辞書の場所を`localeDir`、メッセージ構文を`messageSyntaxVersion: '^11.0.0'`で指定します。存在しない静的な翻訳キーの参照・翻訳文の直書き・辞書のHTML・メッセージ構文を推奨ルールで検査し、警告も`--max-warnings=0`で失敗として扱います。日付・分類の区切り記号`/`は日英共通のため、各カードの該当行に理由付きの`eslint-disable-next-line`を置きます。検査は既存の`npm run lint:js`とGitHub Actionsで実行します。
 
+Nuxt I18nの設定はこのESLintプラグインへ自動継承されません。`localeDir`を省くと外部辞書を読み込めず、翻訳キーの参照などを検査できません。`messageSyntaxVersion`もインストール済みバージョンからは自動判定されず、省くと複数世代の構文を解析し、一部の推奨ルールで設定不足の診断が出ます。このため、両方の指定を維持します（[公式の設定説明](https://eslint-plugin-vue-i18n.intlify.dev/started#settings-vue-i18n)）。
+
 翻訳の推奨設定はJS・TS・Vueと`i18n/locales/*.json`へ限定し、無関係な設定JSON・YAML・TOMLには適用しません。Vue・TSのパーサーは後段のNuxt設定を優先します。外部JSON辞書は`eslint-plugin-jsonc`の言語設定が提供するJSON ASTと`parserServices`で、翻訳と汎用JSONの検査を併用します。
 
 外部プリセットの型定義と`exactOptionalPropertyTypes`の不整合は、該当する参照だけに理由付きの`@ts-expect-error`を置きます。`files`とネストした推奨設定の適用範囲はESLint標準の`defineConfig`で限定し、独自ラッパーや型変換は使いません。上流の型が修正されて指定が不要になれば、TypeScriptが未使用として検出します。
@@ -310,7 +312,7 @@ TSDoc固有の構文は引き続き`tsdoc/syntax`で検査し、JSでは型付�
 | JSON | 下記の設定JSON・lockfileを除く`**/*.json`。翻訳・package.jsonを含む | `recommended-with-json` |
 | コメント付きJSON | `**/*.jsonc`・`tsconfig.json`・`tsconfig.tools.json`・`.github/renovate.json`・`.vscode/*.json` | `recommended-with-jsonc` |
 
-構文の不正・重複キー・JSONで許可されないコメントや記法などを検査し、JSONの記法違反の一部は自動修正します。JSONCはコメントを許可し、末尾カンマだけは従来の検査との互換性のため`jsonc/comma-dangle`で禁止します。インデントやキーの並び替えなどの追加整形ルールは設けません。package-lock.json・依存パッケージ・生成物は対象外です。JSON Schemaによる設定内容の検証は行いません。package.json固有のフィールドは前述の専用プラグインが検査します。
+構文の不正・重複キー・JSONで許可されないコメントや記法などを検査し、JSONの記法違反の一部は自動修正します。JSONCは推奨設定に従ってコメント・末尾カンマを許可します。従来の`@eslint/json`ではJSONCの末尾カンマも禁止していましたが、その制約を引き継ぐためだけのルールは追加しません。翻訳・package.jsonなど通常のJSONは、引き続きコメント・末尾カンマを禁止します。インデントやキーの並び替えなどの追加整形ルールは設けません。package-lock.json・依存パッケージ・生成物は対象外です。JSON Schemaによる設定内容の検証は行いません。package.json固有のフィールドは前述の専用プラグインが検査します。
 
 従来の`@eslint/json`からの変更で、空・空白だけのキー（`no-empty-keys`）、Unicode正規化されていないキー（`no-unnormalized-keys`）、相互運用に安全でない値（`no-unsafe-values`）の専用検査はなくなります。後者には不正なサロゲート・安全な整数範囲外の値・極小数の精度などが含まれます。JSONC側の`no-infinity`などに一部の重複はありますが同等ではありません。安定した公式推奨設定の範囲で、翻訳・package.jsonとの解析競合を解消し、エディターでも共通の診断・自動修正を使うことを優先しています。構文・重複キー・翻訳メッセージ構文・静的な翻訳キー参照の検査は維持します。
 

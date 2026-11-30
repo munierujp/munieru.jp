@@ -25,7 +25,9 @@ export default defineConfig(
     extends: [vueI18n.configs.recommended],
     settings: {
       'vue-i18n': {
+        // Nuxtの設定は自動継承されないため、検査する外部辞書を指定する。
         localeDir: 'i18n/locales/*.json',
+        // 構文の世代は自動判定されないため、Vue I18n 11の構文を指定する。
         messageSyntaxVersion: '^11.0.0'
       }
     }
@@ -79,20 +81,12 @@ export default defineConfig(
   {
     // コメント付きの設定は拡張子が.jsonでもJSONCとして扱う。
     files: ['**/*.jsonc', 'tsconfig.json', 'tsconfig.tools.json', '.github/renovate.json', '.vscode/*.json'],
-    extends: [jsonc.configs['recommended-with-jsonc']],
-    rules: {
-      // 従来のJSONC検査と同じく、コメントは許可し末尾カンマは禁止する。
-      'jsonc/comma-dangle': ['error', 'never']
-    }
+    extends: [jsonc.configs['recommended-with-jsonc']]
   },
   {
     files: ['package.json'],
     // 実験的な@eslint/json連携を使わず、安定版の推奨設定を適用する。
-    extends: [packageJson.configs.recommended],
-    settings: {
-      // npmへ公開しないサイトには、公開用フィールドの記載を要求しない。
-      packageJson: { enforceForPrivate: false }
-    }
+    extends: [packageJson.configs.recommended]
   },
   {
     files: ['**/*.{yaml,yml}'],
