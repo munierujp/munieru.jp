@@ -209,6 +209,16 @@ Vue・YAML・TOMLの言語サポート用の拡張は、必要に応じて利用
 
 ESLint拡張の既定の`onType`で、編集中に問題が波線と「問題」パネルに表示されます。`editor.codeActionsOnSave`の`source.fixAll.eslint: "explicit"`で、手動保存（macOSでは`⌘S`）時に自動修正可能な指摘を修正します。時間経過によるAuto Saveは対象にしていません。全体のフォーマッターは指定せず、ESLintの修正だけを実行します。構文エラーや翻訳キーの不足など、自動修正できない問題は診断として残るので手作業で直します。ルールのerror／warnの区分は推奨設定に従い、CLI・CIでは警告も失敗として扱います。
 
+保存時の実行条件には次の3種類があります（[VS Code公式の説明](https://code.visualstudio.com/updates/v1_83#_code-actions-on-save-and-auto-save)）。手動保存を修正のタイミングにするため、ここでは`explicit`を採用します。
+
+| 値 | 自動修正を実行するタイミング |
+| --- | --- |
+| `explicit` | 手動保存時。従来の`true`に相当 |
+| `always` | 手動保存時と、フォーカス移動・ウィンドウ切り替えによるAuto Save時 |
+| `never` | 保存時には実行しない。従来の`false`に相当 |
+
+`always`でも、時間経過によるAuto Save（`files.autoSave: "afterDelay"`）は対象になりません。`files.autoSave`はこのリポジトリから変更せず、保存方法は利用者の設定を維持します。
+
 型の誤りはVS Code組み込みのTypeScriptサポートが、Vueテンプレートの型診断はVue - Officialなど利用者が導入する言語サポートが担当します。ESLintの診断と`npm run typecheck`の検査範囲は同一ではありません。Stylelint・Markuplint・Secretlint・lockfile-lint・actionlintの検査は、このESLint用の保存設定には含めず、既存のコマンド・CIで実行します。
 
 公式資料: [VS Code ESLintの設定](https://github.com/microsoft/vscode-eslint#settings-options)。診断が出ない場合は「出力」のESLintログで、依存・Nuxtの準備・実行許可・対象ファイルの言語モードを確認します。CLI／ESLint APIによる検出確認と、実際のVS Code拡張による診断・手動保存の確認は区別して記録します。
