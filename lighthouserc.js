@@ -1,6 +1,6 @@
 // @ts-check
 
-/** Node 26のrequire(ESM)でLHCIへ公開する、静的サイトの計測設定。 */
+/** LHCI標準ローダーへ公開する、静的サイトの計測設定。 */
 export const ci = {
   collect: {
     staticDistDir: './.output/public',
@@ -11,7 +11,5 @@ export const ci = {
       formFactor: 'mobile',
       onlyCategories: ['performance', 'accessibility', 'best-practices', 'seo']
     }
-  },
-  // assertを使わず、全実行のHTML・JSONをローカルへ出力する。
-  upload: { target: 'filesystem', outputDir: './lighthouse-reports' }
+  }
 }

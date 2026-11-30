@@ -94,7 +94,7 @@ PR・既定ブランチ（master）へのpush・手動実行で、以下のチ�
 - `.github/workflows/eslint.yml`・`secretlint.yml`・`stylelint.yml`・`markuplint.yml`・`lockfile-lint.yml`: ツールごとに独立して実行。ESLintはコード・翻訳・JSON／JSONC・package.json・YAML・TOMLを`lint:js`の1ステップで検査
 - `.github/workflows/typecheck.yml`: TypeScriptの型チェック
 - `.github/workflows/actionlint.yml`: GitHub Actionsの定義を静的検査
-- `.github/workflows/lighthouse.yml`: 静的生成後の日英トップをLighthouseで計測し、サマリーと詳細レポートを保存
+- `.github/workflows/lighthouse.yml`: 静的生成後の日英トップをLighthouseで計測し、標準レポートを保存
 
 actionlint以外の各ワークフローは`.nvmrc`のNode.jsを使い、`npm ci`を先に実行します。
 このうち`lockfile-lint.yml`はNuxtに依存しないため準備を省略し、それ以外は`npm run prepare`も実行します。
@@ -105,31 +105,17 @@ actionlint以外の各ワークフローは`.nvmrc`のNode.jsを使い、`npm ci
 
 ### Lighthouse CI
 
-[Issue #449](https://github.com/munierujp/munieru.jp/issues/449)の継続計測は、独立した`lighthouse.yml`でPR・masterへのpush・手動実行時に行います。`npm run generate`の出力`.output/public/`をLighthouse CI標準の静的サーバーで配信し、日本語`/`・英語`/en/`をモバイル条件で各3回計測します。デスクトップ・定期実行・スコアの下限による合否判定は当初設けません。
+[Issue #449](https://github.com/munierujp/munieru.jp/issues/449)の継続計測は、`lighthouse.yml`でPR・masterへのpush・手動実行時に行います。[treosh/lighthouse-ci-action](https://github.com/treosh/lighthouse-ci-action)を完全なコミットSHAで固定し、Action同梱のLighthouse CIを使います。サイト生成は`.nvmrc`のNode.js、Action自体はActionが指定するNode.jsで実行します。Lighthouse用のnpm依存・npm scripts・独自の集計スクリプト・テストは追加しません。Actionの更新はRenovateで管理します。
 
-`@lhci/cli`は開発依存へ完全固定し、npmのロックファイルとRenovateで管理します。[公式の設定](https://googlechrome.github.io/lighthouse-ci/docs/configuration.html)に従い、`lighthouserc.js`をNode 26の`require(ESM)`で読み込みます。TS設定を独自ローダーで読み込ませることはしません。Chromeはローカルに導入したもの、CIではUbuntuランナーに同梱されたものを使います。
+`npm run generate`の出力`.output/public/`をLHCI標準の静的サーバーで配信し、日本語`/`・英語`/en/`をモバイル条件で各3回計測します。対象URLと4カテゴリは`lighthouserc.js`で指定し、デスクトップ・定期実行・スコアの閾値による合否判定は当初設けません。計測とレポート出力の失敗はAction、保存の失敗は`actions/upload-artifact`で検知します。独自のレポート内容検証は行いません。
 
-```sh
-npm ci
-npm run prepare
-npm run test:lighthouse
-npm run generate
-npm run lighthouse
-```
+結果はActionsの成果物`lighthouse-reports`をダウンロードし、標準HTMLレポートで確認します。4カテゴリのスコアとLCP・CLS・TBTは各レポートに記録され、全6回のHTML・JSONを14日間保存します。中央値の一覧表と独自の`conditions.json`は生成しません。外部の公開ストレージへの送信とPRへの自動コメントも行いません。
 
-`lighthouse`は`lighthouse:collect`・`lighthouse:upload`・`lighthouse:summary`を順に実行します。`collect`は毎回前回の計測データを消してから計測し、`upload`は`filesystem`を指定して外部ストレージへ送らず`lighthouse-reports/`へ出力します。`summary`は日英各3回のHTML・JSONが揃い、計測エラー・URLの不一致・スコアや指標の欠落がないことを検証します。各コマンドの失敗はCIの失敗として扱い、レポートの成果物保存もファイルがなければ失敗させます。検証テストは中央値の算出と異常結果の拒否を確認し、Lighthouseジョブ内で実行します。
+比較時はActions実行に紐づくコミット・ランナー・Node.js・Chromeのバージョンをジョブログ、Lighthouseのバージョン・画面サイズ・スロットリングなどをJSONレポートで確認してください。PRでは提案元ブランチとベースのマージ結果を計測します。Actionへの移行や更新によりLighthouseの版が変わる場合は、比較の基準を取り直します。保存期間を超える比較が必要なら、期限内に成果物をダウンロードしてください。`.lighthouseci/`はGitとESLintの対象外です。
 
-Chromeが自動検出されない場合は`CHROME_PATH`へ実行ファイルのパスを指定します。macOSの標準インストール例は次のとおりです。
+ローカルで確認する場合は、`npm run generate`後にローカルへ導入済みのChrome DevToolsのLighthouseを使えます。`npm run preview`の起動手順は本ガイドのビルド・検証・プレビューを参照してください。CIと同じエンジン・条件とは限らないため、厳密な前後比較は同じAction・環境・設定のCI実行で行います。
 
-```sh
-CHROME_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' npm run lighthouse
-```
-
-Actionsのサマリーには4カテゴリのスコア（100点満点）とLCP（ms）・CLS・TBT（ms）の各中央値を表示します。カテゴリ別中央値は複数の実行から個別に算出するため、LHCIが選んだ代表レポート1件の値と一致するとは限りません。スコアが低いこと自体は失敗にしません。
-
-詳細は成果物`lighthouse-reports`の全6回分のHTML・JSONと`conditions.json`を参照します。`conditions.json`には実際に計測したコミット、CIでの提案元コミット、実行URL、Node・OS・ランナーイメージ・Lighthouse・Chrome・計測設定を保存します。ChromeはCIと`CHROME_PATH`指定時に完全なバージョンを記録し、自動検出時はレポートのUser-Agentで代用します。PRではマージ結果をcheckoutするため、計測コミットと提案元コミットを区別します。保存期間は14日間で、それを超える比較が必要なら期限内にダウンロードしてください。`.lighthouseci/`と`lighthouse-reports/`はGitとESLintの対象外です。
-
-比較時は対象コミットと実行条件を揃え、環境やツール更新による変化も確認してください。Chromeとランナーイメージは完全固定ではないため、バージョンを記録しても環境差は残ります。[Googleの説明](https://developers.google.com/web/tools/lighthouse/variability)のとおり、同じコードでも値は変動します。これはローカル静的配信のシミュレーション値で、実ユーザーの性能やNetlifyのCDN・圧縮・ヘッダー・転送ルールを検証するものではありません。表示や操作の手動確認、生成物・配信サーバーの結合テストも別途行います。
+Chromeとランナーは完全固定ではなく、[Googleの説明](https://developers.google.com/web/tools/lighthouse/variability)のとおり、同じコードでも値は変動します。これはローカル静的配信のシミュレーション値で、実ユーザーの性能やNetlifyのCDN・圧縮・ヘッダー・転送ルールを検証するものではありません。表示や操作の手動確認、生成物・配信サーバーの結合テストも別途行います。
 
 ### actionlint
 

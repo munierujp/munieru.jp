@@ -13,7 +13,6 @@
   // Nuxt外のスクリプトと設定ファイルを明示し、生成物を広く探索しない。
   "include": [
     "scripts/**/*.ts",
-    "lighthouserc.js",
     "eslint.config.ts",
     "stylelint.config.ts",
     "markuplint.config.ts",

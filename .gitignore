@@ -166,4 +166,3 @@ vite.config.ts.timestamp-*
 
 # Lighthouse CIの計測結果とレポート
 .lighthouseci/
-lighthouse-reports/
