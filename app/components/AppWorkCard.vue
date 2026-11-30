@@ -41,15 +41,11 @@ import type { Work } from '~/types/Work'
 import type { IconName } from '~/types/IconName'
 
 const props = defineProps<{
-  /**
-   * 分類・公開状態・ソースコードを含む作品の情報。
-   */
+  /** 分類・公開状態・ソースコードを含む作品の情報。 */
   work: Work
 }>()
 const { locale, t, d } = useI18n()
-/**
- * 作品の分類に対応する、ローカル同梱のアイコン名。
- */
+/** 作品の分類に対応する、ローカル同梱のアイコン名。 */
 const categoryIcons: Record<Work['category'], IconName> = {
   web: 'i-lucide-globe',
   extension: 'i-lucide-puzzle',

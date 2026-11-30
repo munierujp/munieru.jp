@@ -1,6 +1,4 @@
-/**
- * CSSの検査に公式の標準ルールを適用する。
- */
+/** CSSの検査に公式の標準ルールを適用する。 */
 import type { Config } from 'stylelint'
 
 const config: Config = {

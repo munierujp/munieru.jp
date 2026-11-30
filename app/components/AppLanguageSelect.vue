@@ -27,9 +27,7 @@
 </template>
 
 <script setup lang="ts">
-/**
- * 言語別URLを通常のページ読み込みで開き、ホーム画面用のManifestも読み直す。
- */
+/** 言語別URLを通常のページ読み込みで開き、ホーム画面用のManifestも読み直す。 */
 const { locale, locales, localeProperties, t } = useI18n()
 const switchLocalePath = useSwitchLocalePath()
 const items = computed(() => locales.value.map(language => ({

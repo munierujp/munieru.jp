@@ -19,17 +19,11 @@
  */
 import type { IconName } from '~/types/IconName'
 defineProps<{
-  /**
-   * リンク先の公開URL。
-   */
+  /** リンク先の公開URL。 */
   href: string
-  /**
-   * 操作内容を伝える表示・読み上げ用の名前。
-   */
+  /** 操作内容を伝える表示・読み上げ用の名前。 */
   label: string
-  /**
-   * ローカル同梱のアイコン集から表示するSVGアイコン名。
-   */
+  /** ローカル同梱のアイコン集から表示するSVGアイコン名。 */
   icon: IconName
 }>()
 </script>

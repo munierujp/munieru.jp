@@ -1,8 +1,6 @@
 import type { SupportLink } from '~/types/SupportLink'
 
-/**
- * 日英で共有する支援先一覧。言語別の表示文も各項目にまとめる。
- */
+/** 日英で共有する支援先一覧。言語別の表示文も各項目にまとめる。 */
 export const supportLinks: SupportLink[] = [
   {
     key: 'github-sponsors',
