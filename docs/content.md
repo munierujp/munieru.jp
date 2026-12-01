@@ -9,6 +9,7 @@
 
 - 名前・プロフィール本文: `i18n/locales/ja.json`・`i18n/locales/en.json`。名前は`site.name`・`site.alternateName`、本文は`profile.summary`（自己紹介）・`profile.development`（個人開発）・`profile.hobbies`（趣味）
 - 著作権表記の文面: `i18n/locales/ja.json`・`i18n/locales/en.json`の`site.copyright`。表示する名前は`site.name`、配置は`app/components/AppFooter.vue`
+- 制作者紹介: `public/humans.txt`。日英の紹介文、X、ソースコードへのリンクを日英共通の`/humans.txt`で配信します。UTF-8で保存してください。
 - サイト名（`nuxtSiteConfig.name`）・名前（`site.name`）: `i18n/locales/ja.json`・`i18n/locales/en.json`（OGP画像の生成では名前だけを参照）
 - トップページの説明文（description・OGP・Xカード・WebSite／ProfilePageの構造化データで共有）: `i18n/locales/ja.json`・`i18n/locales/en.json`の`nuxtSiteConfig.description`。人物の活動と実際の掲載内容に合わせ、日英を一緒に更新します
 - SNS・各サービス: `app/data/serviceLinks.ts`。サービス名は英語版でも翻訳せず、原表記を共有します
