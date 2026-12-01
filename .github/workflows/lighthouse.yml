@@ -102,6 +102,8 @@ jobs:
         run: npm run generate
       - name: Serve generated site
         run: |
+          # Lighthouse Checkは保存先を自動作成しないため、計測前に用意する。
+          mkdir -p "$RUNNER_TEMP/lighthouse-check-reports"
           npm exec -- serve .output/public --listen tcp://127.0.0.1:4173 > "$RUNNER_TEMP/lighthouse-check-preview.log" 2>&1 &
           curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 --max-time 5 http://127.0.0.1:4173/ --output /dev/null
       - name: Measure and comment with Lighthouse Check
