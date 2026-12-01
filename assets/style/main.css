@@ -5,10 +5,8 @@
 
 /* stylelint-disable-next-line at-rule-no-unknown -- Tailwind CSS標準のテーマ定義を使う。 */
 @theme {
-  /* 欧文、和文、総称フォントの順で選ぶ。端末搭載の書体を使い、Webフォントは配信しない。 */
-  --font-sans:
-    'Helvetica Neue', arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP',
-    'Yu Gothic', meiryo, sans-serif;
+  /* 日英ともブラウザーのサンセリフ設定を尊重し、端末ごとの書体差を許容する。 */
+  --font-sans: sans-serif;
 }
 
 @layer base {
