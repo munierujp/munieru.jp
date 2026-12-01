@@ -7,8 +7,8 @@
 @theme {
   /* 欧文、和文、総称フォントの順で選ぶ。端末搭載の書体を使い、Webフォントは配信しない。 */
   --font-sans:
-    'Helvetica Neue', arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP',
-    'Yu Gothic', meiryo, sans-serif;
+    'Helvetica Neue', arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Noto Sans JP',
+    'Noto Sans CJK JP', meiryo, sans-serif;
 }
 
 @layer base {

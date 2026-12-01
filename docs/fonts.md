@@ -14,9 +14,9 @@ font-family:
   arial,
   'Hiragino Sans',
   'Hiragino Kaku Gothic ProN',
+  'Yu Gothic',
   'Noto Sans JP',
   'Noto Sans CJK JP',
-  'Yu Gothic',
   meiryo,
   sans-serif;
 ```
@@ -27,13 +27,14 @@ font-family:
 | --- | --- |
 | Helvetica Neue・Arial | 英数字を欧文のサンセリフ体で表示する。両方が使えなければ後続の書体へ進む |
 | Hiragino Sans・Hiragino Kaku Gothic ProN | ヒラギノ角ゴシック系の候補。利用できるファミリー名の違いに対応する |
+| Yu Gothic | ヒラギノ系が使えない場合に、Windows付属の游ゴシックを優先する |
 | Noto Sans JP・Noto Sans CJK JP | Notoのゴシック系の候補。単なる別名ではなく異なるファミリーで、収録文字・ウェイト・バージョンなどに違いがある。UbuntuのCIでは後者を導入する |
-| Yu Gothic・Meiryo | 上記が使えない環境の和文ゴシック系の候補 |
+| Meiryo | 上記が使えない環境の和文ゴシック系の候補 |
 | sans-serif | 列挙した書体が使えない文字を、ブラウザーが選ぶサンセリフ／ゴシック系へ任せる |
 
-游ゴシックよりNotoを先に置くため、両方が利用できる環境ではNotoが優先されます。和文フォントにも英数字はありますが、欧文書体が利用できる場合はそちらを優先します。いずれも明朝体への切り替えを意図した指定ではありません。
+ヒラギノ系に続いて游ゴシックをNotoより先に置くため、Windowsで游ゴシックとNotoの両方が利用できる場合は游ゴシックを優先します。これはOS付属の和文書体を優先するデザイン上の選択で、多数派の順序だという意味ではありません。和文フォントにも英数字はありますが、欧文書体が利用できる場合はそちらを優先します。いずれも明朝体への切り替えを意図した指定ではありません。
 
-主要サービスの実際の指定と独自ファミリーの参照先は[font-family調査](font-family-survey.md)に記録しています。Helvetica Neue → Arialには採用例がありますが、Noto → Yu Gothicを統一的な慣習とは扱いません。調査を踏まえても、このサイトの候補と順序を変更する根拠は見つかっていません。
+主要サービスの実際の指定と独自ファミリーの参照先は[font-family調査](font-family-survey.md)に記録しています。Helvetica Neue → Arialには採用例がありますが、游ゴシックとNotoの順序を統一的な慣習とは扱いません。調査後にこのサイトの優先方針を整理し、Windowsでは游ゴシックをNotoより優先する順序へ変更しました。
 
 ブラウザーの設定をより尊重するなら、Wikipediaのように`sans-serif`へ広く委ねる方針もあります。このサイトは欧文・和文の候補を明示する方針を選んでおり、総称ファミリーだけの指定より利用者設定への委任範囲は狭くなります。
 
@@ -44,7 +45,7 @@ font-family:
 | 環境 | 欧文 | 和文 |
 | --- | --- | --- |
 | macOS | 利用可能なHelvetica Neue・Arial | ヒラギノ系 |
-| Windows | 主にArial | 利用可能なNoto、なければ游ゴシック・メイリオなど |
+| Windows | 主にArial | 利用可能な游ゴシック、なければNoto・メイリオなど |
 | iOS・iPadOS | 利用可能なHelvetica Neueなど | ヒラギノ系 |
 | Android | 利用可能な候補、またはsans-serif | 利用可能なNoto、またはsans-serifから選択 |
 | Linux | 利用可能な候補、またはsans-serif | インストール済みのNotoなど。CIはNoto Sans CJK JP |
