@@ -3,6 +3,14 @@
 /* stylelint-disable-next-line import-notation -- Nuxt UI公式例の文字列importを維持する。 */
 @import '@nuxt/ui';
 
+/* stylelint-disable-next-line at-rule-no-unknown -- Tailwind CSS標準のテーマ定義を使う。 */
+@theme {
+  /* 欧文、和文、総称フォントの順で選ぶ。端末搭載の書体を使い、Webフォントは配信しない。 */
+  --font-sans:
+    'Helvetica Neue', arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP',
+    'Yu Gothic', meiryo, sans-serif;
+}
+
 @layer base {
   html {
     /* langに応じて日本語の文節を判定する。未対応ブラウザーは通常の折り返しを使う。 */

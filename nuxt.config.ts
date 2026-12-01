@@ -64,10 +64,6 @@ export default defineNuxtConfig({
     /** 全ページ共通の配色・共有カードの形式・アイコン。言語別メタ情報はページ側で登録する。 */
     head: {
       htmlAttrs: { lang: 'ja' },
-      // 全ページ共通の端末フォント。動的な値ではないため設定側へまとめる。
-      bodyAttrs: {
-        class: "font-['Hiragino_Sans','Yu_Gothic','Noto_Sans_CJK_JP',system-ui,sans-serif]"
-      },
       meta: [
         { name: 'color-scheme', content: 'light dark' },
         { property: 'og:type', content: 'website' },
