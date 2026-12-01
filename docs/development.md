@@ -115,6 +115,8 @@ actionlint以外の各ワークフローは`.nvmrc`のNode.jsを使い、`npm ci
 
 モバイルはLighthouseの既定値、デスクトップは標準の`preset: desktop`を使います。デスクトップでは`formFactor`だけを変えるのではなく、画面サイズ・User-Agent・スロットリングもプリセットの条件に揃えます。自動監査の結果は、表示・操作・アクセシビリティの手動確認を置き換えるものではありません。
 
+サイトは端末フォントを使うため、CIでは計測前にUbuntu標準の`fonts-noto-cjk`をインストールし、`fc-match 'sans-serif:lang=ja'`で日本語用の代替フォントをログへ記録します。Linuxの日本語フォント不足によるレポート内スクリーンショットの豆腐表示を防ぐための計測環境の準備です。フォントの変更は文字幅・改行・計測値にも影響するため、フォント導入前のレポートを性能比較の基準にせず、導入後の結果を基準にします。
+
 LHCI 0.16.1の標準ローダーは`.ts`を設定として読み込まず、明示的な`--config`指定でもJSONとして解釈するため、`lighthouserc.js`を使います。CLI・utilsのnpm配布には設定全体の型定義が含まれていないため、`// @ts-check`によるJavaScriptの検査だけを行います。独自の型定義、上流リポジトリだけにある型のコピー、TSを読み込むための独自ローダーは追加しません。
 
 `upload.target: 'temporary-public-storage'`で、日英それぞれの代表HTMLレポートを公式の一時公開ストレージへ送信します。PRのChecks欄では、[LHCI標準のGitHub Status Checks](https://googlechrome.github.io/lighthouse-ci/docs/getting-started.html#github-status-checks)にカテゴリ別スコアとレポートリンクを表示します。`lhci-mobile/url/`・`lhci-mobile/url/en/`・`lhci-desktop/url/`・`lhci-desktop/url/en/`の4件です。Actionsの端末別ジョブで`Publish Lighthouse reports`を開き、ログの`Open the report at ...`からも閲覧できます。サーバーの用意は不要で、[リンクを知る人は閲覧でき、数日後に自動削除されます](https://googlechrome.github.io/lighthouse-ci/docs/configuration.html#target)。
