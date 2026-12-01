@@ -117,11 +117,13 @@ actionlint以外の各ワークフローは`.nvmrc`のNode.jsを使い、`npm ci
 
 LHCI 0.16.1の標準ローダーは`.ts`を設定として読み込まず、明示的な`--config`指定でもJSONとして解釈するため、`lighthouserc.js`を使います。CLI・utilsのnpm配布には設定全体の型定義が含まれていないため、`// @ts-check`によるJavaScriptの検査だけを行います。独自の型定義、上流リポジトリだけにある型のコピー、TSを読み込むための独自ローダーは追加しません。
 
-`upload.target: 'temporary-public-storage'`で、日英それぞれの代表HTMLレポートを公式の一時公開ストレージへ送信します。Actionsの端末別ジョブで`Publish Lighthouse reports`を開き、ログの`Open the report at ...`のURLからブラウザで閲覧できます。サーバーの用意は不要で、[リンクを知る人は閲覧でき、数日後に自動削除されます](https://googlechrome.github.io/lighthouse-ci/docs/configuration.html#target)。
+`upload.target: 'temporary-public-storage'`で、日英それぞれの代表HTMLレポートを公式の一時公開ストレージへ送信します。PRのChecks欄では、[LHCI標準のGitHub Status Checks](https://googlechrome.github.io/lighthouse-ci/docs/getting-started.html#github-status-checks)にカテゴリ別スコアとレポートリンクを表示します。`lhci-mobile/url/`・`lhci-mobile/url/en/`・`lhci-desktop/url/`・`lhci-desktop/url/en/`の4件です。Actionsの端末別ジョブで`Publish Lighthouse reports`を開き、ログの`Open the report at ...`からも閲覧できます。サーバーの用意は不要で、[リンクを知る人は閲覧でき、数日後に自動削除されます](https://googlechrome.github.io/lighthouse-ci/docs/configuration.html#target)。
+
+Status ChecksにはGitHub Actionsが実行ごとに発行する`GITHUB_TOKEN`を`LHCI_GITHUB_TOKEN`として渡します。追加のGitHub Appや個人アクセストークンは不要です。書き込み権限はLighthouseジョブの`statuses: write`に限定し、端末別の`githubStatusContextSuffix`で同じURLの結果が上書きされるのを防ぎます。PRではマージ結果の計測を提案元の最新コミットへ関連付けます。fork・DependabotのPRではStatus Checksの投稿を省略し、計測・一時公開・成果物保存は実行します。
 
 CIでは先に`--upload.target=filesystem`で各ジョブの6回分のHTML・JSONと`manifest.json`を`lighthouse-reports/`へ出力し、その後`lhci upload`で代表レポートを一時公開します。公開処理が失敗しても、出力済みレポートはActionsの成果物`lighthouse-reports-mobile`・`lighthouse-reports-desktop`へ保存します。`retention-days`は省略してリポジトリの保存設定に従い、[GitHub標準は90日](https://github.com/actions/upload-artifact#retention-period)です。
 
-スコアとLCP・CLS・TBTは各レポートで確認できます。`manifest.json`の`isRepresentativeRun`はLHCIが選んだ代表レポートを示し、カテゴリごとに求めた中央値とは異なります。一時公開は代表レポートのみ、Actionsの成果物は全実行分です。中央値の一覧表や独自の実行条件ファイルは生成せず、PRへの自動コメントも行いません。
+スコアとLCP・CLS・TBTは各レポートで確認できます。`manifest.json`の`isRepresentativeRun`はLHCIが選んだ代表レポートを示し、カテゴリごとに求めた中央値とは異なります。一時公開は代表レポートのみ、Actionsの成果物は全実行分です。Checks欄のスコアとレポートを使ってマージ前に確認します。スコア低下の自動判定・差分表・PRへの自動コメントは追加せず、閾値未設定のStatus Checksはスコアの低下だけでは失敗しません。
 
 ジョブの実行制限とマトリクスの失敗時動作も[GitHubの既定値](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax)に任せ、`timeout-minutes`・`fail-fast`は指定しません。既定は360分・`true`で、片方が失敗すると進行中・待機中のもう片方はキャンセルされます。`if-no-files-found`の既定は警告のみの`warn`ですが、レポートが残らない成功扱いを避けるため`error`を指定します。
 
