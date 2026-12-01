@@ -2,16 +2,18 @@
   <UPageCard
     :as="{ root: 'article', title: 'h3' }"
     class="h-full"
+    :ui="{ header: 'w-full' }"
     :to="talk.url"
     target="_blank"
     :aria-label="t('ui.slidesInfo', { title: talk.title })"
   >
     <template #header>
+      <!-- 表紙の上限をCSS pxで固定し、配信画像の寸法と揃える。文字サイズ設定では上限を変えない。 -->
       <NuxtPicture
-        class="mx-auto block w-full max-w-xl"
+        class="mx-auto block w-full max-w-[576px] min-[1024px]:max-w-[336px]"
         :src="talk.image"
         :img-attrs="{ class: 'block h-auto w-full rounded-lg' }"
-        sizes="100vw sm:576px"
+        sizes="100vw sm:576px lg:336px"
         :alt="t('ui.cover', { title: talk.title })"
         :width="talk.imageWidth"
         :height="talk.imageHeight"
