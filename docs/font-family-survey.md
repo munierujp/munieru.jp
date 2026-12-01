@@ -10,7 +10,7 @@ macOSのChromeでトップページを開き、`getComputedStyle()`による本�
 
 ブラウザーが`BlinkMacSystemFont`を`"system-ui"`とシリアライズする場合があり、以下の計算済み値には重複も残します。これは元CSSに総称名が引用付きで書かれているという意味ではありません。Windows・iOS・Android・Linuxの各サイトの表示は今回実測していません。非公開の投稿・会話・ワークスペース本文や、利用者固有のスタイルシートは調査・記録の対象にしません。
 
-pixivは公開HTMLを取得後、ブラウザーのサイト閲覧ポリシーで閲覧がブロックされました。取得済みCSSの定義だけを記録し、適用先は未確認です。Slackは公開の日本語紹介ページを対象とします。アプリへのアクセスは、非公開ワークスペースに到達するリスクを理由に自動承認レビューが拒否したため、アプリの指定は未確認です。
+pixivは公開HTMLを取得後、ブラウザーのサイト閲覧ポリシーで閲覧がブロックされました。取得済みCSSの定義だけを記録し、適用先は未確認です。Slackは公開の日本語紹介ページに加え、利用者の許可を受けてログイン後のWeb版アプリも確認しました。アプリでは本文・操作要素の文字列を取得せず、フォント関連の計算済みスタイルと公開CDNのCSSだけを調べました。
 
 ## 本文の指定
 
@@ -38,6 +38,7 @@ pixivは公開HTMLを取得後、ブラウザーのサイト閲覧ポリシー�
 | [Zenn](https://zenn.dev/) | `-apple-system, "system-ui", "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif, "Segoe UI Emoji"` |
 | [Wikipedia（日本語メインページ）](https://ja.wikipedia.org/wiki/%E3%83%A1%E3%82%A4%E3%83%B3%E3%83%9A%E3%83%BC%E3%82%B8) | `sans-serif` |
 | [Slack（公開日本語サイト）](https://slack.com/intl/ja-jp/) | `NotoSansJP, system-ui, -apple-system, blinkmacsystemfont, "Segoe UI", roboto, "Helvetica Neue", arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"` |
+| [Slack（Web版アプリ）](https://app.slack.com/) | `NotoSansJP, Slack-Lato, Slack-Fractions, appleLogo, sans-serif` |
 | [ChatGPT](https://chatgpt.com/) | `-apple-system-body, ui-sans-serif, -apple-system, system-ui, "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"` |
 | [Google](https://www.google.com/?hl=ja) | `Arial, sans-serif` |
 | [Gemini](https://gemini.google.com/app) | `"Hiragino Sans"` |
@@ -120,6 +121,25 @@ SlackのNotoSansJPの文字範囲は`U+3000-303F, U+3040-309F, U+30A0-30FF, U+31
 - [Slackの共通CSS](https://a.slack-edge.com/bv1-13-br/rollup-style-spacesuit.eeb411cb2e9323c3.min.css)と[見出し用CSS](https://a.slack-edge.com/bv1-13-br/marketing-style-generic-typography-tazugane.4db06fff19cf1d14.min.css)
 - [ChatGPTの配信CSS](https://chatgpt.com/cdn/assets/startup-v2/optimized/assets/dc9b7b243f8e.css)
 - [Gemini](https://gemini.google.com/)のインライン定義と[Noto Sans JPのGoogle Fonts CSS](https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500&display=swap)
+
+### SlackのWeb版アプリ
+
+body、既定フォント変数`--font-family-default`、入力欄で`NotoSansJP → Slack-Lato → Slack-Fractions → appleLogo → sans-serif`を確認しました。公開紹介ページのシステム系フォールバックとは異なり、アプリは配信するNotoとLatoを優先します。特定のメッセージ本文を読んだり、文字ごとの実描画フォントを特定したりする調査は行っていません。
+
+| ファミリー | アプリが読み込む公開CSSの定義 |
+| --- | --- |
+| NotoSansJP | `local("☺")`に続き`NotoSansJP-Regular.min-….woff2`/WOFFを参照。400/700/900で、900もBoldのファイルを参照。仮名・漢字・和文約物などに文字範囲を限定する |
+| Slack-Lato | `local("☺")`と`lato-regular-….woff2`など。300/400/700/900、normalとitalic。400のnormalでは`U+2158`を文字範囲から外す |
+| Slack-Fractions | `local("☺")`と`Slack-Fractions-….woff2`/WOFF/OTF、400、`unicode-range: U+2158`。⅘だけを補う配信フォント |
+| appleLogo | `local("Lucida Grande")`、`unicode-range: U+F8FF`。Appleロゴの文字を端末フォントで補う別名 |
+
+NotoSansJPの範囲は公開紹介ページと同じく、`U+3000-303F, U+3040-309F, U+30A0-30FF, U+31F0-31FF, U+FF00-FFEF, U+A0, U+4E00-9F62`です。英数字は後続のLatoへ分担できます。Slack-Latoのnormal 400が⅘を除外し、後続のSlack-Fractionsがその文字だけを受け持つ構成を確認しました。候補一覧を読むだけでは分からない文字単位の補正例です。
+
+同じCSSにはSlack-Lato-v3、Lato、Slack-Lato-Mono、Slack-Roboto-Mono、Open Dyslexic、Noto Sans、Atkinson Hyperlegible Next、中国語・韓国語用NotoなどもファイルURL付きで定義されています。これらを既定本文の使用フォントとは扱いません。Slack-Roboto-Monoには罫線・ブロック要素の範囲をNotoSansMono-BoxDrawingのファイルへ割り当てる定義もあります。
+
+アプリへ移る前の案内画面でも同じbodyスタックを確認しましたが、そこで読み込まれる旧Slack-LatoのCSSは`local(Slack-Lato)`から始まります。アプリ本体の`local("☺")`の定義とは分けて記録します。ワークスペース名・ID・専用URLは記録しません。
+
+一次資料は、アプリから参照された[フォント定義を含むCSS](https://a.slack-edge.com/bv1-13-br/slack-kit-gantry-v2-styles.1f8258a99e0a90fd.min.css)、[appleLogoなどを含むCSS](https://a.slack-edge.com/bv1-13-br/client-boot-styles.72c140e517bc3511.min.css)、案内画面の[旧Slack-LatoのCSS](https://a.slack-edge.com/bv1-13-br/legacy-style-libs-lato-2-compressed-mac.512e5affaf7b0d38.min.css)です。
 
 ### 適用名と実体を結び付けられなかったもの
 
