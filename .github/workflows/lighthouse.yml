@@ -1,0 +1,82 @@
+name: lighthouse
+
+on:
+  pull_request: {}
+  push:
+    branches: [master]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lighthouse:
+    name: lighthouse (${{ matrix.device }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # LHCI標準機能で、PRのChecks欄へスコアとレポートリンクを表示する。
+      statuses: write
+    strategy:
+      matrix:
+        include:
+          # モバイルは既定値、デスクトップは画面・UA・通信条件を標準プリセットに任せる。
+          - device: mobile
+            options: ''
+          - device: desktop
+            options: --collect.settings.preset=desktop
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      # .npmrcでインストールスクリプトを無効にしているため、明示的に準備する。
+      - name: Prepare Nuxt
+        run: npm run prepare
+      - name: Generate
+        run: npm run generate
+      - name: Show Chrome version
+        run: /usr/bin/google-chrome --version
+      # 端末フォントを使うサイトの日本語が、Linuxで豆腐表示になるのを防ぐ。
+      - name: Install Japanese fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y fonts-noto-cjk
+          fc-match 'sans-serif:lang=ja'
+      - name: Measure Lighthouse
+        id: lighthouse
+        # 全実行を先に出力し、一時公開が失敗してもActionsの成果物を保存できるようにする。
+        run: npm run lighthouse -- --upload.target=filesystem ${{ matrix.options }}
+        env:
+          # Ubuntuランナーにインストール済みのChromeを使う。
+          CHROME_PATH: /usr/bin/google-chrome
+          # CI専用Chromeを起動するためのフラグ。
+          LHCI_SETTINGS__CHROME_FLAGS: --no-sandbox
+      - name: Publish Lighthouse reports
+        run: npm exec -- lhci upload
+        env:
+          # fork・DependabotのPRは書き込み権限がないため、計測・公開・成果物保存だけを行う。
+          LHCI_GITHUB_TOKEN: ${{ !github.event.pull_request.head.repo.fork && github.actor != 'dependabot[bot]' && github.token || '' }}
+          # 同じURLのモバイル／デスクトップの結果が上書きされないよう、端末名を付ける。
+          LHCI_GITHUB_STATUS_CONTEXT_SUFFIX: -${{ matrix.device }}
+          # マージ結果を計測し、その結果をPRの最新コミットへ関連付ける。
+          LHCI_BUILD_CONTEXT__CURRENT_HASH: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Upload Lighthouse reports
+        if: ${{ !cancelled() && (steps.lighthouse.outcome == 'success' || steps.lighthouse.outcome == 'failure') }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse-reports-${{ matrix.device }}
+          path: lighthouse-reports/
+          # 既定のwarnでは成功扱いになるため、レポート欠落は失敗にする。
+          if-no-files-found: error

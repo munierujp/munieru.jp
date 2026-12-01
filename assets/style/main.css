@@ -3,6 +3,12 @@
 /* stylelint-disable-next-line import-notation -- Nuxt UI公式例の文字列importを維持する。 */
 @import '@nuxt/ui';
 
+/* stylelint-disable-next-line at-rule-no-unknown -- Tailwind CSS標準のテーマ定義を使う。 */
+@theme {
+  /* 日英ともブラウザーのサンセリフ設定を尊重し、端末ごとの書体差を許容する。 */
+  --font-sans: sans-serif;
+}
+
 @layer base {
   html {
     /* langに応じて日本語の文節を判定する。未対応ブラウザーは通常の折り返しを使う。 */

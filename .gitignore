@@ -163,3 +163,7 @@ vite.config.ts.timestamp-*
 
 # JetBrains IDEのローカル設定
 .idea/
+
+# Lighthouse CIの計測結果とレポート
+.lighthouseci/
+lighthouse-reports/

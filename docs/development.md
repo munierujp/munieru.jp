@@ -94,6 +94,7 @@ PR・既定ブランチ（master）へのpush・手動実行で、以下のチ�
 - `.github/workflows/eslint.yml`・`secretlint.yml`・`stylelint.yml`・`markuplint.yml`・`lockfile-lint.yml`: ツールごとに独立して実行。ESLintはコード・翻訳・JSON／JSONC・package.json・YAML・TOMLを`lint:js`の1ステップで検査
 - `.github/workflows/typecheck.yml`: TypeScriptの型チェック
 - `.github/workflows/actionlint.yml`: GitHub Actionsの定義を静的検査
+- `.github/workflows/lighthouse.yml`: 静的生成後の日英トップをLighthouseで計測し、標準レポートを保存
 
 actionlint以外の各ワークフローは`.nvmrc`のNode.jsを使い、`npm ci`を先に実行します。
 このうち`lockfile-lint.yml`はNuxtに依存しないため準備を省略し、それ以外は`npm run prepare`も実行します。
@@ -101,6 +102,59 @@ actionlint以外の各ワークフローは`.nvmrc`のNode.jsを使い、`npm ci
 公開はNetlify、依存更新はRenovateで行います。
 
 生成HTML・画像・配信サーバーの結合テストは[Issue #451](https://github.com/munierujp/munieru.jp/issues/451)で管理します。
+
+### Lighthouse CI
+
+[Issue #449](https://github.com/munierujp/munieru.jp/issues/449)の継続計測は、`lighthouse.yml`でPR・masterへのpush・手動実行時に行います。[GoogleChrome/lighthouse-ci](https://github.com/GoogleChrome/lighthouse-ci)の公式CLI `@lhci/cli`を開発依存へ完全固定し、ロックファイルとRenovateで管理します。サイト生成・計測とも`.nvmrc`のNode.jsを使い、CIとローカルで同じ`npm run lighthouse`を実行します。独自の集計スクリプト・テストは追加しません。
+
+[web.devの導入記事](https://web.dev/articles/lighthouse-ci?hl=ja#github-actions)に沿って、標準の`lhci autorun`で設定に応じた準備確認・計測・レポート出力を実行します。`--failOnUploadFailure`を指定し、計測だけでなく出力の失敗もCIの失敗として扱います。スコアの閾値は設定せず、記事にある失敗を打ち消す`|| echo`も付けません。設定項目は[現在の公式仕様](https://googlechrome.github.io/lighthouse-ci/docs/configuration.html)で確認します。
+
+`npm run generate`の出力`.output/public/`をLHCI標準の静的サーバーで配信し、日本語`/`・英語`/en/`をモバイル／デスクトップの両方で各3回、合計12回計測します。GitHub Actionsのマトリクスで端末ごとにジョブを実行します。対象URLは`lighthouserc.js`で指定し、カテゴリは制限せずLighthouseの標準監査を実行します。定期実行・スコアの閾値による合否判定は当初設けません。計測・出力の失敗はCLI、保存の失敗は`actions/upload-artifact`で検知します。独自のレポート内容検証は行いません。CIのChrome起動フラグは`LHCI_SETTINGS__CHROME_FLAGS`で指定します。
+
+ポートは`staticDistDir`の標準動作でLHCIが空きポートを選び、`url`へ差し替えるため省略します。回数の指定は省略し、LHCI既定の3回で1回の値に依存せず振れを扱います。回数を増やした場合の安定性とCI時間の評価は今後の計測結果に応じて行います。
+
+モバイルはLighthouseの既定値、デスクトップは標準の`preset: desktop`を使います。デスクトップでは`formFactor`だけを変えるのではなく、画面サイズ・User-Agent・スロットリングもプリセットの条件に揃えます。自動監査の結果は、表示・操作・アクセシビリティの手動確認を置き換えるものではありません。
+
+サイトは端末フォントを使うため、CIでは計測前にUbuntu標準の`fonts-noto-cjk`をインストールし、`fc-match 'sans-serif:lang=ja'`で日本語用の代替フォントをログへ記録します。Linuxの日本語フォント不足によるレポート内スクリーンショットの豆腐表示を防ぐための計測環境の準備です。フォントの変更は文字幅・改行・計測値にも影響するため、フォント導入前のレポートを性能比較の基準にせず、導入後の結果を基準にします。
+
+LHCI 0.16.1の標準ローダーは`.ts`を設定として読み込まず、明示的な`--config`指定でもJSONとして解釈するため、`lighthouserc.js`を使います。CLI・utilsのnpm配布には設定全体の型定義が含まれていないため、`// @ts-check`によるJavaScriptの検査だけを行います。独自の型定義、上流リポジトリだけにある型のコピー、TSを読み込むための独自ローダーは追加しません。
+
+`upload.target: 'temporary-public-storage'`で、日英それぞれの代表HTMLレポートを公式の一時公開ストレージへ送信します。PRのChecks欄では、[LHCI標準のGitHub Status Checks](https://googlechrome.github.io/lighthouse-ci/docs/getting-started.html#github-status-checks)にカテゴリ別スコアとレポートリンクを表示します。`lhci-mobile/url/`・`lhci-mobile/url/en/`・`lhci-desktop/url/`・`lhci-desktop/url/en/`の4件です。Actionsの端末別ジョブで`Publish Lighthouse reports`を開き、ログの`Open the report at ...`からも閲覧できます。サーバーの用意は不要で、[リンクを知る人は閲覧でき、数日後に自動削除されます](https://googlechrome.github.io/lighthouse-ci/docs/configuration.html#target)。
+
+Status ChecksにはGitHub Actionsが実行ごとに発行する`GITHUB_TOKEN`を`LHCI_GITHUB_TOKEN`として渡します。追加のGitHub Appや個人アクセストークンは不要です。書き込み権限はLighthouseジョブの`statuses: write`に限定し、端末別の`githubStatusContextSuffix`で同じURLの結果が上書きされるのを防ぎます。PRではマージ結果の計測を提案元の最新コミットへ関連付けます。fork・DependabotのPRではStatus Checksの投稿を省略し、計測・一時公開・成果物保存は実行します。
+
+CIでは先に`--upload.target=filesystem`で各ジョブの6回分のHTML・JSONと`manifest.json`を`lighthouse-reports/`へ出力し、その後`lhci upload`で代表レポートを一時公開します。公開処理が失敗しても、出力済みレポートはActionsの成果物`lighthouse-reports-mobile`・`lighthouse-reports-desktop`へ保存します。`retention-days`は省略してリポジトリの保存設定に従い、[GitHub標準は90日](https://github.com/actions/upload-artifact#retention-period)です。
+
+スコアとLCP・CLS・TBTは各レポートで確認できます。`manifest.json`の`isRepresentativeRun`はLHCIが選んだ代表レポートを示し、カテゴリごとに求めた中央値とは異なります。一時公開は代表レポートのみ、Actionsの成果物は全実行分です。Checks欄のスコアとレポートを使ってマージ前に確認します。スコア低下の自動判定・差分表・PRへの自動コメントは追加せず、閾値未設定のStatus Checksはスコアの低下だけでは失敗しません。
+
+ジョブの実行制限とマトリクスの失敗時動作も[GitHubの既定値](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax)に任せ、`timeout-minutes`・`fail-fast`は指定しません。既定は360分・`true`で、片方が失敗すると進行中・待機中のもう片方はキャンセルされます。`if-no-files-found`の既定は警告のみの`warn`ですが、レポートが残らない成功扱いを避けるため`error`を指定します。
+
+比較時はActions実行に紐づくコミット・ランナー・Node.js・Chromeのバージョンをジョブログ、Lighthouseのバージョン・画面サイズ・スロットリングなどをJSONレポートで確認してください。PRでは提案元ブランチとベースのマージ結果を計測します。CLIやLighthouseの版が変わる場合は、比較の基準を取り直します。保存期間を超える比較が必要なら、期限内に成果物をダウンロードしてください。`.lighthouseci/`と`lighthouse-reports/`はGitとESLintの対象外です。
+
+ローカルではChromeを導入し、次を実行します。`npm run lighthouse`は代表レポートを一時公開し、閲覧URLを表示します。
+
+```sh
+npm ci
+npm run prepare
+npm run generate
+npm run lighthouse
+```
+
+手元だけで保存する場合は`--upload.target=filesystem`を付けます。次はデスクトップを計測し、公開せず、モバイルの出力を残せるよう保存先を分ける例です。
+
+```sh
+npm run lighthouse -- --collect.settings.preset=desktop --upload.target=filesystem --upload.outputDir=./lighthouse-reports/desktop
+```
+
+Chromeが自動検出されない場合は、`CHROME_PATH`を指定してください。macOSの標準インストール例は次のとおりです。
+
+```sh
+CHROME_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' npm run lighthouse
+```
+
+[koh.devの運用記事](https://blog.koh.dev/2020-10-24-lighthouse-ci/)にある複数回計測と実行条件への注意、[ZOZOの導入事例](https://techblog.zozo.com/entry/wear-web-development-lighthouse-ci)にある用途に応じた保存・可視化の選択を参考にしています。このサイトでは公式の一時公開とActionsの保存を併用し、LHCIサーバー・外部データベース・独自集計・定期通知は導入しません。
+
+Chromeとランナーは完全固定ではなく、[Googleの説明](https://developers.google.com/web/tools/lighthouse/variability)のとおり、同じコードでも値は変動します。これはローカル静的配信のシミュレーション値で、実ユーザーの性能やNetlifyのCDN・圧縮・ヘッダー・転送ルールを検証するものではありません。表示や操作の手動確認、生成物・配信サーバーの結合テストも別途行います。
 
 ### actionlint
 
