@@ -66,7 +66,7 @@ export default defineNuxtConfig({
       htmlAttrs: { lang: 'ja' },
       // 全ページ共通の端末フォント。動的な値ではないため設定側へまとめる。
       bodyAttrs: {
-        class: "font-['Hiragino_Sans','Yu_Gothic',system-ui,sans-serif]"
+        class: "font-['Hiragino_Sans','Yu_Gothic','Noto_Sans_CJK_JP',system-ui,sans-serif]"
       },
       meta: [
         { name: 'color-scheme', content: 'light dark' },

@@ -106,7 +106,7 @@ HTMLをJavaScript文字列として編集する必要はありません。
 
 ## フォント
 
-本文・見出しには端末に搭載されたフォントを使います。`nuxt.config.ts`の`app.head.bodyAttrs`で`Hiragino Sans`・`Yu Gothic`・`system-ui`・`sans-serif`の順に指定しています。ウェブフォントの取得や配信は行いません。
+本文・見出しには端末に搭載されたフォントを使います。`nuxt.config.ts`の`app.head.bodyAttrs`で`Hiragino Sans`・`Yu Gothic`・`Noto Sans CJK JP`・`system-ui`・`sans-serif`の順に指定しています。NotoはLighthouseのUbuntu環境にも導入し、ヒラギノ・游ゴシックがない環境で優先します。端末ごとの書体の違いは残ります。ウェブフォントの取得や配信は行いません。
 
 書体・文字幅・改行位置は端末によって異なります。文字サイズと行間、折り返せるレイアウトで読みやすさを保ちます。本文や各部の配置はコンポーネントのTailwindクラス、部品の外観は`app/app.config.ts`のテーマで調整します。
 
