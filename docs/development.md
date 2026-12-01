@@ -123,7 +123,11 @@ Status ChecksにはGitHub Actionsが実行ごとに発行する`GITHUB_TOKEN`を
 
 CIでは先に`--upload.target=filesystem`で各ジョブの6回分のHTML・JSONと`manifest.json`を`lighthouse-reports/`へ出力し、その後`lhci upload`で代表レポートを一時公開します。公開処理が失敗しても、出力済みレポートはActionsの成果物`lighthouse-reports-mobile`・`lighthouse-reports-desktop`へ保存します。`retention-days`は省略してリポジトリの保存設定に従い、[GitHub標準は90日](https://github.com/actions/upload-artifact#retention-period)です。
 
-スコアとLCP・CLS・TBTは各レポートで確認できます。`manifest.json`の`isRepresentativeRun`はLHCIが選んだ代表レポートを示し、カテゴリごとに求めた中央値とは異なります。一時公開は代表レポートのみ、Actionsの成果物は全実行分です。Checks欄のスコアとレポートを使ってマージ前に確認します。スコア低下の自動判定・差分表・PRへの自動コメントは追加せず、閾値未設定のStatus Checksはスコアの低下だけでは失敗しません。
+スコアとLCP・CLS・TBTは各レポートで確認できます。`manifest.json`の`isRepresentativeRun`はLHCIが選んだ代表レポートを示し、カテゴリごとに求めた中央値とは異なります。一時公開は代表レポートのみ、Actionsの成果物は全実行分です。Checks欄のスコアとレポートを使ってマージ前に確認します。LHCI側にスコア低下の自動判定・差分表・PRへの自動コメントは追加せず、閾値未設定のStatus Checksはスコアの低下だけでは失敗しません。
+
+PRコメントの使い勝手を評価するため、PR時のみ`lighthouse-check (trial)`ジョブで[foo-software/lighthouse-check-action](https://github.com/foo-software/lighthouse-check-action) v12.0.1をSHA固定で併用します。生成済みサイトを導入済みの`serve`で配信し、`device: all`で日英×両端末を各1回、合計4回計測します。コメントのスコアバッジ生成・レビューコメントの投稿・更新はAction内蔵機能に任せ、独自の整形・集計処理は追加しません。`pull-requests: write`を試験ジョブに付与し、fork・Dependabotではコメント投稿用トークンを渡しません。
+
+このActionは独自のLighthouse設定を持ち、固定リリースに同梱されるLighthouseは12.0.0です。既存LHCIとはバージョン・計測条件・回数が異なるため、スコアを直接比較して性能の変化と判断しないでください。`maxRetries`は失敗時の再試行であり、複数回の代表値を求める設定ではありません。HTMLなどの出力をActionsの成果物`lighthouse-check-reports`へ保存します。試験側は`temporary-public-storage`へ公開せず、コメントに公開HTMLへのリンクは付きません。FooのAPI・S3・Slackは設定しないため、別サービスのアカウントやSecretは不要です。標準コメントにはFooのサービスへの案内が含まれ、自動差分表やスコア低下によるマージ制限はありません。採用判断までは既存LHCIのChecks・一時公開・全12回分の保存も継続するため、PR全体の計測は合計16回となります。
 
 ジョブの実行制限とマトリクスの失敗時動作も[GitHubの既定値](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax)に任せ、`timeout-minutes`・`fail-fast`は指定しません。既定は360分・`true`で、片方が失敗すると進行中・待機中のもう片方はキャンセルされます。`if-no-files-found`の既定は警告のみの`warn`ですが、レポートが残らない成功扱いを避けるため`error`を指定します。
 

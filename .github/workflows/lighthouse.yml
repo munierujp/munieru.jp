@@ -74,3 +74,50 @@ jobs:
           path: lighthouse-reports/
           # 既定のwarnでは成功扱いになるため、レポート欠落は失敗にする。
           if-no-files-found: error
+
+  # PRコメントの使い勝手を確認する試験導入。既存LHCIの複数回計測・一時公開と併用する。
+  lighthouse-check:
+    name: lighthouse-check (trial)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Action内蔵の機能で、スコアをPRレビューコメントとして投稿・更新する。
+      pull-requests: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Prepare Nuxt
+        run: npm run prepare
+      - name: Generate
+        run: npm run generate
+      - name: Serve generated site
+        run: |
+          npm exec -- serve .output/public --listen tcp://127.0.0.1:4173 > "$RUNNER_TEMP/lighthouse-check-preview.log" 2>&1 &
+          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 --max-time 5 http://127.0.0.1:4173/ --output /dev/null
+      - name: Measure and comment with Lighthouse Check
+        id: lighthouse-check
+        uses: foo-software/lighthouse-check-action@a80267da2e0244b8a2e457a8575fc47590615852 # v12.0.1
+        with:
+          urls: http://127.0.0.1:4173/,http://127.0.0.1:4173/en/
+          device: all
+          outputDirectory: ${{ runner.temp }}/lighthouse-check-reports
+          prCommentEnabled: true
+          # fork・DependabotのPRでは計測だけを実行し、書き込みトークンを渡さない。
+          gitHubAccessToken: ${{ !github.event.pull_request.head.repo.fork && github.actor != 'dependabot[bot]' && github.token || '' }}
+      - name: Upload Lighthouse Check reports
+        if: ${{ !cancelled() && (steps.lighthouse-check.outcome == 'success' || steps.lighthouse-check.outcome == 'failure') }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse-check-reports
+          path: ${{ runner.temp }}/lighthouse-check-reports/
+          if-no-files-found: error
