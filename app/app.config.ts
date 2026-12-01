@@ -35,7 +35,7 @@ export default defineAppConfig({
       variants: { size: { lg: { base: 'gap-2 rounded-full' } } }
     },
     /** テーマなどの選択メニューに使う外観・操作領域。 */
-    selectMenu: {
+    select: {
       defaultVariants: { color: 'neutral', variant: 'outline', size: 'lg' },
       // 円形トリガーのアイコン寸法を変えず、選択肢を1remにする。
       variants: { size: { lg: { item: 'text-base' } } },
