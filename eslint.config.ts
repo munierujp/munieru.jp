@@ -1,7 +1,7 @@
 /** CLI・CI・エディターで、同じ入口からファイル形式ごとの検査を適用する。 */
 import withNuxt from './.nuxt/eslint.config.mjs'
 import { defineConfig, globalIgnores } from 'eslint/config'
-import { munieru } from '@munierujp/eslint-config-typescript'
+import { munieru } from '@munierujp/eslint-config'
 import vue from 'eslint-plugin-vue'
 import vueI18n from '@intlify/eslint-plugin-vue-i18n'
 import jsonc from 'eslint-plugin-jsonc'
@@ -36,7 +36,7 @@ export default defineConfig(
     ).prepend(
       // script setupにもTS規約を適用し、パーサー・自動インポートはNuxtを優先する。
       // Standard系規約・制御コメント・SonarJS・Unicorn・JSDoc/TSDocを共有設定へ任せる。
-      ...munieru({ filesTs: ['**/*.vue'] })
+      ...munieru({ ts: true, filesTs: ['**/*.vue'] })
     )]
   },
   {
