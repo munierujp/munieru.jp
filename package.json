@@ -21,7 +21,7 @@
     "typecheck": "nuxt typecheck"
   },
   "engines": {
-    "node": "26.6.0"
+    "node": "26.14.0"
   },
   "dependencies": {
     "@nuxt/image": "2.2.1",
