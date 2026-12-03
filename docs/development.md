@@ -238,14 +238,14 @@ Nuxt本体は生成されたTSConfigを使用し、ツール用の`tsconfig.tool
 ## ESLint
 
 Nuxt公式の`@nuxt/eslint`で、Vue・TypeScript・JavaScriptの推奨ルールをチェックします。
-CLI・CI・エディターの設定探索の入口は`eslint.config.ts`に統一しています。`--config`や`overrideConfigFile`の指定は不要です。[`@munierujp/eslint-config-typescript`](https://github.com/munierujp/eslint-config-typescript/blob/main/README.ja.md) 50.0.0と、Nuxtが生成するプロジェクト用の設定を組み合わせます。TS設定の読み込みにはESLintが対応する`jiti`を使います。
+CLI・CI・エディターの設定探索の入口は`eslint.config.ts`に統一しています。`--config`や`overrideConfigFile`の指定は不要です。[`@munierujp/eslint-config`](https://github.com/munierujp/eslint-config) 33.0.0と、Nuxtが生成するプロジェクト用の設定を組み合わせます。TS設定の読み込みにはESLintが対応する`jiti`を使います。
 インストール直後は`npm run prepare`で生成ファイルを用意してください。
 
-共有設定の`munieru({ filesTs: ['**/*.vue'] })`で、Standard系規約のneostandard・ESLint制御コメント・SonarJS・Unicorn・JSDoc/TSDocを適用します。JSXは既定で無効です。共有設定を`withNuxt().prepend(...)`で先に適用し、Vueのパーサー・自動インポートなどは後段のNuxt設定に任せます。Nuxtの`eslint.config.standalone`は既定の`true`を維持し、実験的な`features.tooling`は有効化しません。共有設定とNuxt設定はJS・TS・Vueへ限定し、JSON・YAML・TOMLには適用しません。
+共有設定の`munieru({ ts: true, filesTs: ['**/*.vue'] })`で、Standard系規約のneostandard・ESLint制御コメント・SonarJS・Unicorn・JSDoc/TSDocを適用します。JSXは既定で無効です。共有設定を`withNuxt().prepend(...)`で先に適用し、Vueのパーサー・自動インポートなどは後段のNuxt設定に任せます。Nuxtの`eslint.config.standalone`は既定の`true`を維持し、実験的な`features.tooling`は有効化しません。共有設定とNuxt設定はJS・TS・Vueへ限定し、JSON・YAML・TOMLには適用しません。
 
-[共有設定の実装](https://github.com/munierujp/eslint-config-typescript/blob/main/index.js)に従い、用途別のファイル名・forEach・明示的なundefined・数値区切り・DOM取得メソッド・Array.fromなどの配列生成・一般的な略語を許可します。`switch-case-braces`は`avoid`とし、case節のブロックは必要な場合だけ使用します。短いJSDoc/TSDocは1行で記述でき、タグや説明が複数ある場合は読みやすさに応じて複数行にします。これらのルールをリポジトリ側で重複して指定しません。Secretlintの専用ローダーがCommonJSを必要とするため、`.secretlintrc.js`の`module.exports`だけは、理由付きの`eslint-disable-next-line unicorn/prefer-module`で除外します。
+[共有設定の実装](https://github.com/munierujp/eslint-config/blob/v33.0.0/index.js)に従い、用途別のファイル名・forEach・明示的なundefined・数値区切り・DOM取得メソッド・Array.fromなどの配列生成・一般的な略語を許可します。`switch-case-braces`は`avoid`とし、case節のブロックは必要な場合だけ使用します。短いJSDoc/TSDocは1行で記述でき、タグや説明が複数ある場合は読みやすさに応じて複数行にします。これらのルールをリポジトリ側で重複して指定しません。Secretlintの専用ローダーがCommonJSを必要とするため、`.secretlintrc.js`の`module.exports`だけは、理由付きの`eslint-disable-next-line unicorn/prefer-module`で除外します。
 
-共有設定50.0.0の要件はNode.js `^22.22.2 || >=24.15.0`・ESLint `^10.4.0`・TypeScript `>=4.8.4 <6.1.0`です。このリポジトリの指定バージョンは対応範囲内です。各プラグインは共有設定の依存として管理し、実際の解決バージョンは`package-lock.json`で固定します。更新時は共有設定と同梱プラグインの変更・型チェック・lint結果を確認します。
+共有設定33.0.0の要件はNode.js `^22.22.2 || >=24.15.0`・ESLint `^10.4.0`・TypeScript `>=4.8.4 <6.1.0`です。このリポジトリの指定バージョンは対応範囲内です。各プラグインは共有設定の依存として管理し、実際の解決バージョンは`package-lock.json`で固定します。更新時は共有設定と同梱プラグインの変更・型チェック・lint結果を確認します。
 
 Nuxt設定の`ui.eslint: true`で、Nuxt UI公式の`@nuxt/ui/eslint`も生成設定へ追加します。`npm run prepare`だけでも追加検査を含む設定が生成されるよう、モジュールは`@nuxt/ui`の後に`@nuxt/eslint`を読み込みます。検査エンジンの`eslint-plugin-better-tailwindcss`は開発用依存として指定します。標準設定で有効なのは、生の色指定を制限するルールとクラスの競合検査です。クラスの並び替え・改行や、存在しないクラスの検査は有効にしていません。`--max-warnings=0`を使うため、公式設定の警告も検査失敗として扱います。
 
