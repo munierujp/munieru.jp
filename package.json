@@ -54,7 +54,7 @@
     "eslint-plugin-better-tailwindcss": "4.11.0",
     "eslint-plugin-jsonc": "3.4.2",
     "eslint-plugin-package-json": "1.14.0",
-    "eslint-plugin-toml": "1.5.0",
+    "eslint-plugin-toml": "1.5.1",
     "eslint-plugin-vue": "10.12.1",
     "eslint-plugin-yml": "3.10.1",
     "jiti": "2.7.0",
