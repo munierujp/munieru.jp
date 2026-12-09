@@ -40,7 +40,7 @@
     "@iconify-json/simple-icons": "1.2.104",
     "@intlify/eslint-plugin-vue-i18n": "4.5.1",
     "@lhci/cli": "0.16.1",
-    "@markuplint/ml-config": "5.6.1",
+    "@markuplint/ml-config": "5.8.0",
     "@markuplint/vue-parser": "5.6.1",
     "@markuplint/vue-spec": "5.8.0",
     "@munierujp/eslint-config": "33.0.0",
