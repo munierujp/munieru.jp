@@ -8,3 +8,16 @@ for = "/_ipx/f_webp&*/*"
 
 [headers.values]
 Content-Type = "image/webp"
+
+# 静的生成した日英のMarkdown版をMarkdownとして配信する。
+[[headers]]
+for = "/index.md"
+
+[headers.values]
+Content-Type = "text/markdown; charset=utf-8"
+
+[[headers]]
+for = "/en/index.md"
+
+[headers.values]
+Content-Type = "text/markdown; charset=utf-8"
