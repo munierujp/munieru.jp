@@ -30,7 +30,7 @@ GitHubリンクはそのまま表示します。作品・書籍・登壇は日�
 
 ## Markdown版の更新
 
-日英トップのMarkdown版は同じ `app/data/` と翻訳辞書から静的生成します。本文や項目の変更はHTMLとMarkdownの両方に反映されます。入口の説明やリンク先を変える場合は `public/llms.txt` を編集します。
+日英トップのMarkdown版は同じ `app/data/` と翻訳辞書から静的生成します。本文や項目の変更はHTMLとMarkdownの両方に反映されます。`/llms.txt` は `nuxt-llms` がサイト名・説明文・日英のMarkdown版へのリンクから静的生成します。案内の設定は `nuxt.config.ts` の `llms` にあります。
 
 ## OGP画像の更新
 
