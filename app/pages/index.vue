@@ -45,7 +45,7 @@ useHead(localeHead)
 useHead(() => ({
   link: [
     { rel: 'manifest', href: `/manifest/${locale.value}.webmanifest` },
-    { rel: 'alternate', type: 'text/markdown', href: locale.value === 'en' ? homeMarkdownPaths.en : homeMarkdownPaths.ja }
+    { rel: 'alternate', type: 'text/markdown', href: locale.value === 'en' ? '/en/index.md' : '/index.md' }
   ]
 }))
 // WebSiteと翻訳関係はモジュールに任せ、プロフィールページと人物情報を定義する。
