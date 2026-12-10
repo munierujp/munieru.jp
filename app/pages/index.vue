@@ -1,17 +1,27 @@
 <template>
   <main>
-    <AppProfile />
-    <AppLinks />
-    <AppSkills />
-    <AppWorks />
-    <AppBooks />
-    <AppTalks />
-    <AppSupport />
+    <component
+      :is="sectionComponents[section]"
+      v-for="section in home.sections"
+      :key="section"
+    />
   </main>
 </template>
 
 <script setup lang="ts">
-import { serviceLinks } from '~/data/serviceLinks'
+import type { Component } from 'vue'
+import { AppProfile, AppLinks, AppSkills, AppWorks, AppBooks, AppTalks, AppSupport } from '#components'
+import home from '#shared/data/home.yaml'
+
+const sectionComponents = {
+  profile: AppProfile,
+  links: AppLinks,
+  skills: AppSkills,
+  works: AppWorks,
+  books: AppBooks,
+  talks: AppTalks,
+  support: AppSupport
+} satisfies Record<(typeof home.sections)[number], Component>
 
 // トップページのSEO情報とプロフィールの構造化データを、言語に追従する値で登録する。
 const { locale, t } = useI18n()
@@ -59,10 +69,10 @@ useSchemaOrg([
     name: () => displayName.value,
     alternateName: () => alternateName.value,
     // 画面に表示する自己紹介文を再利用し、人物説明を二重管理しない。
-    description: () => t('profile.summary'),
+    description: () => home.profile[locale.value].summary,
     url: BASE_URL,
     image: withSiteUrl('/profile.png'),
-    sameAs: serviceLinks.map(link => link.url)
+    sameAs: home.links.map(link => link.url)
   })
 ])
 </script>

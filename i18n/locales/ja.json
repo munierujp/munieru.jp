@@ -39,10 +39,5 @@
     "language": "言語：{language}",
     "xAccount": "{name}のXアカウント",
     "siteSourceCode": "このサイトのソースコード（GitHub）"
-  },
-  "profile": {
-    "summary": "東京都江戸川区在住のオタク兼ITエンジニア。埼玉県川口市出身。",
-    "development": "個人でウェブアプリやChrome拡張機能などを開発しています。",
-    "hobbies": "趣味は読書、アニメ、ゲーム、ラジオ、映画、ライブ、コンサート、フェス、舞台、ミュージカルなど、エンタメ全般です。"
   }
 }

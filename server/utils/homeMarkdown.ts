@@ -1,5 +1,6 @@
+import home from '#shared/data/home.yaml'
+import { newestFirst } from '#shared/utils/newestFirst'
 import { books } from '~/data/books'
-import { serviceLinks } from '~/data/serviceLinks'
 import { skills } from '~/data/skills'
 import { supportLinks } from '~/data/supportLinks'
 import { talks } from '~/data/talks'
@@ -22,21 +23,13 @@ function link (label: string, url: string) {
 }
 
 /**
- * HTMLの一覧と同じく公開日が新しい項目から並べる。
- * @param items - 元の一覧
- * @returns 日付の降順に並べた一覧
- */
-function newestFirst<T extends { date: string }> (items: T[]) {
-  return items.toSorted((a, b) => b.date.localeCompare(a.date))
-}
-
-/**
  * HTMLと同じ公開データから、言語別トップページの本文とリンクを生成する。
  * @param locale - 出力する言語
  * @returns Markdownのレスポンス
  */
 export function homeMarkdownResponse (locale: keyof typeof messages) {
-  const { site, nuxtSiteConfig, profile, ui } = messages[locale]
+  const { site, nuxtSiteConfig, ui } = messages[locale]
+  const { summary, development, hobbies } = home.profile[locale]
   const homeUrl = locale === 'en' ? new URL('en/', BASE_URL).href : BASE_URL
 
   const workEntries = newestFirst(works).map(work => {
@@ -64,24 +57,29 @@ export function homeMarkdownResponse (locale: keyof typeof messages) {
     locale === 'en' ? talk.englishEventTitle : undefined
   ].filter(Boolean).join('\n\n'))
 
+  const sections = {
+    profile: [summary, development, hobbies],
+    links: [
+      `## ${ui.headings.links}`,
+      home.links.map(({ title, url }) => `- ${link(title, url)}`).join('\n')
+    ],
+    skills: [
+      `## ${ui.headings.skills}`,
+      skills.map(({ name }) => `- ${typeof name === 'string' ? name : name[locale]}`).join('\n')
+    ],
+    works: [`## ${ui.headings.works}`, ...workEntries],
+    books: [`## ${ui.headings.books}`, ...bookEntries],
+    talks: [`## ${ui.headings.talks}`, ...talkEntries],
+    support: [
+      `## ${ui.headings.support}`,
+      supportLinks.map(({ title, url }) => `- ${link(typeof title === 'string' ? title : title[locale] ?? url, url)}`).join('\n')
+    ]
+  } satisfies Record<(typeof home.sections)[number], string[]>
+
   const markdown = [
     `# ${site.name} (${site.alternateName})`,
     link(nuxtSiteConfig.name, homeUrl),
-    profile.summary,
-    profile.development,
-    profile.hobbies,
-    `## ${ui.headings.links}`,
-    serviceLinks.map(({ title, url }) => `- ${link(title, url)}`).join('\n'),
-    `## ${ui.headings.skills}`,
-    skills.map(({ name }) => `- ${typeof name === 'string' ? name : name[locale]}`).join('\n'),
-    `## ${ui.headings.works}`,
-    ...workEntries,
-    `## ${ui.headings.books}`,
-    ...bookEntries,
-    `## ${ui.headings.talks}`,
-    ...talkEntries,
-    `## ${ui.headings.support}`,
-    supportLinks.map(({ title, url }) => `- ${link(typeof title === 'string' ? title : title[locale] ?? url, url)}`).join('\n')
+    ...home.sections.flatMap(section => sections[section])
   ].join('\n\n')
 
   return new Response(`${markdown}\n`, {

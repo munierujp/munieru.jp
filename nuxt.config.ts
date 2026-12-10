@@ -1,3 +1,5 @@
+import yaml from '@rollup/plugin-yaml'
+import { homeContentSchema } from './config/homeContent'
 import * as SITE_CONSTANTS from './shared/utils/site.ts'
 import { OGP_WIDTH, OGP_HEIGHT } from './shared/utils/ogp.ts'
 import ja from './i18n/locales/ja.json' with { type: 'json' }
@@ -5,6 +7,10 @@ import ja from './i18n/locales/ja.json' with { type: 'json' }
 export default defineNuxtConfig({
   /** モジュールや配信基盤の互換動作を固定する基準日。 */
   compatibilityDate: '2026-11-12',
+  /** Vue側でトップページのYAMLを検証して読み込む。 */
+  vite: {
+    plugins: [yaml({ include: '**/shared/data/home.yaml', transform: data => homeContentSchema.parse(data) })]
+  },
   /** 初期HTMLへ本文とメタ情報を出力する。 */
   ssr: true,
   /** 多言語・画像・SEO・検査・UIを担当するモジュール。 */
@@ -84,6 +90,10 @@ export default defineNuxtConfig({
   /** 静的配信と事前描画するページ。出力先は標準の.output/publicを使う。 */
   nitro: {
     preset: 'static',
+    // Markdownを生成するサーバールートでもトップページのYAMLを検証して読み込む。
+    rollupConfig: {
+      plugins: [yaml({ include: '**/shared/data/home.yaml', transform: data => homeContentSchema.parse(data) })]
+    },
     prerender: {
       routes: [
         '/', '/en/',

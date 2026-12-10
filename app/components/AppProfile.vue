@@ -13,12 +13,12 @@
       >{{ t('site.alternateName') }}</span>
     </template>
     <template #description>
-      <p>{{ t('profile.summary') }}</p>
+      <p>{{ home.profile[locale].summary }}</p>
       <p class="mt-3">
-        {{ t('profile.development') }}
+        {{ home.profile[locale].development }}
       </p>
       <p class="mt-3">
-        {{ t('profile.hobbies') }}
+        {{ home.profile[locale].hobbies }}
       </p>
     </template>
     <div class="grid place-items-center order-first">
@@ -38,5 +38,7 @@
 </template>
 
 <script setup lang="ts">
+import home from '#shared/data/home.yaml'
+
 const { locale, t } = useI18n()
 </script>

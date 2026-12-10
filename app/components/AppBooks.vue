@@ -18,8 +18,9 @@
 </template>
 
 <script setup lang="ts">
+import { newestFirst } from '#shared/utils/newestFirst'
 import { books as booksData } from '~/data/books'
 
 const { t } = useI18n()
-const books = booksData.toSorted((a, b) => b.date.localeCompare(a.date))
+const books = newestFirst(booksData)
 </script>

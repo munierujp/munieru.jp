@@ -6,7 +6,7 @@
         role="list"
       >
         <li
-          v-for="link in serviceLinks"
+          v-for="link in home.links"
           :key="link.title"
           class="min-w-0"
         >
@@ -18,7 +18,7 @@
 </template>
 
 <script setup lang="ts">
-import { serviceLinks } from '~/data/serviceLinks'
+import home from '#shared/data/home.yaml'
 
 const { t } = useI18n()
 </script>
