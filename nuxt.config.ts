@@ -1,4 +1,4 @@
-import { writePageMarkdown } from './config/pageMarkdown'
+import { setupPageMarkdown } from './config/pageMarkdown'
 import * as SITE_CONSTANTS from './shared/utils/site.ts'
 import { OGP_WIDTH, OGP_HEIGHT } from './shared/utils/ogp.ts'
 import ja from './i18n/locales/ja.json' with { type: 'json' }
@@ -10,7 +10,7 @@ export default defineNuxtConfig({
   ssr: true,
   /** 多言語・画像・SEO・検査・UIを担当するモジュール。 */
   // Nuxt UIの追加検査を初回の設定生成から含めるため、ESLintはUIの後に読み込む。
-  modules: ['@nuxtjs/i18n', '@nuxt/image', '@nuxtjs/robots', '@nuxtjs/sitemap', 'nuxt-schema-org', '@nuxt/ui', '@nuxt/eslint'],
+  modules: ['@nuxtjs/i18n', '@nuxt/image', '@nuxtjs/robots', '@nuxtjs/sitemap', 'nuxt-schema-org', '@nuxt/ui', '@mdream/nuxt', setupPageMarkdown, '@nuxt/eslint'],
   /** 端末フォントを使い、Nuxt UI向けのクラス検査を公式ESLint設定へ委ねる。 */
   ui: { fonts: false, eslint: true },
   /** テーマの初期選択と、判定できない場合の配色。 */
@@ -82,9 +82,12 @@ export default defineNuxtConfig({
       ]
     }
   },
-  hooks: {
-    'nitro:init': (nitro) => {
-      nitro.hooks.hook('prerender:done', ({ prerenderedRoutes }) => writePageMarkdown(prerenderedRoutes, nitro.options.output.publicDir))
+  /** Markdownの本文だけを出力し、操作や装飾を除く。 */
+  mdream: {
+    mdreamOptions: {
+      minimal: false,
+      isolateMain: true,
+      filter: { exclude: ['nav', 'button', 'svg', '[aria-hidden="true"]', 'img[alt=""]'] }
     }
   },
   /** 静的配信と事前描画するページ。出力先は標準の.output/publicを使う。 */

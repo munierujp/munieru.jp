@@ -1,68 +1,95 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { ELEMENT_NODE, TEXT_NODE, htmlToMarkdown, type ElementNode, type TextNode } from '@mdream/js'
-import { parseHtml } from '@mdream/js/parse'
-import { filterPlugin, isolateMainPlugin } from '@mdream/js/plugins'
-import type { PrerenderRoute } from 'nitropack/types'
+import { fileURLToPath } from 'node:url'
+import type { NuxtModule } from '@nuxt/schema'
+import type { MdreamLlmsTxtGeneratePayload } from '@mdream/nuxt/runtime/types'
+import { inspectMarkdownPage } from './mdreamPage'
 import { BASE_URL } from '../shared/utils/site'
 
-const markdownPlugins = [
-  isolateMainPlugin(),
-  filterPlugin({ exclude: ['nav', 'button', 'svg', '[aria-hidden="true"]', 'img[alt=""]'] })
-]
-
 /**
- * 対象ページのMarkdown本文と案内リンクを生成する。
- * @param html - 事前描画されたHTML
- * @param routeUrl - 事前描画したルートのURL
- * @returns 公開対象ページのMarkdownとリンク
+ * Markdownを公開するページの正規URLを返す。
+ * @param html - Nitroが静的生成したHTML
+ * @param sourceUrl - Markdownを生成した元のページURL
+ * @returns 公開対象の正規URL
  */
-function convertPage (html: string, routeUrl: URL) {
-  const nodes = parseHtml(html).events.map(({ node }) => node)
-  const elements = nodes.filter((node): node is ElementNode => node.type === ELEMENT_NODE)
-  if (elements.every(({ name }) => name !== 'main')) return
-
-  const canonical = elements.find(({ name, attributes }) => name === 'link' && attributes.rel === 'canonical')?.attributes.href
-  const robots = elements.find(({ name, attributes }) => name === 'meta' && attributes.name === 'robots')?.attributes.content
-  const url = new URL(canonical || routeUrl.href, routeUrl)
-  if (url.origin !== routeUrl.origin ||
-      url.pathname.replace(/\/$/, '') !== routeUrl.pathname.replace(/\/$/, '') ||
-      /\b(?:noindex|none)\b/i.test(robots ?? '')) return
-
-  const href = url.pathname.endsWith('/') ? url.pathname + 'index.md' : url.pathname.replace(/\.html$/, '') + '.md'
-  const title = nodes.find((node): node is TextNode => node.type === TEXT_NODE && node.parent?.name === 'title')?.value.trim()
-  const label = (title || url.pathname).replaceAll(/[\\[\]]/g, String.raw`\$&`)
-  const markdown = htmlToMarkdown(html, { origin: url.href, plugins: markdownPlugins })
-  return { href, markdown: markdown.trimEnd() + '\n', link: `- [${label}](<${new URL(href, BASE_URL)}>)` }
+function markdownPageUrl (html: string, sourceUrl: URL) {
+  const { canonical, hasMain, noindex } = inspectMarkdownPage(html)
+  const url = new URL(canonical || sourceUrl.href, sourceUrl)
+  if (!hasMain || noindex || url.origin !== sourceUrl.origin ||
+      url.pathname.replace(/\/$/, '') !== sourceUrl.pathname.replace(/\/$/, '')) return
+  return url
 }
 
 /**
- * 事前描画したページのMarkdown版を保存し、HTMLとllms.txtにリンクを追加する。
- * @param routes - Nitroが書き出したルートの一覧
- * @param publicDir - 静的生成の出力ディレクトリ
+ * mdreamの生成結果から、正規URLに対応する公開対象を集める。
+ * @param convertedPages - mdreamが変換したページ
+ * @param htmlFiles - ページのルートとNitroが書き出したHTMLの対応
+ * @returns 公開パスとページの対応
  */
-export async function writePageMarkdown (routes: PrerenderRoute[], publicDir: string) {
-  const links = new Map<string, string>()
-  for (const { fileName, route } of routes) {
-    if (!fileName?.endsWith('.html') || ['/200.html', '/404.html'].includes(route)) continue
-
-    const htmlFile = path.join(publicDir, fileName)
+async function collectPublishedPages (convertedPages: MdreamLlmsTxtGeneratePayload['pages'], htmlFiles: Map<string, string>) {
+  const pages = new Map<string, { html: string, htmlFile: string, content: string, label: string }>()
+  for (const { url, content, title, filePath } of convertedPages) {
+    const sourceUrl = new URL(url.replace(/\/index\.md$/, '/').replace(/\.md$/, ''), BASE_URL)
+    const htmlFile = htmlFiles.get(sourceUrl.pathname.replace(/\/$/, ''))
+    if (!htmlFile || !filePath) continue
     const html = await readFile(htmlFile, 'utf8')
-    const routeUrl = new URL(route, BASE_URL)
-    if (fileName.endsWith('/index.html') && !routeUrl.pathname.endsWith('/')) routeUrl.pathname += '/'
-    const page = convertPage(html, routeUrl)
-    if (!page) continue
+    const canonical = markdownPageUrl(html, sourceUrl)
+    if (!canonical) continue
 
-    const output = path.join(publicDir, decodeURI(page.href))
-    await mkdir(path.dirname(output), { recursive: true })
-    await writeFile(output, page.markdown)
-    const alternate = `<link rel="alternate" type="text/markdown" href="${page.href.replaceAll('&', '&amp;')}">`
-    await writeFile(htmlFile, html.replace('</head>', () => alternate + '</head>'))
-    links.set(page.href, page.link)
+    const href = canonical.pathname.endsWith('/') ? canonical.pathname + 'index.md' : canonical.pathname.replace(/\.html$/, '') + '.md'
+    if (href !== url && pages.has(href)) continue
+
+    const label = (title || canonical.pathname).replaceAll(/[\\[\]]/g, String.raw`\$&`)
+    pages.set(href, { html, htmlFile, content, label })
   }
 
-  if (links.size === 0) return
+  return pages
+}
+
+/**
+ * モジュールの生成物を正規URLに揃え、HTMLとllms.txtにリンクを追加する。
+ * @param payload - mdreamが変換したページと案内ファイルの本文
+ * @param publicDir - Nitroの公開ディレクトリ
+ * @param htmlFiles - ページのルートとNitroが書き出したHTMLの対応
+ */
+async function publishMarkdown (payload: MdreamLlmsTxtGeneratePayload, publicDir: string, htmlFiles: Map<string, string>) {
+  const pages = await collectPublishedPages(payload.pages, htmlFiles)
+  const publishedFiles = new Set(pages.keys().map(href => path.join(publicDir, decodeURI(href))))
+  for (const { filePath } of payload.pages) {
+    if (!filePath) continue
+    const generated = path.join(publicDir, filePath)
+    if (!publishedFiles.has(generated)) await rm(generated, { force: true })
+  }
+
+  const links = []
+  const sortedPages = pages.entries().toArray().toSorted(([a], [b]) => a.localeCompare(b))
+  for (const [href, page] of sortedPages) {
+    const output = path.join(publicDir, decodeURI(href))
+    await mkdir(path.dirname(output), { recursive: true })
+    await writeFile(output, page.content.trimEnd() + '\n')
+    const alternate = `<link rel="alternate" type="text/markdown" href="${href.replaceAll('&', '&amp;')}">`
+    await writeFile(page.htmlFile, page.html.replace('</head>', () => alternate + '</head>'))
+    links.push(`- [${page.label}](<${new URL(href, BASE_URL)}>)`)
+  }
+
   const intro = await readFile(new URL('../public/llms.txt', import.meta.url), 'utf8')
-  const pages = links.entries().toArray().toSorted(([a], [b]) => a.localeCompare(b)).map(([, link]) => link)
-  await writeFile(path.join(publicDir, 'llms.txt'), [intro.trimEnd(), '## Pages', pages.join('\n') + '\n'].join('\n\n'))
+  payload.content = links.length === 0 ? intro : `${intro.trimEnd()}\n\n## Pages\n\n${links.join('\n')}\n`
+  payload.fullContent = ''
+}
+
+export const setupPageMarkdown: NuxtModule = (_options, nuxt) => {
+  nuxt.hook('nitro:init', (nitro) => {
+    const publicDir = nitro.options.output.publicDir
+    const htmlFiles = new Map<string, string>()
+    nitro.hooks.hook('prerender:config', (config) => {
+      const handler = fileURLToPath(new URL('mdream-directory-index.ts', import.meta.url))
+      config.handlers = [{ middleware: true, handler }, ...(config.handlers ?? [])]
+    })
+    nitro.hooks.hook('prerender:generate', ({ route, fileName, skip, error }) => {
+      if (skip || error || !fileName?.endsWith('.html') || ['/200.html', '/404.html'].includes(route)) return
+
+      htmlFiles.set(new URL(route, BASE_URL).pathname.replace(/\/$/, ''), path.join(publicDir, fileName))
+    })
+    nuxt.hook('mdream:llms-txt', payload => publishMarkdown(payload, publicDir, htmlFiles))
+  })
 }
