@@ -170,7 +170,7 @@ Renovateの標準の`github-actions`マネージャーが`uses: docker://...`を
 
 `npm run generate` 時にNitroが事前描画したHTMLの `<main>` をmdreamで変換します。Markdown用のページ登録は不要です。Nuxtのクロールが見つけるページのほか、通常の事前描画設定で生成するページも対象です。
 
-正規URLが `/works/` なら `/works/index.md`、明示的に `/works` なら `/works.md` を生成します。HTMLには代替リンクを追加し、公開用の `llms.txt` には生成したページの一覧を追記します。案内文は `public/llms.txt` で管理します。SPAフォールバックや `noindex` のページは対象外です。
+正規URLが `/works/` なら `/works/index.md`、明示的に `/works` なら `/works.md` を生成します。HTMLには代替リンクを追加し、公開用の `llms.txt` には生成したページの一覧を追記します。案内文は `public/llms.txt` で管理します。SPAフォールバック、`noindex` のページ、`<main>` からMarkdownの本文を取得できないページは対象外です。
 
 ## TypeScriptと型チェック
 

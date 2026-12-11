@@ -2,14 +2,14 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { ELEMENT_NODE, TEXT_NODE, htmlToMarkdown, type ElementNode, type TextNode } from '@mdream/js'
 import { parseHtml } from '@mdream/js/parse'
-import { filterPlugin, isolateMainPlugin } from '@mdream/js/plugins'
+import { filterPlugin } from '@mdream/js/plugins'
 import type { PrerenderRoute } from 'nitropack/types'
 import { BASE_URL } from '../shared/utils/site'
 
-const markdownPlugins = [
-  isolateMainPlugin(),
-  filterPlugin({ exclude: ['nav', 'button', 'svg', '[aria-hidden="true"]', 'img[alt=""]'] })
-]
+const bodyFilter = filterPlugin({
+  include: ['main'],
+  exclude: ['nav', 'button', 'svg', '[aria-hidden="true"]', 'img[alt=""]']
+})
 
 /**
  * 対象ページのMarkdown本文と案内リンクを生成する。
@@ -18,10 +18,9 @@ const markdownPlugins = [
  * @returns 公開対象ページのMarkdownとリンク
  */
 function convertPage (html: string, routeUrl: URL): { href: string, markdown: string, link: string } | undefined {
-  const nodes = parseHtml(html).events.map(({ node }) => node)
+  const [head = ''] = html.split('</head>', 1)
+  const nodes = parseHtml(head).events.map(({ node }) => node)
   const elements = nodes.filter((node): node is ElementNode => node.type === ELEMENT_NODE)
-  if (elements.every(({ name }) => name !== 'main')) return
-
   const canonical = elements.find(({ name, attributes }) => name === 'link' && attributes.rel === 'canonical')?.attributes.href
   const robots = elements.find(({ name, attributes }) => name === 'meta' && attributes.name === 'robots')?.attributes.content
   const url = new URL(canonical || routeUrl.href, routeUrl)
@@ -29,11 +28,13 @@ function convertPage (html: string, routeUrl: URL): { href: string, markdown: st
       url.pathname.replace(/\/$/, '') !== routeUrl.pathname.replace(/\/$/, '') ||
       /\b(?:noindex|none)\b/i.test(robots ?? '')) return
 
+  const markdown = htmlToMarkdown(html, { origin: url.href, plugins: [bodyFilter] }).trimEnd()
+  if (!markdown) return
+
   const href = url.pathname.endsWith('/') ? url.pathname + 'index.md' : url.pathname.replace(/\.html$/, '') + '.md'
   const title = nodes.find((node): node is TextNode => node.type === TEXT_NODE && node.parent?.name === 'title')?.value.trim()
   const label = (title || url.pathname).replaceAll(/[\\[\]]/g, String.raw`\$&`)
-  const markdown = htmlToMarkdown(html, { origin: url.href, plugins: markdownPlugins })
-  return { href, markdown: markdown.trimEnd() + '\n', link: `- [${label}](<${new URL(href, BASE_URL)}>)` }
+  return { href, markdown: markdown + '\n', link: `- [${label}](<${new URL(href, BASE_URL)}>)` }
 }
 
 /**
