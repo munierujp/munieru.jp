@@ -170,7 +170,7 @@ Renovateの標準の`github-actions`マネージャーが`uses: docker://...`を
 
 `npm run generate` 時にNitroの `prerender:generate` フックで日英トップのHTMLを受け取り、mdreamで `<main>` の本文を変換します。`/index.md` と `/en/index.md` を出力し、各言語のHTMLの代替リンクと `public/llms.txt` から案内します。`llms.txt` は静的ファイルとして配信します。
 
-Markdown版を公開するページを追加する場合は、生成対象と出力先、HTMLの代替リンク、`public/llms.txt` のリンクを更新します。
+Markdown版を公開するページを追加する場合は、`config/writePageMarkdown.ts` の `markdownRoutes` に公開パスを加え、ページのHTMLと `public/llms.txt` に代替リンクを追加します。出力先はページの公開パスから決まり、末尾が `/` なら `index.md`、それ以外なら `.md` を付けます。
 
 ## TypeScriptと型チェック
 

@@ -12,11 +12,12 @@
 
 <script setup lang="ts">
 import { serviceLinks } from '~/data/serviceLinks'
-import { HOME_MARKDOWN_PATHS } from '#shared/utils/site'
+import { getPageMarkdownPath } from '#shared/utils/pageMarkdown'
 
 // トップページのSEO情報とプロフィールの構造化データを、言語に追従する値で登録する。
 const { locale, t } = useI18n()
 const config = useSiteConfig()
+const localePath = useLocalePath()
 // HTMLの言語属性・canonical・hreflang・OGPロケールはNuxt I18nに任せる。
 const localeHead = useLocaleHead()
 /** ページの言語に合わせた主名義。メタ情報と構造化データで共有する。 */
@@ -46,7 +47,7 @@ useHead(localeHead)
 useHead(() => ({
   link: [
     { rel: 'manifest', href: `/manifest/${locale.value}.webmanifest` },
-    { rel: 'alternate', type: 'text/markdown', href: HOME_MARKDOWN_PATHS[locale.value] }
+    { rel: 'alternate', type: 'text/markdown', href: getPageMarkdownPath(localePath('/')) }
   ]
 }))
 // WebSiteと翻訳関係はモジュールに任せ、プロフィールページと人物情報を定義する。

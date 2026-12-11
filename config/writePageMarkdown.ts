@@ -3,7 +3,11 @@ import path from 'node:path'
 import { htmlToMarkdown } from '@mdream/js'
 import { filterPlugin } from '@mdream/js/plugins'
 import type { NitroHooks } from 'nitropack/types'
-import { BASE_URL, HOME_MARKDOWN_PATHS } from '../shared/utils/site'
+import { getPageMarkdownPath } from '../shared/utils/pageMarkdown'
+import { BASE_URL } from '../shared/utils/site'
+
+/** Markdown版を公開するページのパス。 */
+const markdownRoutes = new Set(['/', '/en/'])
 
 const bodyFilter = filterPlugin({
   include: ['main'],
@@ -11,12 +15,12 @@ const bodyFilter = filterPlugin({
 })
 
 /**
- * 日英トップの事前描画HTMLからMarkdown版を生成する。
+ * 対象ページの事前描画HTMLからMarkdown版を生成する。
  * @param page - Nitroが事前描画したルート
  * @param nitro - 静的生成の出力先を持つNitroインスタンス
  */
-export const writeHomeMarkdown: NitroHooks['prerender:generate'] = async (page, nitro): Promise<void> => {
-  if (page.error || page.skip || (page.route !== '/' && page.route !== '/en/')) return
+export const writePageMarkdown: NitroHooks['prerender:generate'] = async (page, nitro): Promise<void> => {
+  if (page.error || page.skip || !markdownRoutes.has(page.route)) return
 
   if (!page.contents) throw new Error(`事前描画したHTMLが空です: ${page.route}`)
 
@@ -26,7 +30,7 @@ export const writeHomeMarkdown: NitroHooks['prerender:generate'] = async (page, 
   })
   if (!markdown) throw new Error(`変換結果のMarkdownが空です: ${page.route}`)
 
-  const output = path.join(nitro.options.output.publicDir, HOME_MARKDOWN_PATHS[page.route === '/' ? 'ja' : 'en'])
+  const output = path.join(nitro.options.output.publicDir, getPageMarkdownPath(page.route))
   await mkdir(path.dirname(output), { recursive: true })
   await writeFile(output, markdown + '\n')
 }

@@ -1,4 +1,4 @@
-import { writeHomeMarkdown } from './config/writeHomeMarkdown'
+import { writePageMarkdown } from './config/writePageMarkdown'
 import * as SITE_CONSTANTS from './shared/utils/site.ts'
 import { OGP_WIDTH, OGP_HEIGHT } from './shared/utils/ogp.ts'
 import ja from './i18n/locales/ja.json' with { type: 'json' }
@@ -86,7 +86,7 @@ export default defineNuxtConfig({
   nitro: {
     preset: 'static',
     hooks: {
-      'prerender:generate': writeHomeMarkdown
+      'prerender:generate': writePageMarkdown
     },
     prerender: {
       routes: [
