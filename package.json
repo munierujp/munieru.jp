@@ -43,6 +43,7 @@
     "@markuplint/ml-config": "5.8.0",
     "@markuplint/vue-parser": "5.8.0",
     "@markuplint/vue-spec": "5.8.0",
+    "@mdream/js": "2.2.1",
     "@munierujp/eslint-config": "33.0.0",
     "@nuxt/eslint": "1.17.0",
     "@nuxtjs/i18n": "10.7.0",

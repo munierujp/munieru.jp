@@ -28,6 +28,10 @@ GitHubリンクはそのまま表示します。作品・書籍・登壇は日�
 作品の`image`に`/work-icons/ファイル名`を指定すると専用アイコンを表示します。
 画像が未指定または読み込めない場合は分類アイコンを表示します。既存画像の取得元は[作品アイコンの説明](work-icons.md)に記録しています。
 
+## Markdown版の更新
+
+日英トップのMarkdown版は、静的生成時にNuxtが出力するHTMLの本文を変換して作ります。プロフィール・作品などの内容は上記の元データを、セクションの並び順は `app/pages/index.vue` を編集します。案内文やリンク先を変える場合は `public/llms.txt` を編集します。
+
 ## OGP画像の更新
 
 名前（`site.name`）、副題（`scripts/generate-ogp.ts`の`OGP_SUBTITLE`）、公開URL（`shared/utils/site.ts`の`BASE_URL`）、プロフィール画像（`public/profile.png`）を変更した場合は、`npm run generate:ogp`で日本語・英語のOGP画像を再生成してください。

@@ -166,6 +166,10 @@ Renovateの標準の`github-actions`マネージャーが`uses: docker://...`を
 
 ローカル実行は任意とし、`npm run lint`には含めません。[公式の導入手順](https://github.com/rhysd/actionlint/blob/main/docs/install.md)に従ってactionlintを用意し、リポジトリのルートで`actionlint`を実行します。CIと揃える場合はワークフローと同じバージョンの公式イメージを使ってください。ローカルの実行ファイルを使う場合、ShellCheck・pyflakesとの連携はこれらの導入状況により異なります。
 
+## トップページのMarkdown版
+
+`npm run generate` 時にNitroの `prerender:generate` フックで日英トップのHTMLを受け取り、mdreamで本文と見出し・リンク・代替テキストのある画像を変換します。`/index.md` と `/en/index.md` を出力し、日英のHTMLと `/llms.txt` から案内します。内容の更新はVueと既存データに一度だけ反映します。Markdown版は静的生成後のプレビューで確認できます。
+
 ## TypeScriptと型チェック
 
 Vueの処理は`<script setup lang="ts">`、共通処理は`app/composables/*.ts`で記述します。
