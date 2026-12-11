@@ -12,6 +12,7 @@
 
 <script setup lang="ts">
 import { serviceLinks } from '~/data/serviceLinks'
+import { homeMarkdownPaths } from '#shared/utils/site'
 
 // トップページのSEO情報とプロフィールの構造化データを、言語に追従する値で登録する。
 const { locale, t } = useI18n()
@@ -41,9 +42,12 @@ useSeoMeta({
   twitterImageAlt: imageAlt
 })
 useHead(localeHead)
-// 言語別のManifestを登録する。
+// 言語別のManifestとMarkdown版へのリンクを登録する。
 useHead(() => ({
-  link: [{ rel: 'manifest', href: `/manifest/${locale.value}.webmanifest` }]
+  link: [
+    { rel: 'manifest', href: `/manifest/${locale.value}.webmanifest` },
+    { rel: 'alternate', type: 'text/markdown', href: homeMarkdownPaths[locale.value] }
+  ]
 }))
 // WebSiteと翻訳関係はモジュールに任せ、プロフィールページと人物情報を定義する。
 useSchemaOrg([

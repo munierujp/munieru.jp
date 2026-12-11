@@ -3,3 +3,8 @@
 ムニエルの公式サイト。プロフィール、個人開発の作品、書籍、登壇を掲載しています。
 
 Munieru’s official site, with a profile, personal projects, books, and talks.
+
+## Pages
+
+- [Munieru OFFICIAL SITE](<https://munieru.jp/en/index.md>)
+- [ムニエル OFFICIAL SITE](<https://munieru.jp/index.md>)

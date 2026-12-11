@@ -166,11 +166,11 @@ Renovateの標準の`github-actions`マネージャーが`uses: docker://...`を
 
 ローカル実行は任意とし、`npm run lint`には含めません。[公式の導入手順](https://github.com/rhysd/actionlint/blob/main/docs/install.md)に従ってactionlintを用意し、リポジトリのルートで`actionlint`を実行します。CIと揃える場合はワークフローと同じバージョンの公式イメージを使ってください。ローカルの実行ファイルを使う場合、ShellCheck・pyflakesとの連携はこれらの導入状況により異なります。
 
-## ページのMarkdown版
+## トップページのMarkdown版
 
-`npm run generate` 時にNitroが事前描画したHTMLの `<main>` をmdreamで変換します。Markdown用のページ登録は不要です。Nuxtのクロールが見つけるページのほか、通常の事前描画設定で生成するページも対象です。
+`npm run generate` 時にNitroの `prerender:generate` フックで日英トップのHTMLを受け取り、mdreamで `<main>` の本文を変換します。`/index.md` と `/en/index.md` を出力し、各言語のHTMLの代替リンクと `public/llms.txt` から案内します。`llms.txt` は静的ファイルとして配信します。
 
-正規URLが `/works/` なら `/works/index.md`、明示的に `/works` なら `/works.md` を生成します。HTMLには代替リンクを追加し、公開用の `llms.txt` には生成したページの一覧を追記します。案内文は `public/llms.txt` で管理します。SPAフォールバック、`noindex` のページ、`<main>` からMarkdownの本文を取得できないページは対象外です。
+Markdown版を公開するページを追加する場合は、生成対象と出力先、HTMLの代替リンク、`public/llms.txt` のリンクを更新します。
 
 ## TypeScriptと型チェック
 
