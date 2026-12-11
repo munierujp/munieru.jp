@@ -1,4 +1,5 @@
-import { writeHomeMarkdown } from './config/homeMarkdown'
+import { writePageMarkdown } from './config/pageMarkdown'
+import { markdownPages } from './shared/utils/pageMarkdown'
 import * as SITE_CONSTANTS from './shared/utils/site.ts'
 import { OGP_WIDTH, OGP_HEIGHT } from './shared/utils/ogp.ts'
 import ja from './i18n/locales/ja.json' with { type: 'json' }
@@ -86,11 +87,11 @@ export default defineNuxtConfig({
   nitro: {
     preset: 'static',
     hooks: {
-      'prerender:generate': writeHomeMarkdown
+      'prerender:generate': writePageMarkdown
     },
     prerender: {
       routes: [
-        '/', '/en/',
+        ...Object.keys(markdownPages), '/llms.txt',
         // Manifestはアンカーリンクから検出されないため、言語別に静的生成する。
         '/manifest/ja.webmanifest', '/manifest/en.webmanifest',
         // クライアント描画の404画像を、app/error.vueの144px・1倍/2倍とimage.qualityに合わせて生成する。
