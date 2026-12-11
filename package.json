@@ -44,7 +44,6 @@
     "@markuplint/vue-parser": "5.8.0",
     "@markuplint/vue-spec": "5.8.0",
     "@mdream/js": "2.2.1",
-    "@mdream/nuxt": "3.0.0",
     "@munierujp/eslint-config": "33.0.0",
     "@nuxt/eslint": "1.17.0",
     "@nuxtjs/i18n": "10.7.0",
@@ -69,10 +68,5 @@
     "stylelint-config-standard": "41.1.0",
     "typescript": "6.0.3",
     "vue-tsc": "3.3.14"
-  },
-  "overrides": {
-    "@mdream/nuxt": {
-      "mdream": "2.2.1"
-    }
   }
 }
