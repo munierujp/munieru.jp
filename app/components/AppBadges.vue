@@ -6,16 +6,17 @@
         role="list"
       >
         <li
-          v-for="skill in section.items"
-          :key="skill.image"
+          v-for="item in section.items"
+          :key="localized(item.title, locale)"
           class="min-w-0"
         >
           <UBadge>
             <AppIconImage
+              v-if="item.image"
               class="size-6 object-contain rounded-lg bg-white"
-              :src="skill.image"
+              :src="item.image"
             />
-            <span>{{ typeof skill.name === 'string' ? skill.name : skill.name[locale] }}</span>
+            <span>{{ localized(item.title, locale) }}</span>
           </UBadge>
         </li>
       </ul>
@@ -25,9 +26,10 @@
 
 <script setup lang="ts">
 import type { SectionOf } from '~~/config/homeContent'
+import { localized } from '#shared/utils/localized'
 
 defineProps<{
-  section: SectionOf<'skills'>
+  section: SectionOf<'badges'>
 }>()
 const { locale } = useI18n()
 </script>

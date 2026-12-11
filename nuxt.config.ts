@@ -29,8 +29,8 @@ export default defineNuxtConfig({
     provider: { server: 'server', client: 'none' },
     fallbackToApi: false,
     serverBundle: { collections: ['lucide', 'simple-icons'] },
-    // テーマ・作品分類の動的な名前も取りこぼさないよう、TSのリテラルも走査する。
-    clientBundle: { scan: { globInclude: ['app/**/*.{vue,ts}'] } }
+    // テーマとYAMLで指定できるアイコンも同梱するよう、TSのリテラルも走査する。
+    clientBundle: { scan: { globInclude: ['app/**/*.{vue,ts}', 'config/homeContent.ts'] } }
   },
   /** サイト名とURL末尾の方針。公開URLはi18n.baseUrlからの標準連携に任せる。 */
   site: {

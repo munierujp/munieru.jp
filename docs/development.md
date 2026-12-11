@@ -169,7 +169,7 @@ Renovateの標準の`github-actions`マネージャーが`uses: docker://...`を
 ## TypeScriptと型チェック
 
 Vueの処理は`<script setup lang="ts">`、共通処理は`app/composables/*.ts`で記述します。
-コンテンツの型はYAMLを検証するスキーマから導出します。`app/types/IconName.ts`はUIのアイコン名を定義します。テーマ選択の表示設定はNuxt UIの`SelectMenuProps`で検査し、各カードは`UPageCard`の標準スロットを直接使います。
+コンテンツの型はYAMLを検証するスキーマから導出します。同じスキーマでYAMLから指定できるアイコン名を定義します。テーマ選択の表示設定はNuxt UIの`SelectMenuProps`で検査し、各カードは`UPageCard`の標準スロットを直接使います。
 一覧の元データは`shared/data/home.yaml`で編集できます。ビルド時に`config/homeContent.ts`のスキーマで必須項目・日英の文面・作品分類などを検査します。
 
 ```sh

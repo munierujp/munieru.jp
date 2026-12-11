@@ -15,21 +15,16 @@
 - サービスへのリンク一覧: `app/components/AppLinks.vue`
 - サービス名・画像付きの共通リンク: `app/components/AppServiceLink.vue`（YAMLで定義した各項目の名前・画像・URLを受け取る）
 - 装飾画像の最適化・代替表示: `app/components/AppIconImage.vue`（SVGを維持し、ラスター画像の配信寸法・密度・形式を共通化）
-- スキル一覧: `app/components/AppSkills.vue`
+- バッジ一覧: `app/components/AppBadges.vue`
 - トップ本文の原本: `shared/data/home.yaml`（`config/homeContent.ts`のスキーマで検査）
-- 作品一覧・日付順への整列: `app/components/AppWorks.vue`
-- 書籍一覧: `app/components/AppBooks.vue`
-- 登壇一覧: `app/components/AppTalks.vue`
-- 支援先一覧: `app/components/AppSupport.vue`
+- カード一覧: `app/components/AppCards.vue`。作品・書籍・登壇などのセクションをYAMLの記載順に描画します。
 - 言語選択メニュー: `app/components/AppLanguageSelect.vue`の`UDropdownMenu`
 - テーマ選択メニュー: `app/components/AppThemeSelect.vue`の`UColorModeSelect`
 - テーマ選択の円形表示: `app/utils/iconSelectUi.ts`（言語ボタンは`UButton square`で表示）
-- 作品カード: `app/components/AppWorkCard.vue`
-- 書籍カード: `app/components/AppBookCard.vue`
-- 登壇カード: `app/components/AppTalkCard.vue`
+- 共通カード: `app/components/AppContentCard.vue`。小さなアイコン・小さな表紙・横幅を使う画像の見た目をYAMLから選びます。
 - 装飾アイコン: Nuxt UIの`UIcon`を直接使い、ローカルのLucide・Simple Iconsを参照します（例: `i-lucide-globe`・`i-simple-icons-github`）。用途の読み上げ名は親のリンク・ボタンへ指定し、アイコン自体は`aria-hidden="true"`にします。
 - アイコンだけのリンク: `app/components/AppIconLink.vue`（`href`・`label`・Iconify名の`icon`を必須で指定）。`UButton`の`icon`プロパティで表示し、`ui.leadingIcon`で24pxを維持します。
-- 動的に選ぶアイコン名の型: `app/types/IconName.ts`。`nuxt.config.ts`でVue・TSの名前を走査して同梱し、実行時のアイコン取得と外部APIフォールバックは無効にします。
+- YAMLから選べるアイコン名: `config/homeContent.ts`。`nuxt.config.ts`でVue・TSの名前を走査して同梱し、実行時のアイコン取得と外部APIフォールバックは無効にします。
 - 共通の部品テーマ: `app/app.config.ts`。Nuxt UIの公式設定で中立色のボタン・操作領域・円形ボタンを指定し、通常のボタン・カード・メニューの角丸や操作時の装飾は標準テーマを使います。
 - 配置・余白・文字サイズ・レスポンシブ: 各コンポーネントのTailwindクラス。カードは`UPageCard`の標準スロットとスタイルを使い、画像寸法や補助リンクの重なりだけを各コンポーネントで調整します。
 - 配色: `app/app.config.ts`の`ui.colors`でNuxt UI標準のcyan・zincを選びます。背景色・文字色の具体値は独自定義しません。
@@ -144,7 +139,7 @@ IPXの生成URLには元画像の拡張子が残るため、NetlifyではWebPの
 - 通常のページタイトル・説明とOGP・Xカードのタイトル・説明・画像・画像の説明は、各画面でNuxt標準の`useSeoMeta()`1回へまとめます。共有用のラッパーは設けず、登録される項目を各画面で直接確認できる形にします。値はref・getterで渡して言語切り替えに追従させ、各画面のsetupから同期的に登録します。検索除外の`noindex, nofollow`はエラー画面だけに指定し、共通設定の初期値との二重定義はしません。共有画像は日本語版が`public/ogp.png`、英語版が`public/en/ogp.png`（どちらも1200×630pxのPNG）で、共有元のページの言語に合わせて選びます。画像内の名前を日本語では「ムニエル」、英語では「Munieru」と表示するため、日英2枚を維持します。Xカードは`summary_large_image`を使います。文字はTakumiでmacOSのヒラギノ角ゴシックW9・W6・W3を描画します。生成方針と再生成手順は`docs/ogp.md`、Node.jsでの再生成は`npm run generate:ogp`で実行します。書き出しスクリプトは`scripts/generate-ogp.ts`にあります。
 - 著者名と構造化データの人物名・サイト名は表示言語に合わせます。英語版では`Munieru`を主表記にし、`Person.alternateName`に日本語表記を残します。日本語版では主表記と別名を逆にします。サイト名の翻訳は各言語の`WebSite.name`で表し、`WebSite.alternateName`は指定しません。
 - [Google検索のサイト名](https://developers.google.com/search/docs/appearance/site-names?hl=ja)はドメインまたはサブドメイン単位で扱われ、サブディレクトリ別の指定には対応していません。言語別のサイト名設定は、検索結果での言語別表示を保証するものではありません。
-- 言語別の`WebSite`のURL・ID・サイト名・説明・言語と翻訳関係は`nuxt-schema-org`の標準生成に任せます。型付きAPIで`ProfilePage`と共通の`Person`を定義し、人物のIDと人物への参照は明示します。`Person.description`には画面に表示する`shared/data/home.yaml`の言語別の最初のプロフィール段落を再利用し、各言語の人物説明を出力します。公開アカウントとの対応は同じYAMLの`links`セクションから取得します。
+- 言語別の`WebSite`のURL・ID・サイト名・説明・言語と翻訳関係は`nuxt-schema-org`の標準生成に任せます。型付きAPIで`ProfilePage`と共通の`Person`を定義し、人物のIDと人物への参照は明示します。`Person.description`には画面に表示する`shared/data/home.yaml`の言語別の最初のプロフィール段落を再利用し、各言語の人物説明を出力します。公開アカウントとの対応は同じYAMLのリンク一覧のうち、`sameAs: true` を指定したセクションから取得します。
 - 構造化データはモジュールの標準設定を使い、本番では各URLの初期HTMLへ出力します。画面内で言語を切り替えてもJSON-LDは更新せず、対応するURLを直接取得した際にその言語のデータを返します。
 - 公開URLは`BASE_URL`から`i18n.baseUrl`へ指定し、Nuxt Site Configの標準連携で共有します。`site.url`には重複して指定しません。SEO用の画像の絶対URLはNuxt Site Configの`withSiteUrl()`で組み立て、ページの正規URLはNuxt I18nへ任せます。
 

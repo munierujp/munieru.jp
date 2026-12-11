@@ -7,7 +7,7 @@
       >
         <li
           v-for="link in section.items"
-          :key="link.title"
+          :key="link.url"
           class="min-w-0"
         >
           <AppServiceLink :link="link" />

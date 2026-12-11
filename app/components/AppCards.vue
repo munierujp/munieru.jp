@@ -6,14 +6,13 @@
         role="list"
       >
         <li
-          v-for="work in section.items"
-          :key="work.key"
+          v-for="card in section.items"
+          :key="card.key"
           class="min-w-0"
         >
-          <AppWorkCard
-            :work="work"
-            :category-label="section.categories[work.category][locale]"
-            :discontinued-label="section.discontinued[locale]"
+          <AppContentCard
+            :card="card"
+            :appearance="section.appearance"
           />
         </li>
       </UPageGrid>
@@ -24,8 +23,6 @@
 <script setup lang="ts">
 import type { SectionOf } from '~~/config/homeContent'
 
-defineProps<{
-  section: SectionOf<'works'>
-}>()
+defineProps<{ section: SectionOf<'cards'> }>()
 const { locale } = useI18n()
 </script>

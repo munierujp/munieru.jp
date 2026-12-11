@@ -2,30 +2,18 @@
   <main>
     <template
       v-for="section in home.sections"
-      :key="section.type"
+      :key="section.id"
     >
-      <AppProfile v-if="section.type === 'profile'" />
+      <AppProfile v-if="section.layout === 'profile'" />
       <AppLinks
-        v-else-if="section.type === 'links'"
+        v-else-if="section.layout === 'links'"
         :section="section"
       />
-      <AppSkills
-        v-else-if="section.type === 'skills'"
+      <AppBadges
+        v-else-if="section.layout === 'badges'"
         :section="section"
       />
-      <AppWorks
-        v-else-if="section.type === 'works'"
-        :section="section"
-      />
-      <AppBooks
-        v-else-if="section.type === 'books'"
-        :section="section"
-      />
-      <AppTalks
-        v-else-if="section.type === 'talks'"
-        :section="section"
-      />
-      <AppSupport
+      <AppCards
         v-else
         :section="section"
       />
@@ -85,7 +73,9 @@ useSchemaOrg([
     description: () => home.profile.paragraphs[locale.value][0],
     url: BASE_URL,
     image: withSiteUrl(home.profile.image.src),
-    sameAs: home.sections.find(section => section.type === 'links')?.items.map(link => link.url)
+    sameAs: home.sections.flatMap(section => section.layout === 'links' && section.sameAs
+      ? section.items.map(link => link.url)
+      : [])
   })
 ])
 </script>

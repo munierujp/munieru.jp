@@ -13,10 +13,6 @@
       "title": "エラーが発生しました",
       "description": "時間をおいて、もう一度お試しください。"
     },
-    "sourceCode": "{title}のソースコード（GitHub）",
-    "cover": "{title}の表紙",
-    "eventInfo": "{title}のイベント情報（connpass）",
-    "slidesInfo": "{title}の発表資料（Speaker Deck）",
     "theme": "表示モードを選択",
     "language": "言語：{language}",
     "xAccount": "{name}のXアカウント",

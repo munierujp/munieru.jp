@@ -13,10 +13,6 @@
       "title": "Something went wrong",
       "description": "Please try again later."
     },
-    "sourceCode": "Source code for {title} (GitHub)",
-    "cover": "Cover: {title}",
-    "eventInfo": "Event information for {title} (connpass)",
-    "slidesInfo": "Slides for {title} (Speaker Deck)",
     "theme": "Select appearance",
     "language": "Language: {language}",
     "xAccount": "{name} on X",

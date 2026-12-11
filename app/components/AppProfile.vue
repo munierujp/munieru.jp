@@ -28,7 +28,7 @@
         :src="home.profile.image.src"
         :img-attrs="{ class: 'block size-full object-cover', fetchpriority: 'high' }"
         sizes="112px 448:25vw sm:25vw md:25vw 1040:260px"
-        :alt="home.profile.image.alt[locale]"
+        :alt="localized(home.profile.image.alt, locale)"
         :width="home.profile.image.width"
         :height="home.profile.image.height"
         loading="eager"
@@ -39,6 +39,7 @@
 
 <script setup lang="ts">
 import home from '#shared/data/home.yaml'
+import { localized } from '#shared/utils/localized'
 
 const { locale } = useI18n()
 </script>

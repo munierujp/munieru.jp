@@ -1,4 +1,4 @@
-# トップページ本文の日英共通の原本。
+# 日英トップ本文の原本。
 profile:
   name:
     ja: ムニエル
@@ -22,15 +22,17 @@ profile:
       - My hobbies span entertainment in general, including reading, anime, games, radio, movies,
         live shows, concerts, festivals, plays, and musicals.
 
-# HTMLとMarkdownでは、セクションと各項目をこのファイルの記載順で表示する。
+# セクションと各項目は記載順で表示する。idは任意の名前、layoutは表示形式。
 sections:
+  - id: profile
+    layout: profile
 
-  - type: profile
-
-  - type: links
+  - id: links
+    layout: links
     title:
       ja: リンク
       en: Links
+    sameAs: true
     items:
       - title: X
         url: https://x.com/munieru_jp
@@ -100,250 +102,360 @@ sections:
         url: https://ja.wikipedia.org/wiki/%E5%88%A9%E7%94%A8%E8%80%85:Munieru
         image: /service-icons/wikipedia.svg
 
-  - type: skills
+  - id: skills
+    layout: badges
     title:
       ja: スキル
       en: Skills
     items:
-      - name:
+      - title:
           ja: Chrome拡張機能
           en: Chrome Extensions
         image: /skill-icons/chrome.svg
-      - name: CSS
+      - title: CSS
         image: /skill-icons/css.svg
-      - name: Go
+      - title: Go
         image: /skill-icons/go.svg
-      - name: Google Apps Script
+      - title: Google Apps Script
         image: /skill-icons/google-apps-script.png
-      - name: HTML
+      - title: HTML
         image: /skill-icons/html.svg
-      - name: Java
+      - title: Java
         image: /skill-icons/java.svg
-      - name: JavaScript
+      - title: JavaScript
         image: /skill-icons/javascript.svg
-      - name: Node.js
+      - title: Node.js
         image: /skill-icons/nodejs.svg
-      - name: Nuxt
+      - title: Nuxt
         image: /skill-icons/nuxt.svg
-      - name: Python
+      - title: Python
         image: /skill-icons/python.svg
-      - name: React
+      - title: React
         image: /skill-icons/react.svg
-      - name: Sass
+      - title: Sass
         image: /skill-icons/sass.svg
-      - name: TypeScript
+      - title: TypeScript
         image: /skill-icons/typescript.svg
-      - name: Vue.js
+      - title: Vue.js
         image: /skill-icons/vue.svg
 
-  - type: works
+  - id: works
+    layout: cards
     title:
       ja: 作品
       en: Works
-    categories:
-      web:
-        ja: ウェブアプリ
-        en: Web apps
-      extension:
-        ja: Chrome拡張機能
-        en: Chrome extensions
-      library:
-        ja: ライブラリ
-        en: Libraries
-      cli:
-        ja: CLI
-        en: CLI tools
-    discontinued:
-      ja: 公開終了
-      en: Discontinued
+    appearance: icon
     items:
       - key: inochi-no-sunadokei
         title: 命の砂時計
         titleLang: ja
+        url: https://inochi-no-sunadokei.munieru.app/
         description:
           ja: 人生の残り時間を砂時計で表示するウェブアプリ
           en: A web app that visualizes the time remaining in your life as an hourglass.
         date: "2026-11-03"
-        url: https://inochi-no-sunadokei.munieru.app/
-        github: https://github.com/munierujp/inochi-no-sunadokei
-        category: web
-        image: /work-icons/inochi-no-sunadokei.png
+        meta: &web-app
+          ja: ウェブアプリ
+          en: Web apps
+        thumbnail: /work-icons/inochi-no-sunadokei.png
+        fallbackIcon: i-lucide-globe
+        links:
+          - title: GitHub
+            url: https://github.com/munierujp/inochi-no-sunadokei
+            icon: i-simple-icons-github
+            label:
+              ja: 命の砂時計のソースコード（GitHub）
+              en: Source code for 命の砂時計 (GitHub)
       - key: anohi-no-tweet
         title: "#あの日のツイートを表示するやつ"
         titleLang: ja
+        url: https://anohi-no-tweet.munieru.app/
         description:
           ja: 指定した条件にマッチするツイートの検索結果、Twilog、ツイセーブなどを開くためのウェブアプリ
           en: A web app that opens tweet search results, Twilog, and Twisave for specified search conditions.
         date: "2023-04-06"
-        url: https://anohi-no-tweet.munieru.app/
-        github: https://github.com/munierujp/anohi-no-tweet
-        category: web
-        image: /work-icons/anohi-no-tweet.png
+        meta: *web-app
+        thumbnail: /work-icons/anohi-no-tweet.png
+        fallbackIcon: i-lucide-globe
+        links:
+          - title: GitHub
+            url: https://github.com/munierujp/anohi-no-tweet
+            icon: i-simple-icons-github
+            label:
+              ja: "#あの日のツイートを表示するやつのソースコード（GitHub）"
+              en: "Source code for #あの日のツイートを表示するやつ (GitHub)"
       - key: chatgpt-web-app
-        publicationEnded: true
         title: ChatGPT Web App
+        url: https://chatgpt.munieru.app/
+        linkDisabled: true
+        badge: &discontinued
+          ja: 公開終了
+          en: Discontinued
         description:
           ja: ChatGPTのためのウェブアプリ
           en: A web application for ChatGPT.
         date: "2023-03-05"
-        url: https://chatgpt.munieru.app/
-        github: https://github.com/munierujp/chatgpt-web-app
-        category: web
-        image: /work-icons/chatgpt-web-app.png
+        meta: *web-app
+        thumbnail: /work-icons/chatgpt-web-app.png
+        fallbackIcon: i-lucide-globe
+        links:
+          - title: GitHub
+            url: https://github.com/munierujp/chatgpt-web-app
+            icon: i-simple-icons-github
+            label:
+              ja: ChatGPT Web Appのソースコード（GitHub）
+              en: Source code for ChatGPT Web App (GitHub)
       - key: npm-update-package
         title: npm-update-package
+        url: https://github.com/npm-update-package/npm-update-package
         description:
           ja: npmパッケージを更新するためのプルリクエストを作成するためのCLIツール
           en: A CLI tool for creating pull requests to update npm packages.
         date: "2021-11-24"
-        url: https://github.com/npm-update-package/npm-update-package
-        github: https://github.com/npm-update-package/npm-update-package
-        category: cli
-        image: /work-icons/npm-update-package.png
+        meta:
+          ja: CLI
+          en: CLI tools
+        thumbnail: /work-icons/npm-update-package.png
+        fallbackIcon: i-lucide-terminal
+        links:
+          - title: GitHub
+            url: https://github.com/npm-update-package/npm-update-package
+            icon: i-simple-icons-github
+            label:
+              ja: npm-update-packageのソースコード（GitHub）
+              en: Source code for npm-update-package (GitHub)
       - key: kintai
-        publicationEnded: true
         title: kintai
+        url: https://kintai.munieru.app/
+        linkDisabled: true
+        badge: *discontinued
         description:
           ja: 勤怠管理システム
           en: An attendance management system.
         date: "2019-12-25"
-        url: https://kintai.munieru.app/
-        github: https://github.com/munierujp/kintai
-        category: web
-        image: /work-icons/kintai.png
+        meta: *web-app
+        thumbnail: /work-icons/kintai.png
+        fallbackIcon: i-lucide-globe
+        links:
+          - title: GitHub
+            url: https://github.com/munierujp/kintai
+            icon: i-simple-icons-github
+            label:
+              ja: kintaiのソースコード（GitHub）
+              en: Source code for kintai (GitHub)
       - key: imgcalc
         title: imgcalc
+        url: https://imgcalc.munieru.app/
         description:
           ja: アスペクト比から画像サイズを計算するツール
           en: A tool for calculating image dimensions from an aspect ratio.
         date: "2019-07-16"
-        url: https://imgcalc.munieru.app/
-        github: https://github.com/munierujp/imgcalc
-        category: web
-        image: /work-icons/imgcalc.png
+        meta: *web-app
+        thumbnail: /work-icons/imgcalc.png
+        fallbackIcon: i-lucide-globe
+        links:
+          - title: GitHub
+            url: https://github.com/munierujp/imgcalc
+            icon: i-simple-icons-github
+            label:
+              ja: imgcalcのソースコード（GitHub）
+              en: Source code for imgcalc (GitHub)
       - key: qiita-team-plus
-        publicationEnded: true
         title: Qiita Team Plus
+        url: https://chrome.google.com/webstore/detail/qiitateam-plus/hcfgcklmbbanbcgkdfohjmakcpmghnbj
+        linkDisabled: true
+        badge: *discontinued
         description:
           ja: Qiita:Teamに便利な機能を追加するChrome拡張機能
           en: A Chrome extension that adds useful features to Qiita:Team.
         date: "2019-05-13"
-        url: https://chrome.google.com/webstore/detail/qiitateam-plus/hcfgcklmbbanbcgkdfohjmakcpmghnbj
-        github: https://github.com/munierujp/qiita-team-plus
-        category: extension
-        image: /work-icons/qiita-team-plus.png
+        meta: &extension
+          ja: Chrome拡張機能
+          en: Chrome extensions
+        thumbnail: /work-icons/qiita-team-plus.png
+        fallbackIcon: i-lucide-puzzle
+        links:
+          - title: GitHub
+            url: https://github.com/munierujp/qiita-team-plus
+            icon: i-simple-icons-github
+            label:
+              ja: Qiita Team Plusのソースコード（GitHub）
+              en: Source code for Qiita Team Plus (GitHub)
       - key: cyber-xeed-plus
-        publicationEnded: true
         title: CYBER XEED PLUS
+        url: https://chrome.google.com/webstore/detail/cyber-xeed-plus/fjcippambnmompkjifmbabafjemcccda
+        linkDisabled: true
+        badge: *discontinued
         description:
           ja: 勤怠管理システムCYBER XEEDに便利な機能を追加するChrome拡張機能
           en: A Chrome extension that adds useful features to the CYBER XEED attendance management system.
         date: "2019-03-11"
-        url: https://chrome.google.com/webstore/detail/cyber-xeed-plus/fjcippambnmompkjifmbabafjemcccda
-        github: https://github.com/munierujp/cyber-xeed-plus
-        category: extension
-        image: /work-icons/cyber-xeed-plus.png
+        meta: *extension
+        thumbnail: /work-icons/cyber-xeed-plus.png
+        fallbackIcon: i-lucide-puzzle
+        links:
+          - title: GitHub
+            url: https://github.com/munierujp/cyber-xeed-plus
+            icon: i-simple-icons-github
+            label:
+              ja: CYBER XEED PLUSのソースコード（GitHub）
+              en: Source code for CYBER XEED PLUS (GitHub)
       - key: kaibunmaker
         title: 回文メーカー
         titleLang: ja
+        url: https://kaibunmaker.com
         description:
           ja: 回文を作って共有できるサービス
           en: A service for creating and sharing palindromes.
         date: "2018-12-21"
-        url: https://kaibunmaker.com
-        github: https://github.com/kaibunmaker/kaibunmaker
-        category: web
-        image: /work-icons/kaibunmaker.png
+        meta: *web-app
+        thumbnail: /work-icons/kaibunmaker.png
+        fallbackIcon: i-lucide-globe
+        links:
+          - title: GitHub
+            url: https://github.com/kaibunmaker/kaibunmaker
+            icon: i-simple-icons-github
+            label:
+              ja: 回文メーカーのソースコード（GitHub）
+              en: Source code for 回文メーカー (GitHub)
       - key: gasunit
         title: GASUnit
+        url: https://github.com/gasunit/GASUnit
         description:
           ja: Google Apps Script用のテストライブラリ
           en: A testing library for Google Apps Script.
         date: "2018-08-23"
-        url: https://github.com/gasunit/GASUnit
-        github: https://github.com/gasunit/GASUnit
-        category: library
-        image: /work-icons/gasunit.png
+        meta:
+          ja: ライブラリ
+          en: Libraries
+        thumbnail: /work-icons/gasunit.png
+        fallbackIcon: i-lucide-code
+        links:
+          - title: GitHub
+            url: https://github.com/gasunit/GASUnit
+            icon: i-simple-icons-github
+            label:
+              ja: GASUnitのソースコード（GitHub）
+              en: Source code for GASUnit (GitHub)
       - key: direct_helper
-        publicationEnded: true
         title: direct helper
+        url: https://chrome.google.com/webstore/detail/direct-helper/fhbllgfoempopcijliicheinpdbohdic
+        linkDisabled: true
+        badge: *discontinued
         description:
           ja: ビジネスチャットツールdirectに便利な機能を追加するChrome拡張機能
           en: A Chrome extension that adds useful features to the business chat tool direct.
         date: "2018-04-07"
-        url: https://chrome.google.com/webstore/detail/direct-helper/fhbllgfoempopcijliicheinpdbohdic
-        github: https://github.com/munierujp/direct_helper
-        category: extension
-        image: /work-icons/direct_helper.png
+        meta: *extension
+        thumbnail: /work-icons/direct_helper.png
+        fallbackIcon: i-lucide-puzzle
+        links:
+          - title: GitHub
+            url: https://github.com/munierujp/direct_helper
+            icon: i-simple-icons-github
+            label:
+              ja: direct helperのソースコード（GitHub）
+              en: Source code for direct helper (GitHub)
 
-  - type: books
+  - id: books
+    layout: cards
     title:
       ja: 書籍
       en: Books
+    appearance: portrait
     items:
       - key: tech_do_book_vol_1
         title: Tech Do Book Vol.1
-        date: "2019-04-14"
         url: https://booth.pm/ja/items/1318348
-        image: /book-covers/tech-do-book-vol-1.jpg
-        imageWidth: 742
-        imageHeight: 1024
-        format:
-          ja: 技術同人誌
-          en: Technical zine (Japanese)
         description:
           ja: 「Go + Echoでウェブページをフェッチするツールを作る」の章を寄稿
           en: Contributed the chapter “Go + Echoでウェブページをフェッチするツールを作る” (Building a web page fetching tool with
             Go + Echo).
+        date: "2019-04-14"
+        meta:
+          ja: 技術同人誌
+          en: Technical zine (Japanese)
+        image:
+          src: /book-covers/tech-do-book-vol-1.jpg
+          width: 742
+          height: 1024
+          alt:
+            ja: Tech Do Book Vol.1の表紙
+            en: "Cover: Tech Do Book Vol.1"
 
-  - type: talks
+  - id: talks
+    layout: cards
     title:
       ja: 登壇
       en: Talks
+    appearance: landscape
     items:
       - key: nuxt-3-with-element-plus
         title: Nuxt 3でElement Plusを使ってみた
         titleLang: ja
-        date: "2023-05-18"
-        format: LT
-        eventTitle: "Vue.js v-tokyo Meetup #17"
-        image: /talk-covers/nuxt-3-with-element-plus.jpg
-        imageWidth: 1500
-        imageHeight: 844
-        eventUrl: https://vuejs-meetup.connpass.com/event/279254/
         url: https://speakerdeck.com/munieru_jp/nuxt-3-with-element-plus
-        englishTitle: Using Element Plus with Nuxt 3
+        linkLabel:
+          ja: Nuxt 3でElement Plusを使ってみたの発表資料（Speaker Deck）
+          en: Slides for Nuxt 3でElement Plusを使ってみた (Speaker Deck)
+        date: "2023-05-18"
+        meta: LT
+        image:
+          src: /talk-covers/nuxt-3-with-element-plus.jpg
+          width: 1500
+          height: 844
+          alt:
+            ja: Nuxt 3でElement Plusを使ってみたの表紙
+            en: "Cover: Nuxt 3でElement Plusを使ってみた"
+        subtitle:
+          en: Using Element Plus with Nuxt 3
+        links:
+          - title: "Vue.js v-tokyo Meetup #17"
+            url: https://vuejs-meetup.connpass.com/event/279254/
+            label:
+              ja: "Vue.js v-tokyo Meetup #17のイベント情報（connpass）"
+              en: "Event information for Vue.js v-tokyo Meetup #17 (connpass)"
       - key: air-conditioner-2018-08-29
         title: エアコン本体とリモコンの温度設定にズレが生じる問題〜プログラムによる再現〜
         titleLang: ja
-        date: "2018-08-29"
-        format: LT
-        eventTitle: "夏休みの宿題はだいじょうぶ？！Qiita/Qiitadon ファンミーティング #4"
-        eventTitleLang: ja
-        image: /talk-covers/air-conditioner-2018-08-29.jpg
-        imageWidth: 1024
-        imageHeight: 576
-        eventUrl: https://increments.connpass.com/event/98534/
         url: https://speakerdeck.com/munieru_jp/2018-08-29
-        englishTitle: "Why air conditioner and remote temperature settings get out of sync: a simulation"
-        englishEventTitle: "Is your summer homework done?! Qiita/Qiitadon Fan Meeting #4"
+        linkLabel:
+          ja: エアコン本体とリモコンの温度設定にズレが生じる問題〜プログラムによる再現〜の発表資料（Speaker Deck）
+          en: Slides for エアコン本体とリモコンの温度設定にズレが生じる問題〜プログラムによる再現〜 (Speaker Deck)
+        date: "2018-08-29"
+        meta: LT
+        image:
+          src: /talk-covers/air-conditioner-2018-08-29.jpg
+          width: 1024
+          height: 576
+          alt:
+            ja: エアコン本体とリモコンの温度設定にズレが生じる問題〜プログラムによる再現〜の表紙
+            en: "Cover: エアコン本体とリモコンの温度設定にズレが生じる問題〜プログラムによる再現〜"
+        subtitle:
+          en: "Why air conditioner and remote temperature settings get out of sync: a simulation"
+        links:
+          - title: "夏休みの宿題はだいじょうぶ？！Qiita/Qiitadon ファンミーティング #4"
+            titleLang: ja
+            url: https://increments.connpass.com/event/98534/
+            label:
+              ja: "夏休みの宿題はだいじょうぶ？！Qiita/Qiitadon ファンミーティング #4のイベント情報（connpass）"
+              en: "Event information for 夏休みの宿題はだいじょうぶ？！Qiita/Qiitadon ファンミーティング #4 (connpass)"
+            note:
+              en: "Is your summer homework done?! Qiita/Qiitadon Fan Meeting #4"
 
-  - type: support
+  - id: support
+    layout: links
     title:
       ja: 活動を支援する
       en: Support my work
     items:
-      - key: github-sponsors
-        title: GitHub Sponsors
+      - title: GitHub Sponsors
         url: https://github.com/sponsors/munierujp
         image: /service-icons/github.svg
-      - key: wish-list
-        title:
+      - title:
           ja: ほしい物リスト
           en: Wish list
         url: https://amzn.asia/9qD1BsF
         image: /service-icons/amazon.png
-      - key: giftee
-        title: giftee
+      - title: giftee
         url: https://giftee.com/u/munieru_jp
         image: /service-icons/giftee.png
