@@ -10,6 +10,7 @@ import { BASE_URL } from '../shared/utils/site'
 const markdownRoutes = new Set(['/', '/en/'])
 
 const bodyFilter = filterPlugin({
+  // ヘッダーやフッターを除き、ページ本文だけを変換する。
   include: ['main'],
   exclude: ['img[alt=""]']
 })
