@@ -12,24 +12,21 @@ import { BASE_URL } from '../shared/utils/site'
  * @param publicDir - 静的生成の出力ディレクトリ
  */
 export async function writePageMarkdown (result: Parameters<NitroHooks['prerender:done']>[0], publicDir: string) {
-  const links = new Map<string, string>()
-  for (const page of result.prerenderedRoutes) {
-    // 事前描画リストにはHTML以外の出力やNuxtのSPAフォールバックも含まれる。
-    if (!page.fileName?.endsWith('.html') || page.route === '/200.html' || page.route === '/404.html') continue
+  const pages = new Map<string, string>()
+  for (const { fileName, route } of result.prerenderedRoutes) {
+    if (!fileName?.endsWith('.html') || ['/200.html', '/404.html'].includes(route)) continue
 
-    const htmlFile = path.join(publicDir, page.fileName)
+    const htmlFile = path.join(publicDir, fileName)
     const html = await readFile(htmlFile, 'utf8')
-    const headEnd = html.indexOf('</head>')
-    if (headEnd === -1 || !/<main[\s>]/i.test(html)) continue
+    const nodes = parseHtml(html).events.map(({ node }) => node)
+    const elements = nodes.filter((node): node is ElementNode => node.type === ELEMENT_NODE)
+    if (elements.every(({ name }) => name !== 'main')) continue
 
-    const { events } = parseHtml(html.slice(0, headEnd))
-    const elements = events.filter(({ type, node }) => type === 0 && node.type === ELEMENT_NODE)
-      .map(({ node }) => node as ElementNode)
     const canonical = elements.find(({ name, attributes }) => name === 'link' && attributes.rel === 'canonical')?.attributes.href
     const robots = elements.find(({ name, attributes }) => name === 'meta' && attributes.name === 'robots')?.attributes.content
-    const routeUrl = new URL(page.route, BASE_URL)
-    // このサイトではディレクトリの正規URLに末尾スラッシュを付ける。
-    if (!path.posix.extname(routeUrl.pathname) && !routeUrl.pathname.endsWith('/')) routeUrl.pathname += '/'
+    const routeUrl = new URL(route, BASE_URL)
+    // 正規URLの指定がないディレクトリは、Nitroのindex.html配置に合わせる。
+    if (fileName.endsWith('/index.html') && !routeUrl.pathname.endsWith('/')) routeUrl.pathname += '/'
     const pageUrl = canonical ? new URL(canonical, routeUrl) : routeUrl
     if (pageUrl.origin !== routeUrl.origin ||
         pageUrl.pathname.replace(/\/$/, '') !== routeUrl.pathname.replace(/\/$/, '') ||
@@ -52,17 +49,16 @@ export async function writePageMarkdown (result: Parameters<NitroHooks['prerende
     await mkdir(path.dirname(output), { recursive: true })
     await writeFile(output, markdown.trimEnd() + '\n')
     const alternate = `<link rel="alternate" type="text/markdown" href="${markdownPath.replaceAll('&', '&amp;')}">`
-    await writeFile(htmlFile, html.slice(0, headEnd) + alternate + html.slice(headEnd))
+    await writeFile(htmlFile, html.replace('</head>', () => alternate + '</head>'))
 
-    const title = events.filter(({ type, node }) => type === 0 && node.type === TEXT_NODE && node.parent?.name === 'title')
-      .map(({ node }) => (node as TextNode).value).join('').trim() || pageUrl.pathname
-    links.set(markdownPath, title.replaceAll(/[\\[\]]/g, String.raw`\$&`))
+    const title = nodes.find((node): node is TextNode => node.type === TEXT_NODE && node.parent?.name === 'title')?.value.trim()
+    const label = (title || pageUrl.pathname).replaceAll(/[\\[\]]/g, String.raw`\$&`)
+    pages.set(markdownPath, `- [${label}](<${new URL(markdownPath, BASE_URL)}>)`)
   }
 
-  // public/llms.txtの案内文に、今回実際に作ったファイルへのリンクを追加する。
-  const indexFile = path.join(publicDir, 'llms.txt')
+  // 案内文と、実際に生成したMarkdownの一覧を公開ファイルにまとめる。
+  if (pages.size === 0) return
   const introduction = await readFile(new URL('../public/llms.txt', import.meta.url), 'utf8')
-  const pages = [...links].toSorted(([a], [b]) => a.localeCompare(b))
-    .map(([url, title]) => `- [${title}](<${new URL(url, BASE_URL)}>)`)
-  if (pages.length > 0) await writeFile(indexFile, [introduction.trimEnd(), '## Pages', pages.join('\n')].join('\n\n') + '\n')
+  const links = pages.entries().toArray().toSorted(([a], [b]) => a.localeCompare(b)).map(([, link]) => link).join('\n')
+  await writeFile(path.join(publicDir, 'llms.txt'), `${introduction.trimEnd()}\n\n## Pages\n\n${links}\n`)
 }
