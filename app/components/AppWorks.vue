@@ -1,16 +1,20 @@
 <template>
-  <UPageSection :title="t('ui.headings.works')">
+  <UPageSection :title="section.title[locale]">
     <template #body>
       <UPageGrid
         as="ul"
         role="list"
       >
         <li
-          v-for="work in works"
+          v-for="work in section.items"
           :key="work.key"
           class="min-w-0"
         >
-          <AppWorkCard :work="work" />
+          <AppWorkCard
+            :work="work"
+            :category-label="section.categories[work.category][locale]"
+            :discontinued-label="section.discontinued[locale]"
+          />
         </li>
       </UPageGrid>
     </template>
@@ -18,9 +22,10 @@
 </template>
 
 <script setup lang="ts">
-import { newestFirst } from '#shared/utils/newestFirst'
-import { works as workData } from '~/data/works'
+import type { SectionOf } from '~~/config/homeContent'
 
-const { t } = useI18n()
-const works = newestFirst(workData)
+defineProps<{
+  section: SectionOf<'works'>
+}>()
+const { locale } = useI18n()
 </script>

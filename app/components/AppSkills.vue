@@ -1,12 +1,12 @@
 <template>
-  <UPageSection :title="t('ui.headings.skills')">
+  <UPageSection :title="section.title[locale]">
     <template #body>
       <ul
         class="flex flex-wrap items-center gap-3"
         role="list"
       >
         <li
-          v-for="skill in skills"
+          v-for="skill in section.items"
           :key="skill.image"
           class="min-w-0"
         >
@@ -24,7 +24,10 @@
 </template>
 
 <script setup lang="ts">
-import { skills } from '~/data/skills'
+import type { SectionOf } from '~~/config/homeContent'
 
-const { locale, t } = useI18n()
+defineProps<{
+  section: SectionOf<'skills'>
+}>()
+const { locale } = useI18n()
 </script>

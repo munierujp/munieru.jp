@@ -13,10 +13,10 @@
 - エラー画面のメタ情報・OGP・Xカード情報: `app/error.vue`
 - 名前・プロフィール文・画像: `app/components/AppProfile.vue`
 - サービスへのリンク一覧: `app/components/AppLinks.vue`
-- サービス名・画像付きの共通リンク: `app/components/AppServiceLink.vue`（`ServiceLink`型の`link`を受け取る）
+- サービス名・画像付きの共通リンク: `app/components/AppServiceLink.vue`（YAMLで定義した各項目の名前・画像・URLを受け取る）
 - 装飾画像の最適化・代替表示: `app/components/AppIconImage.vue`（SVGを維持し、ラスター画像の配信寸法・密度・形式を共通化）
 - スキル一覧: `app/components/AppSkills.vue`
-- 型付きのコンテンツ一覧: `app/data/*.ts`（型注釈で各型を検査）
+- トップ本文の原本: `shared/data/home.yaml`（`config/homeContent.ts`のスキーマで検査）
 - 作品一覧・日付順への整列: `app/components/AppWorks.vue`
 - 書籍一覧: `app/components/AppBooks.vue`
 - 登壇一覧: `app/components/AppTalks.vue`
@@ -51,7 +51,7 @@ HTMLをJavaScript文字列として編集する必要はありません。
 
 `app/app.config.ts`は配色・ボタン・セクション・カード・バッジ・選択メニューの設定を`defineAppConfig`内の`ui`へ直接記述し、各項目の前に用途のコメントを置きます。設定は`defineAppConfig`を通じて型検査します。定数への切り出しをせず、Nuxt UIのESLint連携が配色やテーマ内のクラスを読み取れる形を維持します。グリッドは標準設定を使い、`app/app.config.ts`での上書きは設けません。
 
-- ボタン・バッジの色・サイズ・形は`app/app.config.ts`へ置きます。サービス名・画像付きの外部リンクは`AppServiceLink`内で`UButton`を使い、画像URL・名前の言語属性・改行抑止・別タブ設定をまとめます。リンク一覧と支援先一覧は、データの取得・翻訳・表示条件・並び順・一覧の配置を担当します。その他のボタン・バッジには`UButton`・`UBadge`を使います。
+- ボタン・バッジの色・サイズ・形は`app/app.config.ts`へ置きます。サービス名・画像付きの外部リンクは`AppServiceLink`内で`UButton`を使い、画像URL・名前の言語属性・改行抑止・別タブ設定をまとめます。リンク一覧と支援先一覧は、YAMLの掲載順で一覧を描画します。その他のボタン・バッジには`UButton`・`UBadge`を使います。
 - 作品・書籍・登壇は`UPageCard`を直接使い、`:as="{ root: 'article', title: 'h3' }"`でカードと見出しの要素を指定します。作品はheader内に作品アイコンと右上のGitHubリンクを配置し、その下に日付・題名・説明を表示します。書籍・登壇は表紙を上部に配置します。登壇の表紙は最大幅576pxに制限します。
 - 言語は言語切り替えアイコン、テーマは状態アイコンを表示する44pxの円形トリガーです。言語は`UButton`からリンクのメニューを開き、テーマはセレクトの文字・下向き矢印を隠します。選択肢には文字を表示します。GitHub・Xへのアイコンリンクも円形です。
 - テーマの状態アイコンは`iconSelectUi.leadingIcon`で`text-default`を指定し、言語アイコンと同じ色にします。ライト／ダークのどちらでも通常の文字色に追従させ、円形トリガー内で識別しやすくします。
@@ -92,7 +92,7 @@ HTMLをJavaScript文字列として編集する必要はありません。
 
 プロフィール・リンク・全作品・書籍・登壇・OGPは、ビルド時のHTMLに含めます。
 トップページはJavaScriptが無効でも内容とリンクを閲覧でき、画像はすべて同じサイトから配信します。404の専用表示にはJavaScriptを使います。
-作品は公開日の新しい順に全件を常時表示します。分類による絞り込みの再検討は[Issue #447](https://github.com/munierujp/munieru.jp/issues/447)で扱います。
+作品はYAMLの記載順に全件を常時表示します。分類による絞り込みの再検討は[Issue #447](https://github.com/munierujp/munieru.jp/issues/447)で扱います。
 外部リンクは通常のリンクとして開き、内部リンクはJavaScriptが有効ならNuxtのクライアント遷移を使います。どちらもJavaScript無効時には通常のページ移動ができます。
 
 テーマはシステム・ライト・ダークから選択でき、ブラウザへ保存します。
@@ -102,7 +102,7 @@ HTMLをJavaScript文字列として編集する必要はありません。
 言語選択は`AppLanguageSelect`、テーマ選択は`AppThemeSelect`へまとめ、`AppHeader`は配置を担当します。ヘッダーをコンパクトに保つためトリガーは文字を省いた円形アイコンとし、44pxの操作領域を確保します。選択肢はメニュー内で文字を表示します。言語は`UDropdownMenu`と`UButton square`、テーマは`UColorModeSelect`と`app/utils/iconSelectUi.ts`で表示します。言語の選択肢は`useSwitchLocalePath()`が生成したURLへのリンクとし、別タブで開く・URLをコピーする操作にも対応します。閉じたメニューの選択肢は初期HTMLには出力されないため、言語版の通知は引き続きhreflang・サイトマップで行います。
 [Googleの多言語サイト向け推奨](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites?hl=ja)に合わせ、ブラウザ言語やCookieから言語を推測して自動転送しません。`detectBrowserLanguage: false`とし、`/`は日本語、`/en/`は英語を表示します。言語の変更は利用者の操作によるURL切り替えに任せ、リロード後もそのURLの言語を維持します。各言語のURLはcanonical・hreflang・サイトマップで検索エンジンへ伝えます。
 メニューの開閉・キー操作・フォーカス管理はライブラリへ委譲します。
-アクセント色と本文色はNuxt UI標準のcyan・zincです。`app/app.config.ts`でパレットを選びます。各セクションの見出しは中央揃えにし、見出し幅に沿う下線を付けています。リンク・スキル・支援の一覧も中央に配置し、カード内の配置は維持します。セクション見出しは本文と一緒にスクロールし、画面上部には固定しません。作品・書籍・登壇は日付の新しい順で固定表示します。
+アクセント色と本文色はNuxt UI標準のcyan・zincです。`app/app.config.ts`でパレットを選びます。各セクションの見出しは中央揃えにし、見出し幅に沿う下線を付けています。リンク・スキル・支援の一覧も中央に配置し、カード内の配置は維持します。セクション見出しは本文と一緒にスクロールし、画面上部には固定しません。作品・書籍・登壇はYAMLの記載順で表示します。
 
 ## フォント
 
@@ -144,13 +144,13 @@ IPXの生成URLには元画像の拡張子が残るため、NetlifyではWebPの
 - 通常のページタイトル・説明とOGP・Xカードのタイトル・説明・画像・画像の説明は、各画面でNuxt標準の`useSeoMeta()`1回へまとめます。共有用のラッパーは設けず、登録される項目を各画面で直接確認できる形にします。値はref・getterで渡して言語切り替えに追従させ、各画面のsetupから同期的に登録します。検索除外の`noindex, nofollow`はエラー画面だけに指定し、共通設定の初期値との二重定義はしません。共有画像は日本語版が`public/ogp.png`、英語版が`public/en/ogp.png`（どちらも1200×630pxのPNG）で、共有元のページの言語に合わせて選びます。画像内の名前を日本語では「ムニエル」、英語では「Munieru」と表示するため、日英2枚を維持します。Xカードは`summary_large_image`を使います。文字はTakumiでmacOSのヒラギノ角ゴシックW9・W6・W3を描画します。生成方針と再生成手順は`docs/ogp.md`、Node.jsでの再生成は`npm run generate:ogp`で実行します。書き出しスクリプトは`scripts/generate-ogp.ts`にあります。
 - 著者名と構造化データの人物名・サイト名は表示言語に合わせます。英語版では`Munieru`を主表記にし、`Person.alternateName`に日本語表記を残します。日本語版では主表記と別名を逆にします。サイト名の翻訳は各言語の`WebSite.name`で表し、`WebSite.alternateName`は指定しません。
 - [Google検索のサイト名](https://developers.google.com/search/docs/appearance/site-names?hl=ja)はドメインまたはサブドメイン単位で扱われ、サブディレクトリ別の指定には対応していません。言語別のサイト名設定は、検索結果での言語別表示を保証するものではありません。
-- 言語別の`WebSite`のURL・ID・サイト名・説明・言語と翻訳関係は`nuxt-schema-org`の標準生成に任せます。型付きAPIで`ProfilePage`と共通の`Person`を定義し、人物のIDと人物への参照は明示します。`Person.description`には画面に表示する`shared/data/home.yaml`の言語別の`summary`を再利用し、各言語の人物説明を出力します。公開アカウントとの対応は同じYAMLの`links`から取得します。
+- 言語別の`WebSite`のURL・ID・サイト名・説明・言語と翻訳関係は`nuxt-schema-org`の標準生成に任せます。型付きAPIで`ProfilePage`と共通の`Person`を定義し、人物のIDと人物への参照は明示します。`Person.description`には画面に表示する`shared/data/home.yaml`の言語別の最初のプロフィール段落を再利用し、各言語の人物説明を出力します。公開アカウントとの対応は同じYAMLの`links`セクションから取得します。
 - 構造化データはモジュールの標準設定を使い、本番では各URLの初期HTMLへ出力します。画面内で言語を切り替えてもJSON-LDは更新せず、対応するURLを直接取得した際にその言語のデータを返します。
 - 公開URLは`BASE_URL`から`i18n.baseUrl`へ指定し、Nuxt Site Configの標準連携で共有します。`site.url`には重複して指定しません。SEO用の画像の絶対URLはNuxt Site Configの`withSiteUrl()`で組み立て、ページの正規URLはNuxt I18nへ任せます。
 
 ### 説明文と掲載内容の整合
 
-トップページの`nuxtSiteConfig.description`は、ITエンジニアのムニエルがウェブアプリ・Chrome拡張機能などを個人開発していることと、サイトで読める内容を日英で伝えます。`home.yaml`の`summary`・`development`、作品・書籍・登壇データ、サービスリンクと照合し、次の方針にしています（[Issue #472](https://github.com/munierujp/munieru.jp/issues/472)）。
+トップページの`nuxtSiteConfig.description`は、ITエンジニアのムニエルがウェブアプリ・Chrome拡張機能などを個人開発していることと、サイトで読める内容を日英で伝えます。`home.yaml`のプロフィール、作品・書籍・登壇データ、サービスリンクと照合し、次の方針にしています（[Issue #472](https://github.com/munierujp/munieru.jp/issues/472)）。
 
 | 項目 | 判断と理由 |
 | --- | --- |
@@ -159,7 +159,7 @@ IPXの生成URLには元画像の拡張子が残るため、NetlifyではWebPの
 | 書籍・ブログの表現 | 書籍データは技術同人誌への章の寄稿、ブログは外部へのリンクなので、「技術同人誌への寄稿」「ブログ・SNSへのリンク」と伝える |
 | 居住地・出身地・趣味 | 本人紹介として画面に残し、ページの目的と掲載内容を短く伝えるdescriptionには列挙しない |
 | OGP・Xカード | 通常のdescriptionと同じページを紹介するため、言語ごとに同じ説明文を共有。タイトル・言語別画像・画像の説明・カード形式は維持する |
-| 構造化データ | 本人の紹介が中心なのでProfilePage・Personを維持。WebSite・ProfilePageの説明はサイト説明に追従し、Personの説明は人物紹介の`summary`を再利用。職業・居住地・作品などの専用プロパティは、今回の説明の整理のためには増やさない |
+| 構造化データ | 本人の紹介が中心なのでProfilePage・Personを維持。WebSite・ProfilePageの説明はサイト説明に追従し、Personの説明はプロフィールの先頭の段落を再利用。職業・居住地・作品などの専用プロパティは、今回の説明の整理のためには増やさない |
 | キーワード | 活動を伝える語句は自然な説明文に含め、`meta name="keywords"`は追加しない。Google検索ではインデックス登録・ランキングに利用されず、他の対象サービス向けにも今回追加する用途を確認していない |
 
 [Googleのメタタグの説明](https://developers.google.com/search/docs/crawling-indexing/special-tags?hl=ja)をキーワード指定の判断に、[スニペットの指針](https://developers.google.com/search/docs/appearance/snippet?hl=ja)をdescriptionの編集に使います。Googleが説明文をそのまま表示する保証はなく、検索内容や端末の幅によって表示内容・長さは変わります。固定の文字数を満たすために語句を列挙せず、日英で同じ事実を自然に伝えます。
@@ -171,7 +171,7 @@ OGPの説明は[Open Graphの仕様](https://ogp.me/#optional)に沿った短い
 ホーム画面への追加用には、日本語「ムニエル」、英語「Munieru」を使います。検索・共有用のタイトルとヘッダーのサイト名は変更しません。
 トップページの`useHead()`で、現在の言語に対応する`/manifest/ja.webmanifest`または`/manifest/en.webmanifest`を登録します。iPhone Safariでは、SPAで日本語から英語へ切り替えた直後はホーム画面用の名前が日本語のまま残り、リロード後は英語になるとの実機報告があります。Apple用タイトルメタタグの動的更新でも改善しなかったため、言語リンクはNuxt標準の`external: true`で通常のページ読み込みを行い、切り替え先のHTMLとManifestを読み直します。同一サイト内でも内部ルーターを使わず遷移させるための指定です。言語切り替え時にはページ全体を読み込み、ページ内の一時的な状態は引き継ぎません。
 
-名前は`i18n/locales/*.json`の`site.name`を再利用し、`server/routes/manifest/[file].get.ts`でManifestの`name`・`short_name`へ設定します。`nuxt.config.ts`の`nitro.prerender.routes`で日英を静的生成するため、公開時のサーバー処理は不要です。起動先の`start_url`は日本語`/`・英語`/en/`、`display`は`browser`とし、既存の192pxアイコンを使います。
+名前は`shared/data/home.yaml`の`profile.name`を再利用し、`server/routes/manifest/[file].get.ts`でManifestの`name`・`short_name`へ設定します。`nuxt.config.ts`の`nitro.prerender.routes`で日英を静的生成するため、公開時のサーバー処理は不要です。起動先の`start_url`は日本語`/`・英語`/en/`、`display`は`browser`とし、既存の192pxアイコンを使います。
 
 [Web App Manifest](https://web.dev/learn/pwa/web-app-manifest)を標準の設定方法として使い、効果が確認できなかった`apple-mobile-web-app-title`は追加しません。iOS 26以降は追加時の「Webアプリとして開く」を利用者が選択でき、起動方法はその選択にも従います（[WebKitの説明](https://webkit.org/blog/17333/webkit-features-in-safari-26-0/)）。
 

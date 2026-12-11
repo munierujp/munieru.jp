@@ -169,8 +169,8 @@ Renovateの標準の`github-actions`マネージャーが`uses: docker://...`を
 ## TypeScriptと型チェック
 
 Vueの処理は`<script setup lang="ts">`、共通処理は`app/composables/*.ts`で記述します。
-`app/types/`で型を主な責務ごとに分け、ファイル名を型名に合わせています。`ServiceLink.ts`・`SupportLink.ts`・`Skill.ts`・`Work.ts`・`Book.ts`・`Talk.ts`がコンテンツ、`LocalizedText.ts`が対応言語ごとの表示文の型、`IconName.ts`がUIのアイコン名の型です。作品分類の補助型`WorkCategory`は`Work.ts`に置きます。テーマ選択の表示設定はNuxt UIの`SelectMenuProps`で検査し、各カードは`UPageCard`の標準スロットを直接使います。
-一覧の元データは`app/data/*.ts`で編集できます。各配列は`Skill[]`・`Work[]`などの型注釈で対応する型を検査し、必須項目の不足や作品分類の誤記を`npm run typecheck`で検出します。
+コンテンツの型はYAMLを検証するスキーマから導出します。`app/types/IconName.ts`はUIのアイコン名を定義します。テーマ選択の表示設定はNuxt UIの`SelectMenuProps`で検査し、各カードは`UPageCard`の標準スロットを直接使います。
+一覧の元データは`shared/data/home.yaml`で編集できます。ビルド時に`config/homeContent.ts`のスキーマで必須項目・日英の文面・作品分類などを検査します。
 
 ```sh
 npm run typecheck
@@ -186,8 +186,7 @@ Nuxtが生成する設定を使い、Vueのテンプレート・props・共通�
 
 ### 翻訳データの言語型
 
-`LocalizedText`は、Vue I18nが公開する`Locale`を使った`Record<Locale, string>`です。`Locale`はNuxt I18nが`nuxt.config.ts`の対応言語から生成する型に従うため、言語名を別の型へ重複して列挙しません。
-言語を追加してNuxtの型を再生成すると、`LocalizedText`を使うデータにも追加言語の表示文が必須となり、翻訳の不足を型検査で検出できます。生成型の準備には`npm run prepare`を使います。
+YAMLの日英共通の項目は文字列、言語別の項目は `ja` と `en` を持つオブジェクトで定義します。対応言語を追加するときはNuxt I18nの設定とYAMLのスキーマを更新し、生成HTMLとMarkdownを確認します。
 
 ### コンポーネントのprops
 
@@ -361,7 +360,7 @@ Nuxt I18nの設定はこのESLintプラグインへ自動継承されません�
 
 日英辞書のキーを総当たりで一致させる`no-missing-keys-in-other-locales`は推奨設定に含まれないため追加しません。静的に参照されたキーの存在は推奨の`no-missing-keys`で検査しますが、各言語に同じキーが揃うことまでは保証しません。
 
-未使用キーの削除と動的キーの禁止は有効にしません。作品分類の動的なキーや、Nuxt Site Config・OGP生成が直接参照する辞書項目を維持するためです。動的に組み立てたキーの存在や、TSのコンテンツデータ内にある日英の文章は、この検査では確認できません。コンテンツデータの対応言語の不足は`LocalizedText`の型で検査します。
+未使用キーの削除と動的キーの禁止は有効にしません。Nuxt Site Configなどが直接参照する辞書項目を維持するためです。YAMLの言語別の本文はコンテンツのスキーマで検査します。
 
 ### JSON・JSONCの汎用検査
 
@@ -444,7 +443,7 @@ npm run lint:html
 
 日本語は`/`、英語は`/en/`で配信します。OGP画像の出力先は`public/ogp.png`・`public/en/ogp.png`に固定し、サイトの画像URLと生成先で同じ定義を共有します。`BASE_DIR`・`OG_IMAGE_PATH`・`OG_IMAGE_PATH_EN`の環境変数による変更には対応しません。
 
-支援URLは`app/data/supportLinks.ts`だけで管理し、環境変数での上書きは行いません。
+支援URLは`shared/data/home.yaml`の`support`セクションで管理し、環境変数での上書きは行いません。
 公開用設定に秘密情報を追加しないでください。
 
 ## npm設定
@@ -482,7 +481,7 @@ Takumiは2.15.0を維持しています。2.20.0では同じヒラギノのTTC�
 5. JSONC・JSON5の拡張子は非対応でもコメントを読み飛ばせる場合は、`.json`にコメントを記載。
 6. いずれも使えない場合は、コメントなしのJSON。
 
-GitHub ActionsのYAML、NetlifyのTOML、`.npmrc`など、JSONも使えず専用の形式が必要な設定はその形式を維持します。翻訳・アイコンのデータJSONと、自動生成するロックファイルは設定ファイルの形式変更方針の対象外です。コンテンツ一覧は型検査のため`app/data/*.ts`で定義します。
+GitHub ActionsのYAML、NetlifyのTOML、`.npmrc`など、JSONも使えず専用の形式が必要な設定はその形式を維持します。翻訳・アイコンのデータJSONと、自動生成するロックファイルは設定ファイルの形式変更方針の対象外です。トップページの本文は`shared/data/home.yaml`を原本とし、ビルド時に型の元となるスキーマで検査します。
 
 ESLint・Stylelint・Markuplint・Nuxt・多言語設定・共有の公開設定はTS、Secretlintは型定義付きのCommonJS、lockfile-lintは型定義がないため`@ts-check`付きのESMを使います。Renovateは`.github/renovate.json`をJSONCとして読み込むため、拡張子を維持してコメントを記載します。`tsconfig.json`は拡張子を維持したままコメントを記載できます。`package.json`はコメントに対応しないため、通常のJSONのままにします。
 

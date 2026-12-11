@@ -28,11 +28,11 @@
 </template>
 
 <script setup lang="ts">
-import type { Book } from '~/types/Book'
+import type { SectionOf } from '~~/config/homeContent'
 
 defineProps<{
   /** 表紙・紹介文・販売先を含む書籍の情報。 */
-  book: Book
+  book: SectionOf<'books'>['items'][number]
 }>()
 const { locale, t, d } = useI18n()
 </script>

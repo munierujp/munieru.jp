@@ -3,11 +3,11 @@
     <small
       class="text-sm"
       :lang="locale"
-    >{{ t('site.copyright', { name: t('site.name') }) }}</small>
+    >{{ t('site.copyright', { name: home.profile.name[locale] }) }}</small>
     <template #right>
       <AppIconLink
         :href="X_URL"
-        :label="t('ui.xAccount', { name: t('site.name') })"
+        :label="t('ui.xAccount', { name: home.profile.name[locale] })"
         icon="i-simple-icons-x"
       />
       <AppIconLink
@@ -20,5 +20,7 @@
 </template>
 
 <script setup lang="ts">
+import home from '#shared/data/home.yaml'
+
 const { locale, t } = useI18n()
 </script>

@@ -1,7 +1,6 @@
-import ja from '../../../i18n/locales/ja.json' with { type: 'json' }
-import en from '../../../i18n/locales/en.json' with { type: 'json' }
+import home from '#shared/data/home.yaml'
 
-/** 翻訳辞書の主名義からホーム画面用のManifestを返し、ビルド時に静的生成する。 */
+/** プロフィールの言語別の名前からホーム画面用のManifestを返し、ビルド時に静的生成する。 */
 export default defineEventHandler((event) => {
   const file = getRouterParam(event, 'file')
   if (file !== 'ja.webmanifest' && file !== 'en.webmanifest') {
@@ -11,8 +10,8 @@ export default defineEventHandler((event) => {
 
   setHeader(event, 'Content-Type', 'application/manifest+json')
   return {
-    name: locale === 'en' ? en.site.name : ja.site.name,
-    short_name: locale === 'en' ? en.site.name : ja.site.name,
+    name: home.profile.name[locale],
+    short_name: home.profile.name[locale],
     lang: locale,
     start_url: locale === 'en' ? '/en/' : '/',
     display: 'browser',

@@ -53,11 +53,11 @@
 </template>
 
 <script setup lang="ts">
-import type { Talk } from '~/types/Talk'
+import type { SectionOf } from '~~/config/homeContent'
 
 defineProps<{
   /** イベント・表紙・発表資料を含む登壇の情報。 */
-  talk: Talk
+  talk: SectionOf<'talks'>['items'][number]
 }>()
 const { locale, t, d } = useI18n()
 </script>

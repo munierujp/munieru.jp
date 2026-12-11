@@ -1,95 +1,349 @@
-# 日英のHTMLとMarkdownで共用するトップページのセクション順。
-sections:
-  - profile
-  - links
-  - skills
-  - works
-  - books
-  - talks
-  - support
-
+# トップページ本文の日英共通の原本。
 profile:
-  ja:
-    summary: >-
-      東京都江戸川区在住のオタク兼ITエンジニア。埼玉県川口市出身。
-    development: >-
-      個人でウェブアプリやChrome拡張機能などを開発しています。
-    hobbies: >-
-      趣味は読書、アニメ、ゲーム、ラジオ、映画、ライブ、コンサート、フェス、舞台、ミュージカルなど、エンタメ全般です。
-  en:
-    summary: >-
-      I'm an otaku and IT engineer based in Edogawa, Tokyo, Japan. Originally from Kawaguchi, Saitama.
-    development: >-
-      I develop web apps, Chrome extensions, and other personal projects.
-    hobbies: >-
-      My hobbies span entertainment in general, including reading, anime, games, radio, movies, live shows, concerts, festivals, plays, and musicals.
+  name:
+    ja: ムニエル
+    en: Munieru
+  image:
+    src: /profile.png
+    width: 512
+    height: 512
+    alt:
+      ja: プロフィール画像
+      en: Profile image
+  paragraphs:
+    ja:
+      - 東京都江戸川区在住のオタク兼ITエンジニア。埼玉県川口市出身。
+      - 個人でウェブアプリやChrome拡張機能などを開発しています。
+      - 趣味は読書、アニメ、ゲーム、ラジオ、映画、ライブ、コンサート、フェス、舞台、ミュージカルなど、エンタメ全般です。
+    en:
+      - I'm an otaku and IT engineer based in Edogawa, Tokyo, Japan. Originally from Kawaguchi,
+        Saitama.
+      - I develop web apps, Chrome extensions, and other personal projects.
+      - My hobbies span entertainment in general, including reading, anime, games, radio, movies,
+        live shows, concerts, festivals, plays, and musicals.
 
-# サービス名の原表記と並び順を日英で共有する。
-links:
-  - title: X
-    url: https://x.com/munieru_jp
-    image: /service-icons/x.png
-  - title: Twilog
-    url: https://twilog.togetter.com/munieru_jp
-    image: /service-icons/twilog.jpg
-  - title: Mastodon
-    url: https://mstdn.jp/@munieru_jp
-    image: /service-icons/mastodon.png
-  - title: Bluesky
-    url: https://bsky.app/profile/munieru.jp
-    image: /service-icons/bluesky.png
-  - title: mixi2
-    url: https://mixi.social/@munieru
-    image: /service-icons/mixi2.png
-  - title: はてなブログ
-    titleLang: ja
-    url: https://blog.munieru.jp/
-    image: /service-icons/blog.png
-  - title: はてなブックマーク
-    titleLang: ja
-    url: https://b.hatena.ne.jp/munieru_jp/
-    image: /service-icons/hatena-bookmark.png
-  - title: note
-    url: https://note.com/munieru_jp/
-    image: /service-icons/note.png
-  - title: GitHub
-    url: https://github.com/munierujp
-    image: /service-icons/github.svg
-  - title: Qiita
-    url: https://qiita.com/munieru_jp
-    image: /service-icons/qiita.png
-  - title: Zenn
-    url: https://zenn.dev/munieru_jp
-    image: /service-icons/zenn.png
-  - title: Dev
-    url: https://dev.to/munieru_jp
-    image: /service-icons/dev.png
-  - title: Speaker Deck
-    url: https://speakerdeck.com/munieru_jp
-    image: /service-icons/speaker-deck.png
-  - title: ブクログ
-    titleLang: ja
-    url: https://booklog.jp/users/munierujp
-    image: /service-icons/booklog.png
-  - title: 映画.com
-    titleLang: ja
-    url: https://eiga.com/user/861618/
-    image: /service-icons/eiga.png
-  - title: シネファボ
-    titleLang: ja
-    url: https://cinefav.com/user_page/86
-    image: /service-icons/cinefav.png
-  - title: 食べログ
-    titleLang: ja
-    url: https://tabelog.com/rvwr/munieru/
-    image: /service-icons/tabelog.png
-  - title: ボドゲーマ
-    titleLang: ja
-    url: https://bodoge.hoobby.net/friends/111403
-    image: /service-icons/bodogema.png
-  - title: pixiv
-    url: https://pixiv.me/munieru_jp
-    image: /service-icons/pixiv.png
-  - title: Wikipedia
-    url: https://ja.wikipedia.org/wiki/%E5%88%A9%E7%94%A8%E8%80%85:Munieru
-    image: /service-icons/wikipedia.svg
+# HTMLとMarkdownでは、セクションと各項目をこのファイルの記載順で表示する。
+sections:
+
+  - type: profile
+
+  - type: links
+    title:
+      ja: リンク
+      en: Links
+    items:
+      - title: X
+        url: https://x.com/munieru_jp
+        image: /service-icons/x.png
+      - title: Twilog
+        url: https://twilog.togetter.com/munieru_jp
+        image: /service-icons/twilog.jpg
+      - title: Mastodon
+        url: https://mstdn.jp/@munieru_jp
+        image: /service-icons/mastodon.png
+      - title: Bluesky
+        url: https://bsky.app/profile/munieru.jp
+        image: /service-icons/bluesky.png
+      - title: mixi2
+        url: https://mixi.social/@munieru
+        image: /service-icons/mixi2.png
+      - title: はてなブログ
+        titleLang: ja
+        url: https://blog.munieru.jp/
+        image: /service-icons/blog.png
+      - title: はてなブックマーク
+        titleLang: ja
+        url: https://b.hatena.ne.jp/munieru_jp/
+        image: /service-icons/hatena-bookmark.png
+      - title: note
+        url: https://note.com/munieru_jp/
+        image: /service-icons/note.png
+      - title: GitHub
+        url: https://github.com/munierujp
+        image: /service-icons/github.svg
+      - title: Qiita
+        url: https://qiita.com/munieru_jp
+        image: /service-icons/qiita.png
+      - title: Zenn
+        url: https://zenn.dev/munieru_jp
+        image: /service-icons/zenn.png
+      - title: Dev
+        url: https://dev.to/munieru_jp
+        image: /service-icons/dev.png
+      - title: Speaker Deck
+        url: https://speakerdeck.com/munieru_jp
+        image: /service-icons/speaker-deck.png
+      - title: ブクログ
+        titleLang: ja
+        url: https://booklog.jp/users/munierujp
+        image: /service-icons/booklog.png
+      - title: 映画.com
+        titleLang: ja
+        url: https://eiga.com/user/861618/
+        image: /service-icons/eiga.png
+      - title: シネファボ
+        titleLang: ja
+        url: https://cinefav.com/user_page/86
+        image: /service-icons/cinefav.png
+      - title: 食べログ
+        titleLang: ja
+        url: https://tabelog.com/rvwr/munieru/
+        image: /service-icons/tabelog.png
+      - title: ボドゲーマ
+        titleLang: ja
+        url: https://bodoge.hoobby.net/friends/111403
+        image: /service-icons/bodogema.png
+      - title: pixiv
+        url: https://pixiv.me/munieru_jp
+        image: /service-icons/pixiv.png
+      - title: Wikipedia
+        url: https://ja.wikipedia.org/wiki/%E5%88%A9%E7%94%A8%E8%80%85:Munieru
+        image: /service-icons/wikipedia.svg
+
+  - type: skills
+    title:
+      ja: スキル
+      en: Skills
+    items:
+      - name:
+          ja: Chrome拡張機能
+          en: Chrome Extensions
+        image: /skill-icons/chrome.svg
+      - name: CSS
+        image: /skill-icons/css.svg
+      - name: Go
+        image: /skill-icons/go.svg
+      - name: Google Apps Script
+        image: /skill-icons/google-apps-script.png
+      - name: HTML
+        image: /skill-icons/html.svg
+      - name: Java
+        image: /skill-icons/java.svg
+      - name: JavaScript
+        image: /skill-icons/javascript.svg
+      - name: Node.js
+        image: /skill-icons/nodejs.svg
+      - name: Nuxt
+        image: /skill-icons/nuxt.svg
+      - name: Python
+        image: /skill-icons/python.svg
+      - name: React
+        image: /skill-icons/react.svg
+      - name: Sass
+        image: /skill-icons/sass.svg
+      - name: TypeScript
+        image: /skill-icons/typescript.svg
+      - name: Vue.js
+        image: /skill-icons/vue.svg
+
+  - type: works
+    title:
+      ja: 作品
+      en: Works
+    categories:
+      web:
+        ja: ウェブアプリ
+        en: Web apps
+      extension:
+        ja: Chrome拡張機能
+        en: Chrome extensions
+      library:
+        ja: ライブラリ
+        en: Libraries
+      cli:
+        ja: CLI
+        en: CLI tools
+    discontinued:
+      ja: 公開終了
+      en: Discontinued
+    items:
+      - key: inochi-no-sunadokei
+        title: 命の砂時計
+        titleLang: ja
+        description:
+          ja: 人生の残り時間を砂時計で表示するウェブアプリ
+          en: A web app that visualizes the time remaining in your life as an hourglass.
+        date: "2026-11-03"
+        url: https://inochi-no-sunadokei.munieru.app/
+        github: https://github.com/munierujp/inochi-no-sunadokei
+        category: web
+        image: /work-icons/inochi-no-sunadokei.png
+      - key: anohi-no-tweet
+        title: "#あの日のツイートを表示するやつ"
+        titleLang: ja
+        description:
+          ja: 指定した条件にマッチするツイートの検索結果、Twilog、ツイセーブなどを開くためのウェブアプリ
+          en: A web app that opens tweet search results, Twilog, and Twisave for specified search conditions.
+        date: "2023-04-06"
+        url: https://anohi-no-tweet.munieru.app/
+        github: https://github.com/munierujp/anohi-no-tweet
+        category: web
+        image: /work-icons/anohi-no-tweet.png
+      - key: chatgpt-web-app
+        publicationEnded: true
+        title: ChatGPT Web App
+        description:
+          ja: ChatGPTのためのウェブアプリ
+          en: A web application for ChatGPT.
+        date: "2023-03-05"
+        url: https://chatgpt.munieru.app/
+        github: https://github.com/munierujp/chatgpt-web-app
+        category: web
+        image: /work-icons/chatgpt-web-app.png
+      - key: npm-update-package
+        title: npm-update-package
+        description:
+          ja: npmパッケージを更新するためのプルリクエストを作成するためのCLIツール
+          en: A CLI tool for creating pull requests to update npm packages.
+        date: "2021-11-24"
+        url: https://github.com/npm-update-package/npm-update-package
+        github: https://github.com/npm-update-package/npm-update-package
+        category: cli
+        image: /work-icons/npm-update-package.png
+      - key: kintai
+        publicationEnded: true
+        title: kintai
+        description:
+          ja: 勤怠管理システム
+          en: An attendance management system.
+        date: "2019-12-25"
+        url: https://kintai.munieru.app/
+        github: https://github.com/munierujp/kintai
+        category: web
+        image: /work-icons/kintai.png
+      - key: imgcalc
+        title: imgcalc
+        description:
+          ja: アスペクト比から画像サイズを計算するツール
+          en: A tool for calculating image dimensions from an aspect ratio.
+        date: "2019-07-16"
+        url: https://imgcalc.munieru.app/
+        github: https://github.com/munierujp/imgcalc
+        category: web
+        image: /work-icons/imgcalc.png
+      - key: qiita-team-plus
+        publicationEnded: true
+        title: Qiita Team Plus
+        description:
+          ja: Qiita:Teamに便利な機能を追加するChrome拡張機能
+          en: A Chrome extension that adds useful features to Qiita:Team.
+        date: "2019-05-13"
+        url: https://chrome.google.com/webstore/detail/qiitateam-plus/hcfgcklmbbanbcgkdfohjmakcpmghnbj
+        github: https://github.com/munierujp/qiita-team-plus
+        category: extension
+        image: /work-icons/qiita-team-plus.png
+      - key: cyber-xeed-plus
+        publicationEnded: true
+        title: CYBER XEED PLUS
+        description:
+          ja: 勤怠管理システムCYBER XEEDに便利な機能を追加するChrome拡張機能
+          en: A Chrome extension that adds useful features to the CYBER XEED attendance management system.
+        date: "2019-03-11"
+        url: https://chrome.google.com/webstore/detail/cyber-xeed-plus/fjcippambnmompkjifmbabafjemcccda
+        github: https://github.com/munierujp/cyber-xeed-plus
+        category: extension
+        image: /work-icons/cyber-xeed-plus.png
+      - key: kaibunmaker
+        title: 回文メーカー
+        titleLang: ja
+        description:
+          ja: 回文を作って共有できるサービス
+          en: A service for creating and sharing palindromes.
+        date: "2018-12-21"
+        url: https://kaibunmaker.com
+        github: https://github.com/kaibunmaker/kaibunmaker
+        category: web
+        image: /work-icons/kaibunmaker.png
+      - key: gasunit
+        title: GASUnit
+        description:
+          ja: Google Apps Script用のテストライブラリ
+          en: A testing library for Google Apps Script.
+        date: "2018-08-23"
+        url: https://github.com/gasunit/GASUnit
+        github: https://github.com/gasunit/GASUnit
+        category: library
+        image: /work-icons/gasunit.png
+      - key: direct_helper
+        publicationEnded: true
+        title: direct helper
+        description:
+          ja: ビジネスチャットツールdirectに便利な機能を追加するChrome拡張機能
+          en: A Chrome extension that adds useful features to the business chat tool direct.
+        date: "2018-04-07"
+        url: https://chrome.google.com/webstore/detail/direct-helper/fhbllgfoempopcijliicheinpdbohdic
+        github: https://github.com/munierujp/direct_helper
+        category: extension
+        image: /work-icons/direct_helper.png
+
+  - type: books
+    title:
+      ja: 書籍
+      en: Books
+    items:
+      - key: tech_do_book_vol_1
+        title: Tech Do Book Vol.1
+        date: "2019-04-14"
+        url: https://booth.pm/ja/items/1318348
+        image: /book-covers/tech-do-book-vol-1.jpg
+        imageWidth: 742
+        imageHeight: 1024
+        format:
+          ja: 技術同人誌
+          en: Technical zine (Japanese)
+        description:
+          ja: 「Go + Echoでウェブページをフェッチするツールを作る」の章を寄稿
+          en: Contributed the chapter “Go + Echoでウェブページをフェッチするツールを作る” (Building a web page fetching tool with
+            Go + Echo).
+
+  - type: talks
+    title:
+      ja: 登壇
+      en: Talks
+    items:
+      - key: nuxt-3-with-element-plus
+        title: Nuxt 3でElement Plusを使ってみた
+        titleLang: ja
+        date: "2023-05-18"
+        format: LT
+        eventTitle: "Vue.js v-tokyo Meetup #17"
+        image: /talk-covers/nuxt-3-with-element-plus.jpg
+        imageWidth: 1500
+        imageHeight: 844
+        eventUrl: https://vuejs-meetup.connpass.com/event/279254/
+        url: https://speakerdeck.com/munieru_jp/nuxt-3-with-element-plus
+        englishTitle: Using Element Plus with Nuxt 3
+      - key: air-conditioner-2018-08-29
+        title: エアコン本体とリモコンの温度設定にズレが生じる問題〜プログラムによる再現〜
+        titleLang: ja
+        date: "2018-08-29"
+        format: LT
+        eventTitle: "夏休みの宿題はだいじょうぶ？！Qiita/Qiitadon ファンミーティング #4"
+        eventTitleLang: ja
+        image: /talk-covers/air-conditioner-2018-08-29.jpg
+        imageWidth: 1024
+        imageHeight: 576
+        eventUrl: https://increments.connpass.com/event/98534/
+        url: https://speakerdeck.com/munieru_jp/2018-08-29
+        englishTitle: "Why air conditioner and remote temperature settings get out of sync: a simulation"
+        englishEventTitle: "Is your summer homework done?! Qiita/Qiitadon Fan Meeting #4"
+
+  - type: support
+    title:
+      ja: 活動を支援する
+      en: Support my work
+    items:
+      - key: github-sponsors
+        title: GitHub Sponsors
+        url: https://github.com/sponsors/munierujp
+        image: /service-icons/github.svg
+      - key: wish-list
+        title:
+          ja: ほしい物リスト
+          en: Wish list
+        url: https://amzn.asia/9qD1BsF
+        image: /service-icons/amazon.png
+      - key: giftee
+        title: giftee
+        url: https://giftee.com/u/munieru_jp
+        image: /service-icons/giftee.png

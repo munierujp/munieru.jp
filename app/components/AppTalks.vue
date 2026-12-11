@@ -1,13 +1,13 @@
 <template>
   <!-- 登壇一覧。カード全体から発表資料を開き、イベント名には独立したリンクを付ける。 -->
-  <UPageSection :title="t('ui.headings.talks')">
+  <UPageSection :title="section.title[locale]">
     <template #body>
       <UPageGrid
         as="ul"
         role="list"
       >
         <li
-          v-for="talk in talks"
+          v-for="talk in section.items"
           :key="talk.key"
           class="min-w-0"
         >
@@ -19,9 +19,10 @@
 </template>
 
 <script setup lang="ts">
-import { newestFirst } from '#shared/utils/newestFirst'
-import { talks as talkData } from '~/data/talks'
+import type { SectionOf } from '~~/config/homeContent'
 
-const { t } = useI18n()
-const talks = newestFirst(talkData)
+defineProps<{
+  section: SectionOf<'talks'>
+}>()
+const { locale } = useI18n()
 </script>

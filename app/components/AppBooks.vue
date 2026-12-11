@@ -1,12 +1,12 @@
 <template>
-  <UPageSection :title="t('ui.headings.books')">
+  <UPageSection :title="section.title[locale]">
     <template #body>
       <UPageGrid
         as="ul"
         role="list"
       >
         <li
-          v-for="book in books"
+          v-for="book in section.items"
           :key="book.key"
           class="min-w-0"
         >
@@ -18,9 +18,10 @@
 </template>
 
 <script setup lang="ts">
-import { newestFirst } from '#shared/utils/newestFirst'
-import { books as booksData } from '~/data/books'
+import type { SectionOf } from '~~/config/homeContent'
 
-const { t } = useI18n()
-const books = newestFirst(booksData)
+defineProps<{
+  section: SectionOf<'books'>
+}>()
+const { locale } = useI18n()
 </script>

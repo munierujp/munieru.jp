@@ -1,12 +1,12 @@
 <template>
-  <UPageSection :title="t('ui.headings.links')">
+  <UPageSection :title="section.title[locale]">
     <template #body>
       <ul
         class="flex flex-wrap items-center gap-3"
         role="list"
       >
         <li
-          v-for="link in home.links"
+          v-for="link in section.items"
           :key="link.title"
           class="min-w-0"
         >
@@ -18,7 +18,10 @@
 </template>
 
 <script setup lang="ts">
-import home from '#shared/data/home.yaml'
+import type { SectionOf } from '~~/config/homeContent'
 
-const { t } = useI18n()
+defineProps<{
+  section: SectionOf<'links'>
+}>()
+const { locale } = useI18n()
 </script>

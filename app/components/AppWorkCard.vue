@@ -14,7 +14,7 @@
           :src="work.image"
           :size="66"
           sizes="48px 480:10vw sm:10vw 660:66px"
-          :icon="category.icon"
+          :icon="categoryIcons[work.category]"
         />
         <AppIconLink
           class="relative z-1 shrink-0"
@@ -25,35 +25,33 @@
       </div>
       <p class="mt-3 text-sm text-muted">
         <!-- eslint-disable-next-line @intlify/vue-i18n/no-raw-text -- 分類と日付の区切り記号は日英で共通のため。 -->
-        {{ category.label }} / <time :datetime="work.date">{{ d(work.date, 'date') }}</time>
+        {{ categoryLabel }} / <time :datetime="work.date">{{ d(work.date, 'date') }}</time>
       </p>
     </template>
     <template #title>
       <span :lang="work.titleLang">{{ work.title }}</span> <UBadge v-if="work.publicationEnded">
-        {{ t('ui.publicationEnded') }}
+        {{ discontinuedLabel }}
       </UBadge>
     </template>
   </UPageCard>
 </template>
 
 <script setup lang="ts">
-import type { Work } from '~/types/Work'
+import type { SectionOf } from '~~/config/homeContent'
 import type { IconName } from '~/types/IconName'
 
-const props = defineProps<{
+defineProps<{
   /** 分類・公開状態・ソースコードを含む作品の情報。 */
-  work: Work
+  work: SectionOf<'works'>['items'][number]
+  categoryLabel: string
+  discontinuedLabel: string
 }>()
 const { locale, t, d } = useI18n()
 /** 作品の分類に対応する、ローカル同梱のアイコン名。 */
-const categoryIcons: Record<Work['category'], IconName> = {
+const categoryIcons: Record<SectionOf<'works'>['items'][number]['category'], IconName> = {
   web: 'i-lucide-globe',
   extension: 'i-lucide-puzzle',
   library: 'i-lucide-code',
   cli: 'i-lucide-terminal'
 }
-const category = computed(() => ({
-  label: t(`ui.categories.${props.work.category}`),
-  icon: categoryIcons[props.work.category]
-}))
 </script>
