@@ -18,7 +18,7 @@
 
 <script setup lang="ts">
 /** SVGを維持し、画像最適化と標準の代替表示を使う装飾アイコン。 */
-import type { IconName } from '~/types/IconName'
+import type { IconName } from '~~/config/homeContent'
 
 /* eslint-disable vue/require-default-prop -- 省略可能な画像設定はVue標準のundefinedを使い、明示的な既定値は指定しない。 */
 const { src, icon, size = 24, sizes } = defineProps<{

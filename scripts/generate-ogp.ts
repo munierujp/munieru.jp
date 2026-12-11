@@ -5,8 +5,8 @@ import { Renderer } from '@takumi-rs/core'
 import type { Node } from '@takumi-rs/core'
 import { BASE_URL, OG_IMAGE_PATH, OG_IMAGE_PATH_EN } from '../shared/utils/site.ts'
 import { OGP_WIDTH, OGP_HEIGHT } from '../shared/utils/ogp.ts'
-import ja from '../i18n/locales/ja.json' with { type: 'json' }
-import en from '../i18n/locales/en.json' with { type: 'json' }
+import { parse } from 'yaml'
+import { homeContentSchema } from '../config/homeContent.ts'
 
 // 必要な書体がない環境では、代替フォントで公開画像を上書きしない。
 if (process.platform !== 'darwin') throw new Error('OGPの再生成にはヒラギノのあるmacOSが必要です')
@@ -21,10 +21,12 @@ for (const weight of [3, 6, 9]) {
   await renderer.registerFont({ name: 'OGP Hiragino', weight: weight * 100, style: 'normal', data: await readFile(`/System/Library/Fonts/ヒラギノ角ゴシック W${weight}.ttc`) })
 }
 /** ネットワーク取得や一時コピーをせず、サイトと同じプロフィール画像を渡す。 */
-const images = [{ src: '/profile.png', data: await readFile(new URL('public/profile.png', root)) }]
+const yaml = await readFile(new URL('shared/data/home.yaml', root), 'utf8')
+const { profile } = homeContentSchema.parse(parse(yaml))
+const images = [{ src: profile.image.src, data: await readFile(new URL('public' + profile.image.src, root)) }]
 // 英語名も画像との余白を確保する、比較済みの文字サイズを使う。
-for (const [messages, nameSize, outputPath] of [[ja, 128, OG_IMAGE_PATH], [en, 113, OG_IMAGE_PATH_EN]] as const) {
-  const { name } = messages.site
+for (const [locale, nameSize, outputPath] of [['ja', 128, OG_IMAGE_PATH], ['en', 113, OG_IMAGE_PATH_EN]] as const) {
+  const name = profile.name[locale]
   /** 位置・字間・円形クリップはCSSで宣言し、計測と描画はTakumiへ任せる。 */
   const node: Node = {
     type: 'container',
@@ -33,7 +35,7 @@ for (const [messages, nameSize, outputPath] of [[ja, 128, OG_IMAGE_PATH], [en, 1
       { type: 'text', text: name, style: { display: 'flex', position: 'absolute', left: 64, top: 176, fontSize: nameSize, fontWeight: 900, lineHeight: 1, letterSpacing: -2, whiteSpace: 'nowrap' } },
       { type: 'text', text: OGP_SUBTITLE, style: { display: 'flex', position: 'absolute', left: 64, top: 328, fontSize: 64, fontWeight: 600, lineHeight: 1, letterSpacing: -1, whiteSpace: 'nowrap' } },
       { type: 'text', text: BASE_URL, style: { display: 'flex', position: 'absolute', left: 64, top: 414, fontSize: 44, fontWeight: 300, lineHeight: 1, whiteSpace: 'nowrap' } },
-      { type: 'image', src: '/profile.png', width: 448, height: 448, style: { position: 'absolute', left: 688, top: 91, width: 448, height: 448, borderRadius: 224, objectFit: 'cover' } }
+      { type: 'image', src: profile.image.src, width: 448, height: 448, style: { position: 'absolute', left: 688, top: 91, width: 448, height: 448, borderRadius: 224, objectFit: 'cover' } }
     ]
   }
   const output = new URL('public/' + outputPath, root)

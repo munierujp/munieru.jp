@@ -17,7 +17,7 @@
  * アイコンだけの外部リンクに、読み上げ名とNuxt UIのツールチップを付ける。
  * @remarks 説明はホバー・キーボードフォーカスで表示し、リンクの読み上げ名はaria-labelで保持する。
  */
-import type { IconName } from '~/types/IconName'
+import type { IconName } from '~~/config/homeContent'
 defineProps<{
   /** リンク先の公開URL。 */
   href: string
