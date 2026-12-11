@@ -168,9 +168,9 @@ Renovateの標準の`github-actions`マネージャーが`uses: docker://...`を
 
 ## ページのMarkdown版
 
-`npm run generate` 時にNitroの `prerender:generate` フックで対象ページのHTMLを受け取り、mdreamで `<main>` の本文と見出し・リンク・代替テキストのある画像を変換します。
+`npm run generate` 時にNitroが事前描画したHTMLの `<main>` をmdreamで変換します。Markdown用のページ登録は不要です。Nuxtのクロールが見つけるページのほか、通常の事前描画設定で生成するページも対象です。
 
-Markdown版を公開するページは、`shared/utils/pageMarkdown.ts` の `markdownPages` に末尾スラッシュ付きの正規パスとリンク名を追加します。たとえば `/works/` を追加すると `/works/index.md` が生成され、HTMLの代替リンクと `/llms.txt` から案内されます。英語版も公開する場合は `/en/works/` を追加します。ページの本文は `<main>` に置き、出力は静的生成後のプレビューで確認します。
+正規URLが `/works/` なら `/works/index.md`、明示的に `/works` なら `/works.md` を生成します。HTMLには代替リンクを追加し、公開用の `llms.txt` には生成したページの一覧を追記します。案内文は `public/llms.txt` で管理します。SPAフォールバックや `noindex` のページは対象外です。
 
 ## TypeScriptと型チェック
 
