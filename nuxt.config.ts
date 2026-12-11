@@ -84,7 +84,7 @@ export default defineNuxtConfig({
   },
   hooks: {
     'nitro:init': (nitro) => {
-      nitro.hooks.hook('prerender:done', result => writePageMarkdown(result, nitro.options.output.publicDir))
+      nitro.hooks.hook('prerender:done', ({ prerenderedRoutes }) => writePageMarkdown(prerenderedRoutes, nitro.options.output.publicDir))
     }
   },
   /** 静的配信と事前描画するページ。出力先は標準の.output/publicを使う。 */

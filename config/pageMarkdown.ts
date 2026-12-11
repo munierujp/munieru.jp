@@ -3,62 +3,66 @@ import path from 'node:path'
 import { ELEMENT_NODE, TEXT_NODE, htmlToMarkdown, type ElementNode, type TextNode } from '@mdream/js'
 import { parseHtml } from '@mdream/js/parse'
 import { filterPlugin, isolateMainPlugin } from '@mdream/js/plugins'
-import type { NitroHooks } from 'nitropack/types'
+import type { PrerenderRoute } from 'nitropack/types'
 import { BASE_URL } from '../shared/utils/site'
 
+const markdownPlugins = [
+  isolateMainPlugin(),
+  filterPlugin({ exclude: ['nav', 'button', 'svg', '[aria-hidden="true"]', 'img[alt=""]'] })
+]
+
 /**
- * 事前描画されたHTMLからMarkdown版を作り、HTMLとllms.txtから案内する。
- * @param result - Nitroが書き出したルートの一覧
+ * 対象ページのMarkdown本文と案内リンクを生成する。
+ * @param html - 事前描画されたHTML
+ * @param routeUrl - 事前描画したルートのURL
+ * @returns 公開対象ページのMarkdownとリンク
+ */
+function convertPage (html: string, routeUrl: URL) {
+  const nodes = parseHtml(html).events.map(({ node }) => node)
+  const elements = nodes.filter((node): node is ElementNode => node.type === ELEMENT_NODE)
+  if (elements.every(({ name }) => name !== 'main')) return
+
+  const canonical = elements.find(({ name, attributes }) => name === 'link' && attributes.rel === 'canonical')?.attributes.href
+  const robots = elements.find(({ name, attributes }) => name === 'meta' && attributes.name === 'robots')?.attributes.content
+  const url = new URL(canonical || routeUrl.href, routeUrl)
+  if (url.origin !== routeUrl.origin ||
+      url.pathname.replace(/\/$/, '') !== routeUrl.pathname.replace(/\/$/, '') ||
+      /\b(?:noindex|none)\b/i.test(robots ?? '')) return
+
+  const href = url.pathname.endsWith('/') ? url.pathname + 'index.md' : url.pathname.replace(/\.html$/, '') + '.md'
+  const title = nodes.find((node): node is TextNode => node.type === TEXT_NODE && node.parent?.name === 'title')?.value.trim()
+  const label = (title || url.pathname).replaceAll(/[\\[\]]/g, String.raw`\$&`)
+  const markdown = htmlToMarkdown(html, { origin: url.href, plugins: markdownPlugins })
+  return { href, markdown: markdown.trimEnd() + '\n', link: `- [${label}](<${new URL(href, BASE_URL)}>)` }
+}
+
+/**
+ * 事前描画したページのMarkdown版を保存し、HTMLとllms.txtにリンクを追加する。
+ * @param routes - Nitroが書き出したルートの一覧
  * @param publicDir - 静的生成の出力ディレクトリ
  */
-export async function writePageMarkdown (result: Parameters<NitroHooks['prerender:done']>[0], publicDir: string) {
-  const pages = new Map<string, string>()
-  for (const { fileName, route } of result.prerenderedRoutes) {
+export async function writePageMarkdown (routes: PrerenderRoute[], publicDir: string) {
+  const links = new Map<string, string>()
+  for (const { fileName, route } of routes) {
     if (!fileName?.endsWith('.html') || ['/200.html', '/404.html'].includes(route)) continue
 
     const htmlFile = path.join(publicDir, fileName)
     const html = await readFile(htmlFile, 'utf8')
-    const nodes = parseHtml(html).events.map(({ node }) => node)
-    const elements = nodes.filter((node): node is ElementNode => node.type === ELEMENT_NODE)
-    if (elements.every(({ name }) => name !== 'main')) continue
-
-    const canonical = elements.find(({ name, attributes }) => name === 'link' && attributes.rel === 'canonical')?.attributes.href
-    const robots = elements.find(({ name, attributes }) => name === 'meta' && attributes.name === 'robots')?.attributes.content
     const routeUrl = new URL(route, BASE_URL)
-    // 正規URLの指定がないディレクトリは、Nitroのindex.html配置に合わせる。
     if (fileName.endsWith('/index.html') && !routeUrl.pathname.endsWith('/')) routeUrl.pathname += '/'
-    const pageUrl = canonical ? new URL(canonical, routeUrl) : routeUrl
-    if (pageUrl.origin !== routeUrl.origin ||
-        pageUrl.pathname.replace(/\/$/, '') !== routeUrl.pathname.replace(/\/$/, '') ||
-        /\b(?:noindex|none)\b/i.test(robots ?? '')) continue
+    const page = convertPage(html, routeUrl)
+    if (!page) continue
 
-    const markdownPath = pageUrl.pathname.endsWith('/')
-      ? pageUrl.pathname + 'index.md'
-      : pageUrl.pathname.replace(/\.html$/, '') + '.md'
-    const output = path.join(publicDir, decodeURI(markdownPath))
-    const markdown = htmlToMarkdown(html, {
-      origin: pageUrl.href,
-      plugins: [
-        // サイト共通のヘッダーやフッターを除き、本文に絞る。
-        isolateMainPlugin(),
-        // 本文内の操作や装飾を省き、リンクと意味のある画像を残す。
-        filterPlugin({ exclude: ['nav', 'button', 'svg', '[aria-hidden="true"]', 'img[alt=""]'] })
-      ]
-    })
-
+    const output = path.join(publicDir, decodeURI(page.href))
     await mkdir(path.dirname(output), { recursive: true })
-    await writeFile(output, markdown.trimEnd() + '\n')
-    const alternate = `<link rel="alternate" type="text/markdown" href="${markdownPath.replaceAll('&', '&amp;')}">`
+    await writeFile(output, page.markdown)
+    const alternate = `<link rel="alternate" type="text/markdown" href="${page.href.replaceAll('&', '&amp;')}">`
     await writeFile(htmlFile, html.replace('</head>', () => alternate + '</head>'))
-
-    const title = nodes.find((node): node is TextNode => node.type === TEXT_NODE && node.parent?.name === 'title')?.value.trim()
-    const label = (title || pageUrl.pathname).replaceAll(/[\\[\]]/g, String.raw`\$&`)
-    pages.set(markdownPath, `- [${label}](<${new URL(markdownPath, BASE_URL)}>)`)
+    links.set(page.href, page.link)
   }
 
-  // 案内文と、実際に生成したMarkdownの一覧を公開ファイルにまとめる。
-  if (pages.size === 0) return
-  const introduction = await readFile(new URL('../public/llms.txt', import.meta.url), 'utf8')
-  const links = pages.entries().toArray().toSorted(([a], [b]) => a.localeCompare(b)).map(([, link]) => link).join('\n')
-  await writeFile(path.join(publicDir, 'llms.txt'), `${introduction.trimEnd()}\n\n## Pages\n\n${links}\n`)
+  if (links.size === 0) return
+  const intro = await readFile(new URL('../public/llms.txt', import.meta.url), 'utf8')
+  const pages = links.entries().toArray().toSorted(([a], [b]) => a.localeCompare(b)).map(([, link]) => link)
+  await writeFile(path.join(publicDir, 'llms.txt'), [intro.trimEnd(), '## Pages', pages.join('\n') + '\n'].join('\n\n'))
 }
