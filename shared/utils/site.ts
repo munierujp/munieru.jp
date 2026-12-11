@@ -7,7 +7,7 @@ export const REPOSITORY_URL = 'https://github.com/munierujp/munieru.jp'
 export const BASE_URL = 'https://munieru.jp/'
 
 /** 日英トップのMarkdown版を出力・案内するパス。 */
-export const homeMarkdownPaths = { ja: '/index.md', en: '/en/index.md' }
+export const HOME_MARKDOWN_PATHS = { ja: '/index.md', en: '/en/index.md' }
 
 /** メタ情報とフッターで共有する、先頭の`@`を含まないXアカウント名。 */
 export const X_ID = 'munieru_jp'

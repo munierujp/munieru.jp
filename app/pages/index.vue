@@ -12,7 +12,7 @@
 
 <script setup lang="ts">
 import { serviceLinks } from '~/data/serviceLinks'
-import { homeMarkdownPaths } from '#shared/utils/site'
+import { HOME_MARKDOWN_PATHS } from '#shared/utils/site'
 
 // トップページのSEO情報とプロフィールの構造化データを、言語に追従する値で登録する。
 const { locale, t } = useI18n()
@@ -46,7 +46,7 @@ useHead(localeHead)
 useHead(() => ({
   link: [
     { rel: 'manifest', href: `/manifest/${locale.value}.webmanifest` },
-    { rel: 'alternate', type: 'text/markdown', href: homeMarkdownPaths[locale.value] }
+    { rel: 'alternate', type: 'text/markdown', href: HOME_MARKDOWN_PATHS[locale.value] }
   ]
 }))
 // WebSiteと翻訳関係はモジュールに任せ、プロフィールページと人物情報を定義する。
