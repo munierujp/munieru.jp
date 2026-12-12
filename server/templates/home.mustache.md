@@ -46,17 +46,19 @@
 {{#books}}
 ### [{{title}}](<{{{url}}}>)
 
+![{{coverLabel}}](<{{{coverUrl}}}>)
+
 {{{format}}} / {{date}}
 
 {{{description}}}
-
-![{{coverLabel}}](<{{{coverUrl}}}>)
 
 {{/books}}
 ## {{{headings.talks}}}
 
 {{#talks}}
 ### [{{title}}](<{{{url}}}>)
+
+![{{coverLabel}}](<{{{coverUrl}}}>)
 
 {{#isEnglish}}
 {{#englishTitle}}
@@ -74,8 +76,6 @@
 
 {{/englishEventTitle}}
 {{/isEnglish}}
-![{{coverLabel}}](<{{{coverUrl}}}>)
-
 {{/talks}}
 ## {{{headings.support}}}
 
