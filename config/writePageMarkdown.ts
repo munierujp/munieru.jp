@@ -27,7 +27,6 @@ export const writePageMarkdown: NitroHooks['prerender:generate'] = async (page, 
     // リンク横のロゴなど、代替テキストがない装飾画像を省く。
     clean: { emptyImages: true }
   })
-  if (!markdown.startsWith('---\ntitle: ')) throw new Error(`HTMLのページタイトルが空です: ${page.route}`)
 
   const output = path.join(nitro.options.output.publicDir, getPageMarkdownPath(page.route))
   await mkdir(path.dirname(output), { recursive: true })
