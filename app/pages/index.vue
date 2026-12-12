@@ -1,5 +1,16 @@
 <template>
   <main>
+    <Head>
+      <Link
+        rel="alternate"
+        type="text/markdown"
+        :href="locale === 'en' ? '/en/index.md' : '/index.md'"
+      />
+      <Link
+        rel="describedby"
+        href="/llms.txt"
+      />
+    </Head>
     <AppProfile />
     <AppLinks />
     <AppSkills />
@@ -11,7 +22,6 @@
 </template>
 
 <script setup lang="ts">
-import { defineLink } from '@unhead/vue'
 import { serviceLinks } from '~/data/serviceLinks'
 
 // トップページのSEO情報とプロフィールの構造化データを、言語に追従する値で登録する。
@@ -42,14 +52,9 @@ useSeoMeta({
   twitterImageAlt: imageAlt
 })
 useHead(localeHead)
+// ホーム画面用の名前・起動先をページの言語に合わせる。言語選択ではHTMLごと読み直す。
 useHead(() => ({
-  link: [
-    // ホーム画面用の名前・起動先をページの言語に合わせる。
-    { rel: 'manifest', href: `/manifest/${locale.value}.webmanifest` },
-    // 対応するMarkdown版とサイトの案内ファイルをHTMLから発見できるようにする。
-    { rel: 'alternate', type: 'text/markdown', href: locale.value === 'en' ? '/en/index.md' : '/index.md' },
-    defineLink({ rel: 'describedby', href: '/llms.txt' })
-  ]
+  link: [{ rel: 'manifest', href: `/manifest/${locale.value}.webmanifest` }]
 }))
 // WebSiteと翻訳関係はモジュールに任せ、プロフィールページと人物情報を定義する。
 useSchemaOrg([
