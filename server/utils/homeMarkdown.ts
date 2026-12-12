@@ -40,53 +40,40 @@ export async function homeMarkdownResponse (locale: keyof typeof messages): Prom
     throw new Error('Markdownテンプレート home.md.mustache が見つかりません')
   }
 
-  const { site, nuxtSiteConfig, profile, ui } = messages[locale]
-  const markdown = Mustache.render(template, {
-    site,
-    profile,
-    ui,
-    siteLinkLabel: linkLabel(nuxtSiteConfig.name),
-    homeUrl: locale === 'en' ? new URL('en/', BASE_URL).href : BASE_URL,
-    profileImageLabel: linkLabel(ui.profileImage),
+  const { ui } = messages[locale]
+  const isEnglish = locale === 'en'
+  const view = {
+    ...messages[locale],
+    isEnglish,
+    homeUrl: isEnglish ? new URL('en/', BASE_URL).href : BASE_URL,
     profileImageUrl: new URL('/profile.png', BASE_URL).href,
-    serviceLinks: serviceLinks.map(({ title, url }) => ({ label: linkLabel(title), url })),
+    serviceLinks,
     skills: skills.map(({ name }) => typeof name === 'string' ? name : name[locale]),
     works: newestFirst(works).map(work => ({
-      title: work.publicationEnded ? work.title : linkLabel(work.title),
-      url: work.publicationEnded ? undefined : work.url,
+      ...work,
       category: ui.categories[work.category],
-      date: work.date,
       description: work.description[locale],
       sourceUrl: work.publicationEnded || work.github !== work.url ? work.github : undefined
     })),
     books: newestFirst(books).map(book => ({
-      title: linkLabel(book.title),
-      url: book.url,
+      ...book,
       format: book.format[locale],
-      date: book.date,
       description: book.description[locale],
-      coverLabel: linkLabel(ui.cover.replace('{title}', () => book.title)),
+      coverLabel: ui.cover.replace('{title}', () => book.title),
       coverUrl: new URL(book.image, BASE_URL).href
     })),
     talks: newestFirst(talks).map(talk => ({
-      title: linkLabel(talk.title),
-      url: talk.url,
-      englishTitle: locale === 'en' ? talk.englishTitle : undefined,
-      format: talk.format,
-      date: talk.date,
-      eventTitle: linkLabel(talk.eventTitle),
-      eventUrl: talk.eventUrl,
-      englishEventTitle: locale === 'en' ? talk.englishEventTitle : undefined,
-      coverLabel: linkLabel(ui.cover.replace('{title}', () => talk.title)),
+      ...talk,
+      coverLabel: ui.cover.replace('{title}', () => talk.title),
       coverUrl: new URL(talk.image, BASE_URL).href
     })),
     supportLinks: supportLinks.map(({ title, url }) => ({
-      label: linkLabel(typeof title === 'string' ? title : title[locale] ?? url),
+      title: typeof title === 'string' ? title : title[locale] ?? url,
       url
     }))
-  })
+  }
 
-  return new Response(markdown, {
+  return new Response(Mustache.render(template, view, undefined, { escape: linkLabel }), {
     headers: { 'Content-Type': 'text/markdown; charset=utf-8' }
   })
 }

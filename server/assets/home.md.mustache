@@ -1,6 +1,6 @@
 # {{{site.name}}} ({{{site.alternateName}}})
 
-[{{{siteLinkLabel}}}](<{{{homeUrl}}}>)
+[{{nuxtSiteConfig.name}}](<{{{homeUrl}}}>)
 
 {{{profile.summary}}}
 
@@ -8,12 +8,12 @@
 
 {{{profile.hobbies}}}
 
-![{{{profileImageLabel}}}](<{{{profileImageUrl}}}>)
+![{{ui.profileImage}}](<{{{profileImageUrl}}}>)
 
 ## {{{ui.headings.links}}}
 
 {{#serviceLinks}}
-- [{{{label}}}](<{{{url}}}>)
+- [{{title}}](<{{{url}}}>)
 {{/serviceLinks}}
 
 ## {{{ui.headings.skills}}}
@@ -25,7 +25,12 @@
 ## {{{ui.headings.works}}}
 
 {{#works}}
-### {{#url}}[{{{title}}}](<{{{url}}}>){{/url}}{{^url}}{{{title}}}（{{{ui.publicationEnded}}}）{{/url}}
+{{#publicationEnded}}
+### {{{title}}}（{{{ui.publicationEnded}}}）
+{{/publicationEnded}}
+{{^publicationEnded}}
+### [{{title}}](<{{{url}}}>)
+{{/publicationEnded}}
 
 {{{category}}} / {{date}}
 {{#description}}
@@ -41,37 +46,41 @@
 ## {{{ui.headings.books}}}
 
 {{#books}}
-### [{{{title}}}](<{{{url}}}>)
+### [{{title}}](<{{{url}}}>)
 
 {{{format}}} / {{date}}
 
 {{{description}}}
 
-![{{{coverLabel}}}](<{{{coverUrl}}}>)
+![{{coverLabel}}](<{{{coverUrl}}}>)
 
 {{/books}}
 ## {{{ui.headings.talks}}}
 
 {{#talks}}
-### [{{{title}}}](<{{{url}}}>)
+### [{{title}}](<{{{url}}}>)
 
+{{#isEnglish}}
 {{#englishTitle}}
 {{{englishTitle}}}
 
 {{/englishTitle}}
+{{/isEnglish}}
 {{{format}}} / {{date}}
 
-[{{{eventTitle}}}](<{{{eventUrl}}}>)
+[{{eventTitle}}](<{{{eventUrl}}}>)
 
+{{#isEnglish}}
 {{#englishEventTitle}}
 {{{englishEventTitle}}}
 
 {{/englishEventTitle}}
-![{{{coverLabel}}}](<{{{coverUrl}}}>)
+{{/isEnglish}}
+![{{coverLabel}}](<{{{coverUrl}}}>)
 
 {{/talks}}
 ## {{{ui.headings.support}}}
 
 {{#supportLinks}}
-- [{{{label}}}](<{{{url}}}>)
+- [{{title}}](<{{{url}}}>)
 {{/supportLinks}}
