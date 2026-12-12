@@ -7,6 +7,7 @@ import { talks } from '~/data/talks'
 import { works } from '~/data/works'
 import en from '../../i18n/locales/en.json' with { type: 'json' }
 import ja from '../../i18n/locales/ja.json' with { type: 'json' }
+import { newestFirst } from '../../shared/utils/newestFirst'
 import { BASE_URL } from '../../shared/utils/site'
 import template from '../templates/home.handlebars.md'
 
@@ -20,15 +21,6 @@ const renderMarkdown = Handlebars.compile(template)
  */
 function linkLabel (label: string): string {
   return label.replaceAll(/[\\[\]]/g, String.raw`\$&`)
-}
-
-/**
- * HTMLの一覧と同じく公開日が新しい項目から並べる。
- * @param items - 元の一覧
- * @returns 日付の降順に並べた一覧
- */
-function newestFirst<T extends { date: string }> (items: T[]): T[] {
-  return items.toSorted((a, b) => b.date.localeCompare(a.date))
 }
 
 /**
@@ -48,32 +40,32 @@ export function homeMarkdownResponse (locale: keyof typeof messages): Response {
     coverUrl: new URL(item.image, BASE_URL).href
   })
 
-  const view = {
+  const templateData = {
+    locale,
     profile,
     headings: ui.headings,
+    categories: ui.categories,
     publicationEndedLabel: ui.publicationEnded,
     title: nuxtSiteConfig.name,
-    isEnglish,
     profileImageAlt: ui.profileImage,
     profileImageUrl: new URL('/profile.png', BASE_URL).href,
     serviceLinks,
     skills: skills.map(({ name }) => localize(name)),
     works: newestFirst(works).map(work => ({
       ...work,
-      category: ui.categories[work.category],
-      description: work.description[locale],
       sourceUrl: work.publicationEnded || work.github !== work.url ? work.github : undefined
     })),
-    books: newestFirst(books).map(book => ({
-      ...withCover(book),
-      format: book.format[locale],
-      description: book.description[locale]
+    books: newestFirst(books).map(book => withCover(book)),
+    talks: newestFirst(talks).map(talk => ({
+      ...withCover(talk),
+      englishTitle: isEnglish ? talk.englishTitle : undefined,
+      englishEventTitle: isEnglish ? talk.englishEventTitle : undefined
     })),
-    talks: newestFirst(talks).map(talk => withCover(talk)),
     supportLinks: supportLinks.map(({ title, url }) => ({ title: localize(title) ?? url, url }))
   }
 
-  return new Response(renderMarkdown(view, { helpers: { linkLabel } }), {
+  const markdown = renderMarkdown(templateData, { helpers: { linkLabel } })
+  return new Response(markdown, {
     headers: { 'Content-Type': 'text/markdown; charset=utf-8' }
   })
 }

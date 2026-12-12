@@ -29,11 +29,11 @@
 ### [{{{linkLabel title}}}](<{{{url}}}>)
 {{/if}}
 
-{{{category}}} / {{{date}}}
-{{#if description}}
+{{{lookup @root.categories category}}} / {{{date}}}
+{{#with (lookup description @root.locale)}}
 
-{{{description}}}
-{{/if}}
+{{{this}}}
+{{/with}}
 {{#if sourceUrl}}
 
 [GitHub](<{{{sourceUrl}}}>)
@@ -47,9 +47,9 @@
 
 ![{{{linkLabel coverLabel}}}](<{{{coverUrl}}}>)
 
-{{{format}}} / {{{date}}}
+{{{lookup format @root.locale}}} / {{{date}}}
 
-{{{description}}}
+{{{lookup description @root.locale}}}
 
 {{/each}}
 ## {{{headings.talks}}}
@@ -59,21 +59,17 @@
 
 ![{{{linkLabel coverLabel}}}](<{{{coverUrl}}}>)
 
-{{#if @root.isEnglish}}
 {{#if englishTitle}}
 {{{englishTitle}}}
 
-{{/if}}
 {{/if}}
 {{{format}}} / {{{date}}}
 
 [{{{linkLabel eventTitle}}}](<{{{eventUrl}}}>)
 
-{{#if @root.isEnglish}}
 {{#if englishEventTitle}}
 {{{englishEventTitle}}}
 
-{{/if}}
 {{/if}}
 {{/each}}
 ## {{{headings.support}}}
