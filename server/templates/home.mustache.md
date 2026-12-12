@@ -1,4 +1,4 @@
-# {{{site.name}}} ({{{site.alternateName}}})
+# {{{title}}}
 
 [{{nuxtSiteConfig.name}}](<{{{homeUrl}}}>)
 
