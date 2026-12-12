@@ -2,7 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { htmlToMarkdown } from '@mdream/js'
 import { clean } from '@mdream/js/clean'
-import { filterPlugin, frontmatterPlugin } from '@mdream/js/plugins'
+import { filterPlugin, frontmatterPlugin, isolateMainPlugin } from '@mdream/js/plugins'
 import type { NitroHooks } from 'nitropack/types'
 import { getPageMarkdownPath } from '../shared/utils/pageMarkdown'
 import { BASE_URL } from '../shared/utils/site'
@@ -26,12 +26,10 @@ export const writePageMarkdown: NitroHooks['prerender:generate'] = async (page, 
     clean: clean({ emptyImages: true }),
     plugins: [
       frontmatterPlugin(),
-      filterPlugin({
-        // headからタイトルを取り、mainだけを本文にする。
-        include: ['head', 'main'],
-        // フロントマターはタイトルに絞る。
-        exclude: ['meta']
-      })
+      // mainを優先し、見つからない場合は見出しをもとに本文を抽出する。
+      isolateMainPlugin(),
+      // フロントマターはタイトルに絞る。
+      filterPlugin({ exclude: ['meta'] })
     ]
   })
   if (!markdown.startsWith('---\ntitle: ')) throw new Error(`HTMLのページタイトルが空です: ${page.route}`)
