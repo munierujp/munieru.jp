@@ -168,9 +168,9 @@ Renovateの標準の`github-actions`マネージャーが`uses: docker://...`を
 
 ## トップページのMarkdown版
 
-`npm run generate` は、NitroのMarkdown用ルート `/index.md` と `/en/index.md` を事前描画します。`server/utils/homeMarkdown.ts` が `server/templates/home.handlebars.md` をテキストとしてインポートし、コンテンツデータと翻訳をHandlebarsで差し込みます。テンプレートではリンク名や画像の代替テキストには `{{{linkLabel 変数}}}` を使い、角括弧とバックスラッシュをMarkdown用にエスケープします。本文やURLには `{{{変数}}}` を使います。画像は `public/` にある元画像の公開URLを使います。Netlifyでは各言語のルートにHTTPの `Link` ヘッダーを付け、対応するMarkdown版を案内します。`llms.txt` は静的ファイルとして配信します。
+`npm run generate` は、NitroのMarkdown用ルート `/index.md` と `/en/index.md` を事前描画します。`server/utils/homeMarkdown.ts` が `server/templates/home.handlebars.md` をテキストとしてインポートし、コンテンツデータと翻訳をHandlebarsで差し込みます。テンプレートではリンク名や画像の代替テキストには `{{{linkLabel 変数}}}` を使い、角括弧とバックスラッシュをMarkdown用にエスケープします。本文やURLには `{{{変数}}}` を使います。画像は `public/` にある元画像の公開URLを使います。日英トップのHTMLの `<head>` では、`rel="alternate" type="text/markdown"` で対応するMarkdown版を、`rel="describedby"` で静的ファイルの `/llms.txt` を案内します。NetlifyのHTTP `Link` ヘッダーでも各言語のMarkdown版を案内します。
 
-別ページのMarkdown版を公開する際は、対応する生成処理とルートを追加し、`nuxt.config.ts` の事前描画対象、`netlify.toml` の代替リンク、`public/llms.txt` を更新します。ページ更新時の確認箇所は[内容の更新ガイド](content.md#markdown版の更新)を参照してください。
+別ページのMarkdown版を公開する際は、対応する生成処理とルートを追加し、`nuxt.config.ts` の事前描画対象、HTMLの `<head>` と `netlify.toml` の案内リンク、`public/llms.txt` を更新します。ページ更新時の確認箇所は[内容の更新ガイド](content.md#markdown版の更新)を参照してください。
 
 ## TypeScriptと型チェック
 
