@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { htmlToMarkdown } from '@mdream/js'
+import { clean } from '@mdream/js/clean'
 import { filterPlugin, frontmatterPlugin } from '@mdream/js/plugins'
 import type { NitroHooks } from 'nitropack/types'
 import { getPageMarkdownPath } from '../shared/utils/pageMarkdown'
@@ -21,13 +22,15 @@ export const writePageMarkdown: NitroHooks['prerender:generate'] = async (page, 
 
   const markdown = htmlToMarkdown(page.contents, {
     origin: new URL(page.route, BASE_URL).href,
+    // リンク横のロゴなど、代替テキストがない装飾画像を省く。
+    clean: clean({ emptyImages: true }),
     plugins: [
       frontmatterPlugin(),
       filterPlugin({
         // headからタイトルを取り、mainだけを本文にする。
         include: ['head', 'main'],
-        // フロントマターはタイトルに絞り、本文の装飾画像は省く。
-        exclude: ['meta', 'img[alt=""]']
+        // フロントマターはタイトルに絞る。
+        exclude: ['meta']
       })
     ]
   })
