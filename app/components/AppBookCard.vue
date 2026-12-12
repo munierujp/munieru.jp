@@ -3,7 +3,12 @@
     :as="{ root: 'article', title: 'h3' }"
     class="h-full"
     :title="book.title"
-    :description="book.description[locale]"
+    :ui="{
+      header: 'mb-3',
+      body: 'grid grid-cols-1 content-start',
+      title: 'row-start-2',
+      description: 'contents'
+    }"
     :to="book.url"
     target="_blank"
   >
@@ -19,9 +24,14 @@
         loading="lazy"
         decoding="async"
       />
-      <p class="mt-3 text-sm text-muted">
+    </template>
+    <template #description>
+      <p class="row-start-1 mb-4 text-sm text-muted">
         <!-- eslint-disable-next-line @intlify/vue-i18n/no-raw-text -- 形式と日付の区切り記号は日英で共通のため。 -->
         {{ book.format[locale] }} / <time :datetime="book.date">{{ d(book.date, 'date') }}</time>
+      </p>
+      <p class="row-start-3 mt-1">
+        {{ book.description[locale] }}
       </p>
     </template>
   </UPageCard>
