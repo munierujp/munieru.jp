@@ -10,7 +10,7 @@ import { BASE_URL } from '../shared/utils/site'
 const markdownRoutes = new Set(['/', '/en/'])
 
 /**
- * 対象ページの事前描画HTMLからMarkdown版を生成する。
+ * 対象ページの事前描画HTMLをMarkdownに変換し、配信用ファイルに書き出す。
  * @param page - Nitroが事前描画したルート
  * @param nitro - 静的生成の出力先を持つNitroインスタンス
  */
@@ -25,6 +25,7 @@ export const writePageMarkdown: NitroHooks['prerender:generate'] = async (page, 
       filterPlugin({
         // ヘッダーやフッターを除き、ページ本文だけを変換する。
         include: ['main'],
+        // リンク横のロゴなど、本文に情報を足さない装飾画像を省く。
         exclude: ['img[alt=""]']
       })
     ]
