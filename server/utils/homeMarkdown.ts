@@ -49,11 +49,13 @@ export function homeMarkdownResponse (locale: keyof typeof messages): Response {
 
   const view = {
     profile,
-    ui,
+    headings: ui.headings,
+    publicationEndedLabel: ui.publicationEnded,
     siteName: nuxtSiteConfig.name,
     title: nuxtSiteConfig.name,
     isEnglish,
     homeUrl: isEnglish ? new URL('en/', BASE_URL).href : BASE_URL,
+    profileImageAlt: ui.profileImage,
     profileImageUrl: new URL('/profile.png', BASE_URL).href,
     serviceLinks,
     skills: skills.map(({ name }) => localize(name)),

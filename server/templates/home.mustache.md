@@ -8,25 +8,25 @@
 
 {{{profile.hobbies}}}
 
-![{{ui.profileImage}}](<{{{profileImageUrl}}}>)
+![{{profileImageAlt}}](<{{{profileImageUrl}}}>)
 
-## {{{ui.headings.links}}}
+## {{{headings.links}}}
 
 {{#serviceLinks}}
 - [{{title}}](<{{{url}}}>)
 {{/serviceLinks}}
 
-## {{{ui.headings.skills}}}
+## {{{headings.skills}}}
 
 {{#skills}}
 - {{{.}}}
 {{/skills}}
 
-## {{{ui.headings.works}}}
+## {{{headings.works}}}
 
 {{#works}}
 {{#publicationEnded}}
-### {{{title}}}（{{{ui.publicationEnded}}}）
+### {{{title}}}（{{{publicationEndedLabel}}}）
 {{/publicationEnded}}
 {{^publicationEnded}}
 ### [{{title}}](<{{{url}}}>)
@@ -43,7 +43,7 @@
 {{/sourceUrl}}
 
 {{/works}}
-## {{{ui.headings.books}}}
+## {{{headings.books}}}
 
 {{#books}}
 ### [{{title}}](<{{{url}}}>)
@@ -55,7 +55,7 @@
 ![{{coverLabel}}](<{{{coverUrl}}}>)
 
 {{/books}}
-## {{{ui.headings.talks}}}
+## {{{headings.talks}}}
 
 {{#talks}}
 ### [{{title}}](<{{{url}}}>)
@@ -79,7 +79,7 @@
 ![{{coverLabel}}](<{{{coverUrl}}}>)
 
 {{/talks}}
-## {{{ui.headings.support}}}
+## {{{headings.support}}}
 
 {{#supportLinks}}
 - [{{title}}](<{{{url}}}>)
