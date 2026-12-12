@@ -9,12 +9,6 @@ import { BASE_URL } from '../shared/utils/site'
 /** Markdown版を公開するページのパス。 */
 const markdownRoutes = new Set(['/', '/en/'])
 
-const bodyFilter = filterPlugin({
-  // ヘッダーやフッターを除き、ページ本文だけを変換する。
-  include: ['main'],
-  exclude: ['img[alt=""]']
-})
-
 /**
  * 対象ページの事前描画HTMLからMarkdown版を生成する。
  * @param page - Nitroが事前描画したルート
@@ -27,7 +21,13 @@ export const writePageMarkdown: NitroHooks['prerender:generate'] = async (page, 
 
   const markdown = htmlToMarkdown(page.contents, {
     origin: new URL(page.route, BASE_URL).href,
-    plugins: [bodyFilter]
+    plugins: [
+      filterPlugin({
+        // ヘッダーやフッターを除き、ページ本文だけを変換する。
+        include: ['main'],
+        exclude: ['img[alt=""]']
+      })
+    ]
   })
   if (!markdown) throw new Error(`変換結果のMarkdownが空です: ${page.route}`)
 
