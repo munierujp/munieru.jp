@@ -36,7 +36,7 @@ function newestFirst<T extends { date: string }> (items: T[]): T[] {
  * @returns Markdownのレスポンス
  */
 export function homeMarkdownResponse (locale: keyof typeof messages): Response {
-  const { nuxtSiteConfig, profile, site, ui } = messages[locale]
+  const { nuxtSiteConfig, profile, ui } = messages[locale]
   const isEnglish = locale === 'en'
   const localize = (text: string | Record<string, string>) => typeof text === 'string' ? text : text[locale]
 
@@ -51,7 +51,7 @@ export function homeMarkdownResponse (locale: keyof typeof messages): Response {
     profile,
     ui,
     siteName: nuxtSiteConfig.name,
-    title: `${site.name} (${site.alternateName})`,
+    title: nuxtSiteConfig.name,
     isEnglish,
     homeUrl: isEnglish ? new URL('en/', BASE_URL).href : BASE_URL,
     profileImageUrl: new URL('/profile.png', BASE_URL).href,
