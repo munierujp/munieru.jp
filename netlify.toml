@@ -8,3 +8,16 @@ for = "/_ipx/f_webp&*/*"
 
 [headers.values]
 Content-Type = "image/webp"
+
+# ページごとのMarkdown版をHTTPの代替リンクで案内する。
+[[headers]]
+for = "/"
+
+[headers.values]
+Link = '</index.md>; rel="alternate"; type="text/markdown"'
+
+[[headers]]
+for = "/en/"
+
+[headers.values]
+Link = '</en/index.md>; rel="alternate"; type="text/markdown"'

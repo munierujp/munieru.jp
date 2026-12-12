@@ -28,6 +28,12 @@ GitHubリンクはそのまま表示します。作品・書籍・登壇は日�
 作品の`image`に`/work-icons/ファイル名`を指定すると専用アイコンを表示します。
 画像が未指定または読み込めない場合は分類アイコンを表示します。既存画像の取得元は[作品アイコンの説明](work-icons.md)に記録しています。
 
+## Markdown版の更新
+
+日英トップのMarkdown版は、`app/data/` の公開データと `i18n/locales/` の翻訳から生成します。プロフィールや既存一覧の項目を更新すると、次回の静的生成でHTMLとMarkdownの両方に反映されます。
+
+トップページにセクションを追加・削除したり、掲載内容や並び順を変更したりするときは、Codexなどに依頼する場合も、日英共通の `server/templates/home.handlebars.md` でMarkdownの構成を一緒に確認します。見出しやセクションの順序はテンプレートで編集し、新しいデータを参照する場合は `server/utils/homeMarkdown.ts` でテンプレートに渡します。変更後は書き出した日英の `index.md` を確認します。サイトの案内文やMarkdownへのリンクを変える場合は `public/llms.txt` を編集します。
+
 ## OGP画像の更新
 
 名前（`site.name`）、副題（`scripts/generate-ogp.ts`の`OGP_SUBTITLE`）、公開URL（`shared/utils/site.ts`の`BASE_URL`）、プロフィール画像（`public/profile.png`）を変更した場合は、`npm run generate:ogp`で日本語・英語のOGP画像を再生成してください。
