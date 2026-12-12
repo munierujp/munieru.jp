@@ -1,7 +1,5 @@
 # {{{title}}}
 
-[{{siteName}}](<{{{homeUrl}}}>)
-
 {{{profile.summary}}}
 
 {{{profile.development}}}
