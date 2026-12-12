@@ -1,4 +1,4 @@
-import Mustache from 'mustache'
+import Handlebars from 'handlebars'
 import { books } from '~/data/books'
 import { serviceLinks } from '~/data/serviceLinks'
 import { skills } from '~/data/skills'
@@ -8,9 +8,10 @@ import { works } from '~/data/works'
 import en from '../../i18n/locales/en.json' with { type: 'json' }
 import ja from '../../i18n/locales/ja.json' with { type: 'json' }
 import { BASE_URL } from '../../shared/utils/site'
-import template from '../templates/home.mustache.md'
+import template from '../templates/home.handlebars.md'
 
 const messages = { ja, en }
+const renderMarkdown = Handlebars.compile(template)
 
 /**
  * リンクのラベルに含まれる角括弧とバックスラッシュをエスケープする。
@@ -72,7 +73,7 @@ export function homeMarkdownResponse (locale: keyof typeof messages): Response {
     supportLinks: supportLinks.map(({ title, url }) => ({ title: localize(title) ?? url, url }))
   }
 
-  return new Response(Mustache.render(template, view, undefined, { escape: linkLabel }), {
+  return new Response(renderMarkdown(view, { helpers: { linkLabel } }), {
     headers: { 'Content-Type': 'text/markdown; charset=utf-8' }
   })
 }
