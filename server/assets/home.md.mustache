@@ -1,0 +1,77 @@
+# {{{site.name}}} ({{{site.alternateName}}})
+
+[{{{siteLinkLabel}}}](<{{{homeUrl}}}>)
+
+{{{profile.summary}}}
+
+{{{profile.development}}}
+
+{{{profile.hobbies}}}
+
+![{{{profileImageLabel}}}](<{{{profileImageUrl}}}>)
+
+## {{{ui.headings.links}}}
+
+{{#serviceLinks}}
+- [{{{label}}}](<{{{url}}}>)
+{{/serviceLinks}}
+
+## {{{ui.headings.skills}}}
+
+{{#skills}}
+- {{{.}}}
+{{/skills}}
+
+## {{{ui.headings.works}}}
+
+{{#works}}
+### {{#url}}[{{{title}}}](<{{{url}}}>){{/url}}{{^url}}{{{title}}}（{{{ui.publicationEnded}}}）{{/url}}
+
+{{{category}}} / {{date}}
+{{#description}}
+
+{{{description}}}
+{{/description}}
+{{#sourceUrl}}
+
+[GitHub](<{{{sourceUrl}}}>)
+{{/sourceUrl}}
+
+{{/works}}
+## {{{ui.headings.books}}}
+
+{{#books}}
+### [{{{title}}}](<{{{url}}}>)
+
+{{{format}}} / {{date}}
+
+{{{description}}}
+
+![{{{coverLabel}}}](<{{{coverUrl}}}>)
+
+{{/books}}
+## {{{ui.headings.talks}}}
+
+{{#talks}}
+### [{{{title}}}](<{{{url}}}>)
+
+{{#englishTitle}}
+{{{englishTitle}}}
+
+{{/englishTitle}}
+{{{format}}} / {{date}}
+
+[{{{eventTitle}}}](<{{{eventUrl}}}>)
+
+{{#englishEventTitle}}
+{{{englishEventTitle}}}
+
+{{/englishEventTitle}}
+![{{{coverLabel}}}](<{{{coverUrl}}}>)
+
+{{/talks}}
+## {{{ui.headings.support}}}
+
+{{#supportLinks}}
+- [{{{label}}}](<{{{url}}}>)
+{{/supportLinks}}
