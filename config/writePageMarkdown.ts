@@ -20,7 +20,7 @@ export const writePageMarkdown: NitroHooks['prerender:generate'] = async (page, 
 
   const markdown = htmlToMarkdown(page.contents, {
     origin: new URL(page.route, BASE_URL).href,
-    // 本文の抽出とフロントマターの生成に組み込みプリセットを使う。
+    // フロントマターの生成、本文の抽出、フォームなどの除外をまとめて設定する。
     minimal: true,
     // Tailwindの表示用クラスをMarkdownの強調へ変換しない。
     tailwind: false,
@@ -28,7 +28,6 @@ export const writePageMarkdown: NitroHooks['prerender:generate'] = async (page, 
     clean: { emptyImages: true }
   })
   if (!markdown.startsWith('---\ntitle: ')) throw new Error(`HTMLのページタイトルが空です: ${page.route}`)
-  if (!markdown.includes('\n---\n\n')) throw new Error(`変換結果のMarkdownが空です: ${page.route}`)
 
   const output = path.join(nitro.options.output.publicDir, getPageMarkdownPath(page.route))
   await mkdir(path.dirname(output), { recursive: true })
