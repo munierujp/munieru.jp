@@ -32,7 +32,7 @@ GitHubリンクはそのまま表示します。作品・書籍・登壇は日�
 
 日英トップのMarkdown版は、`app/data/` の公開データと `i18n/locales/` の翻訳から生成します。プロフィールや既存一覧の項目を更新すると、次回の静的生成でHTMLとMarkdownの両方に反映されます。
 
-トップページにセクションを追加・削除したり、掲載内容や並び順を変更したりするときは、Codexなどに依頼する場合も、日英共通の `server/assets/home.md.mustache` でMarkdownの構成を一緒に確認します。見出しやセクションの順序はテンプレートで編集し、新しいデータを参照する場合は `server/utils/homeMarkdown.ts` でテンプレートに渡します。変更後は書き出した日英の `index.md` を確認します。サイトの案内文やMarkdownへのリンクを変える場合は `public/llms.txt` を編集します。
+トップページにセクションを追加・削除したり、掲載内容や並び順を変更したりするときは、Codexなどに依頼する場合も、日英共通の `server/templates/home.mustache.md` でMarkdownの構成を一緒に確認します。見出しやセクションの順序はテンプレートで編集し、新しいデータを参照する場合は `server/utils/homeMarkdown.ts` でテンプレートに渡します。変更後は書き出した日英の `index.md` を確認します。サイトの案内文やMarkdownへのリンクを変える場合は `public/llms.txt` を編集します。
 
 ## OGP画像の更新
 
