@@ -1,6 +1,6 @@
 # {{{title}}}
 
-[{{nuxtSiteConfig.name}}](<{{{homeUrl}}}>)
+[{{siteName}}](<{{{homeUrl}}}>)
 
 {{{profile.summary}}}
 
