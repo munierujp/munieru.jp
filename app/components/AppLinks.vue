@@ -10,7 +10,10 @@
           :key="link.title"
           class="min-w-0"
         >
-          <AppServiceLink :link="link" />
+          <AppServiceLink
+            :link="link"
+            transparent-icon
+          />
         </li>
       </ul>
     </template>

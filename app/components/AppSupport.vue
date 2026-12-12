@@ -10,7 +10,10 @@
           :key="link.key"
           class="min-w-0"
         >
-          <AppServiceLink :link="{ ...link, title: typeof link.title === 'string' ? link.title : link.title[locale] }" />
+          <AppServiceLink
+            :link="{ ...link, title: typeof link.title === 'string' ? link.title : link.title[locale] }"
+            :transparent-icon="link.key === 'github-sponsors'"
+          />
         </li>
       </ul>
     </template>
