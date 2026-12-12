@@ -12,7 +12,7 @@
         >
           <UBadge>
             <AppIconImage
-              class="size-6 object-contain rounded-lg bg-white"
+              class="size-6 object-contain rounded-lg"
               :src="skill.image"
             />
             <span>{{ typeof skill.name === 'string' ? skill.name : skill.name[locale] }}</span>
