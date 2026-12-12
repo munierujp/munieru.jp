@@ -38,7 +38,7 @@
   "type": "module",
   "devDependencies": {
     "@iconify-json/lucide": "1.2.164",
-    "@iconify-json/simple-icons": "1.2.104",
+    "@iconify-json/simple-icons": "1.2.105",
     "@intlify/eslint-plugin-vue-i18n": "4.5.1",
     "@lhci/cli": "0.16.1",
     "@markuplint/ml-config": "5.8.0",
