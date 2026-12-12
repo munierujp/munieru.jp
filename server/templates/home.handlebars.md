@@ -24,7 +24,7 @@
 
 {{#each works}}
 {{#if publicationEnded}}
-### {{{title}}}（{{{@root.publicationEndedLabel}}}）
+### {{{title}}}{{{@root.publicationEndedSuffix}}}
 {{else}}
 ### [{{{linkLabel title}}}](<{{{url}}}>)
 {{/if}}

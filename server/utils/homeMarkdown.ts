@@ -45,7 +45,7 @@ export function homeMarkdownResponse (locale: keyof typeof messages): Response {
     profile,
     headings: ui.headings,
     categories: ui.categories,
-    publicationEndedLabel: ui.publicationEnded,
+    publicationEndedSuffix: isEnglish ? ` (${ui.publicationEnded})` : `（${ui.publicationEnded}）`,
     title: nuxtSiteConfig.name,
     profileImageAlt: ui.profileImage,
     profileImageUrl: new URL('/profile.png', BASE_URL).href,
