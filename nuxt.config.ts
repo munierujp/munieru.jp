@@ -87,6 +87,8 @@ export default defineNuxtConfig({
     prerender: {
       routes: [
         '/', '/en/',
+        // HTMLとは別に、コンテンツデータから日英トップのMarkdownを生成する。
+        '/index.md', '/en/index.md',
         // Manifestはアンカーリンクから検出されないため、言語別に静的生成する。
         '/manifest/ja.webmanifest', '/manifest/en.webmanifest',
         // クライアント描画の404画像を、app/error.vueの144px・1倍/2倍とimage.qualityに合わせて生成する。

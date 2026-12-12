@@ -166,6 +166,12 @@ Renovateの標準の`github-actions`マネージャーが`uses: docker://...`を
 
 ローカル実行は任意とし、`npm run lint`には含めません。[公式の導入手順](https://github.com/rhysd/actionlint/blob/main/docs/install.md)に従ってactionlintを用意し、リポジトリのルートで`actionlint`を実行します。CIと揃える場合はワークフローと同じバージョンの公式イメージを使ってください。ローカルの実行ファイルを使う場合、ShellCheck・pyflakesとの連携はこれらの導入状況により異なります。
 
+## トップページのMarkdown版
+
+`npm run generate` は、NitroのMarkdown用ルート `/index.md` と `/en/index.md` を事前描画します。`server/utils/homeMarkdown.ts` が `server/templates/home.handlebars.md` をテキストとしてインポートし、コンテンツデータと翻訳をHandlebarsで差し込みます。テンプレートではリンク名や画像の代替テキストには `{{{linkLabel 変数}}}` を使い、角括弧とバックスラッシュをMarkdown用にエスケープします。本文やURLには `{{{変数}}}` を使います。画像は `public/` にある元画像の公開URLを使います。Netlifyでは各言語のルートにHTTPの `Link` ヘッダーを付け、対応するMarkdown版を案内します。`llms.txt` は静的ファイルとして配信します。
+
+別ページのMarkdown版を公開する際は、対応する生成処理とルートを追加し、`nuxt.config.ts` の事前描画対象、`netlify.toml` の代替リンク、`public/llms.txt` を更新します。ページ更新時の確認箇所は[内容の更新ガイド](content.md#markdown版の更新)を参照してください。
+
 ## TypeScriptと型チェック
 
 Vueの処理は`<script setup lang="ts">`、共通処理は`app/composables/*.ts`で記述します。
