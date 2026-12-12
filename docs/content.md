@@ -30,7 +30,9 @@ GitHubリンクはそのまま表示します。作品・書籍・登壇は日�
 
 ## Markdown版の更新
 
-日英トップのMarkdown版は、静的生成時にNuxtが出力するHTMLの本文を変換して作ります。プロフィール・作品などの内容は上記の元データを、セクションの並び順は `app/pages/index.vue` を編集します。案内文やリンク先を変える場合は `public/llms.txt` を編集します。
+日英トップのMarkdown版は、`app/data/` の公開データと `i18n/locales/` の翻訳から生成します。プロフィールや既存一覧の項目を更新すると、次回の静的生成でHTMLとMarkdownの両方に反映されます。
+
+トップページにセクションを追加・削除したり、掲載内容や並び順を変更したりするときは、Codexなどに依頼する場合も `server/utils/homeMarkdown.ts` のMarkdown構成を一緒に確認します。Markdownに必要な変更は生成側に加え、書き出した日英の `index.md` を確認します。サイトの案内文やMarkdownへのリンクを変える場合は `public/llms.txt` を編集します。
 
 ## OGP画像の更新
 

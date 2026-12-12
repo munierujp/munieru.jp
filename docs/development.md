@@ -168,9 +168,9 @@ Renovateの標準の`github-actions`マネージャーが`uses: docker://...`を
 
 ## トップページのMarkdown版
 
-`npm run generate` 時にNitroの `prerender:generate` フックで日英トップのHTMLを受け取り、mdreamの `minimal` プリセットでページタイトル・説明文などをフロントマターに出力し、本文を抽出します。本文は `<main>` を優先し、見つからない場合は見出しをもとに抽出します。TailwindのクラスによるMarkdownの装飾は無効にします。`/index.md` と `/en/index.md` を出力し、各言語のHTMLの代替リンクと `public/llms.txt` から案内します。`llms.txt` は静的ファイルとして配信します。
+`npm run generate` は、NitroのMarkdown用ルート `/index.md` と `/en/index.md` を事前描画します。`server/utils/homeMarkdown.ts` がコンテンツデータと翻訳を読み、見出し、日付、説明、リンクをMarkdownとして組み立てます。画像は `public/` にある元画像の公開URLを使います。Netlifyでは各言語のルートにHTTPの `Link` ヘッダーを付け、対応するMarkdown版を案内します。`llms.txt` は静的ファイルとして配信します。
 
-Markdown版を公開するページを追加する場合は、`config/writePageMarkdown.ts` の `markdownRoutes` に公開パスを加え、ページのHTMLと `public/llms.txt` に代替リンクを追加します。出力先はページの公開パスから決まり、末尾が `/` なら `index.md`、それ以外なら `.md` を付けます。
+別ページのMarkdown版を公開する際は、対応する生成処理とルートを追加し、`nuxt.config.ts` の事前描画対象、`netlify.toml` の代替リンク、`public/llms.txt` を更新します。ページ更新時の確認箇所は[内容の更新ガイド](content.md#markdown版の更新)を参照してください。
 
 ## TypeScriptと型チェック
 
