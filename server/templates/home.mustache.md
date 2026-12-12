@@ -1,12 +1,12 @@
 # {{{title}}}
 
+![{{profileImageAlt}}](<{{{profileImageUrl}}}>)
+
 {{{profile.summary}}}
 
 {{{profile.development}}}
 
 {{{profile.hobbies}}}
-
-![{{profileImageAlt}}](<{{{profileImageUrl}}}>)
 
 ## {{{headings.links}}}
 
