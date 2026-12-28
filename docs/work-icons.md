@@ -2,7 +2,7 @@
 
 画像の配置先は`public/work-icons/`です。以下のファイル名は、このディレクトリ内のものです。
 
-各作品の公式リポジトリにある既存画像を、2026-11-12に取得しました。画像の内容は変更していません。
+各作品の公式リポジトリにある既存画像を、スクエラは2026-12-29に、その他は2026-11-12に取得しました。画像の内容は変更していません。
 
 | 作品 | ファイル | 取得元 | 元ファイルのGit blob SHA |
 | --- | --- | --- | --- |
@@ -16,6 +16,7 @@
 | ChatGPT Web App | `chatgpt-web-app.png` | [元画像](https://github.com/munierujp/chatgpt-web-app/blob/main/docs/icon.png) | `6b0e92b8df9923607ed3fe5ac43bb159455ae6f1` |
 | #あの日のツイートを表示するやつ | `anohi-no-tweet.png` | [元画像](https://github.com/munierujp/anohi-no-tweet/blob/main/public/icon.png) | `10c4136ac539b1c37f99b882d26c6e219c2ca036` |
 | 命の砂時計 | `inochi-no-sunadokei.png` | [元画像](https://github.com/munierujp/inochi-no-sunadokei/blob/main/dist/assets/icon-192.png) | `14f9719d6db4aaab77803d2a8c12402dc72d3a0c` |
+| スクエラ | `sukuera.png` | [元画像](https://github.com/munierujp/sukuera/blob/main/public/icon-192.png) | `813d296b987ffda652c7fdb3dc4da1e6c660c326` |
 | npm-update-package | `npm-update-package.png` | [元画像](https://github.com/npm-update-package/icon/blob/main/icon.png) | `e9283610d002b3f2f00e79b130701e2b39c52e5a` |
 
 npm-update-packageのアイコンはMIT Licenseです。著作権・許諾表示は[LICENSE.npm-update-package.txt](../public/work-icons/LICENSE.npm-update-package.txt)に保存しています。
