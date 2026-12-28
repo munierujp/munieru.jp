@@ -158,8 +158,8 @@ export const works: Work[] = [
     title: 'スクエラ',
     titleLang: 'ja',
     description: {
-      ja: '全国の映画館のスクリーンのサイズや設備を比較できるウェブアプリ',
-      en: 'A web app for comparing screen sizes and equipment at cinemas across Japan.'
+      ja: 'IMAX・Dolby Cinema・ScreenX・4DX・ULTRA 4DX・MX4DなどのPLFを中心に、映画館のスクリーンサイズや設備を比較できるウェブアプリ',
+      en: 'A web app for comparing cinema screen sizes and equipment, focusing on premium large formats (PLF) such as IMAX, Dolby Cinema, ScreenX, 4DX, ULTRA 4DX, and MX4D.'
     },
     date: '2026-12-26',
     url: 'https://sukuera.munieru.app/',
