@@ -5,21 +5,22 @@
 
 ## 必要な環境
 
-Node.jsと`@types/node`はメジャー・マイナーバージョンを揃えます。現在はNode.js 26.6.0（`.nvmrc`）と`@types/node` 26.6.6です。`engines.node`も26.6.0に完全固定しています。
+Node.jsと`@types/node`はメジャー・マイナーバージョンを揃えます。現在はNode.js 26.6.0（`.nvmrc`）と`@types/node` 26.6.11です。`engines.node`も26.6.0に完全固定しています。
 更新時は、対応する型定義が公開されているNode.jsを選び、`.nvmrc`・`engines.node`・`@types/node`を一緒に更新してください。パッチバージョンは一致不要です。
 nvmを使う場合は、以下でプロジェクト用のバージョンに切り替えます。
 
 ```sh
 nvm install
 nvm use
+npm install --global corepack@0.37.0 --ignore-scripts
+corepack enable npm
 ```
 
 ```sh
 npm ci
-npm run prepare
 ```
 
-`.npmrc` でインストール時のスクリプト実行を無効にしているため、Nuxtの準備は明示的に実行します。
+`npm ci` がプロジェクトの `prepare` を実行し、Nuxtの生成ファイルを用意します。
 `npm run dev` やビルドでもNuxtの生成ファイルは準備されます。
 
 ## npm scripts
@@ -97,7 +98,7 @@ PR・既定ブランチ（master）へのpush・手動実行で、以下のチ�
 - `.github/workflows/lighthouse.yml`: 静的生成後の日英トップをLighthouseで計測し、標準レポートを保存
 
 actionlint以外の各ワークフローは`.nvmrc`のNode.jsを使い、`npm ci`を先に実行します。
-このうち`lockfile-lint.yml`はNuxtに依存しないため準備を省略し、それ以外は`npm run prepare`も実行します。
+各ジョブでsetup-npmを使い、開発環境と同じnpmを実行します。
 リポジトリを参照するActionsは完全なコミットSHAで固定し、コメントに完全なリリースバージョンを記載します。Dockerイメージはバージョンとdigestで固定します。権限は`contents: read`のみです。
 公開はNetlify、依存更新はRenovateで行います。
 
@@ -135,7 +136,6 @@ CIでは先に`--upload.target=filesystem`で各ジョブの6回分のHTML・JSO
 
 ```sh
 npm ci
-npm run prepare
 npm run generate
 npm run lighthouse
 ```
@@ -245,7 +245,7 @@ Nuxt本体は生成されたTSConfigを使用し、ツール用の`tsconfig.tool
 
 Nuxt公式の`@nuxt/eslint`で、Vue・TypeScript・JavaScriptの推奨ルールをチェックします。
 CLI・CI・エディターの設定探索の入口は`eslint.config.ts`に統一しています。`--config`や`overrideConfigFile`の指定は不要です。[`@munierujp/eslint-config`](https://github.com/munierujp/eslint-config) 33.0.0と、Nuxtが生成するプロジェクト用の設定を組み合わせます。TS設定の読み込みにはESLintが対応する`jiti`を使います。
-インストール直後は`npm run prepare`で生成ファイルを用意してください。
+`npm ci`で生成ファイルも準備されます。
 
 共有設定の`munieru({ ts: true, filesTs: ['**/*.vue'] })`で、Standard系規約のneostandard・ESLint制御コメント・SonarJS・Unicorn・JSDoc/TSDocを適用します。JSXは既定で無効です。共有設定を`withNuxt().prepend(...)`で先に適用し、Vueのパーサー・自動インポートなどは後段のNuxt設定に任せます。Nuxtの`eslint.config.standalone`は既定の`true`を維持し、実験的な`features.tooling`は有効化しません。共有設定とNuxt設定はJS・TS・Vueへ限定し、JSON・YAML・TOMLには適用しません。
 
@@ -463,7 +463,7 @@ npm run lint:html
 
 生成時には開発依存も必要です。Netlifyの本番・Deploy Previewともに、`NODE_ENV`・`NPM_FLAGS`・npmのomit設定で開発依存を省略しないようにします。[Netlifyの依存管理](https://docs.netlify.com/build/configure-builds/manage-dependencies/#node-js-environment)では、`NODE_ENV=production`を設定すると開発依存がインストールされないと説明されています。
 
-`.npmrc` ではインストール時のスクリプト実行抑止、バージョン固定、対応npmでの公開後7日間の待機を設定しています。
+`.npmrc` では依存スクリプトの承認制、バージョン固定、公開後1日間の待機を設定しています。
 `min-release-age` が適用されるかは使用するnpmの対応状況によります。
 
 TypeScriptは6系を使います。現在の`@typescript-eslint/parser`・`@typescript-eslint/eslint-plugin` 8.72.1のpeer dependencyは`>=4.8.4 <6.1.0`で、7系は対応範囲外です（[公式の対応範囲](https://typescript-eslint.io/users/dependency-versions/)）。vue-tsc 3.3.14も`typescript/lib/tsc`を使う実装のため、peer dependencyの`>=5.0.0`だけで7系との互換性を判断しません。

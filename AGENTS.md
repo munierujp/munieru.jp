@@ -25,7 +25,7 @@
 
 ## 開発・検証
 
-- Node.jsは`.nvmrc`の指定を使います。インストール時のスクリプト実行を無効にしているため、環境構築は`npm ci`の後に`npm run prepare`を実行します。
+- Node.jsは`.nvmrc`の指定を使います。`npm ci`でプロジェクトの`prepare`が自動実行されます。
 - 編集中の確認は`npm run dev`、生成済みサイトの確認は`npm run generate`の後に`npm run preview`を使います。スクリプトの用途は[開発・検証ガイド](docs/development.md)で確認できます。
 - コード・設定を変更した場合は、変更に応じて`npm run typecheck`・`npm run lint`を実行します。SEO・多言語・画像・ルーティング・ビルドに関わる変更では`npm run generate`と生成結果も確認します。
 - 生成エラーを一括で無視する設定は追加しません。404画面だけで使う最適化画像も配信できるよう、生成結果と実際の読み込みを確認します。
