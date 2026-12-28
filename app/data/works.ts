@@ -152,5 +152,19 @@ export const works: Work[] = [
     github: 'https://github.com/munierujp/inochi-no-sunadokei',
     category: 'web',
     image: '/work-icons/inochi-no-sunadokei.png'
+  },
+  {
+    key: 'sukuera',
+    title: 'スクエラ',
+    titleLang: 'ja',
+    description: {
+      ja: '全国の映画館のスクリーンサイズや座席数、音響設備を比較し、作品の縦横比に応じた映像の見え方を確認できるウェブアプリ',
+      en: 'A web app for comparing screen sizes, seating capacity, and sound systems at cinemas across Japan and previewing how a film fits each screen.'
+    },
+    date: '2026-12-26',
+    url: 'https://sukuera.munieru.app/',
+    github: 'https://github.com/munierujp/sukuera',
+    category: 'web',
+    image: '/work-icons/sukuera.png'
   }
 ]
