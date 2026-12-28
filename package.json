@@ -20,6 +20,24 @@
     "preview": "nuxt preview",
     "typecheck": "nuxt typecheck"
   },
+  "packageManager": "npm@12.2.3",
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": ">=26.6.0 <27",
+      "onFail": "error"
+    },
+    "packageManager": {
+      "name": "npm",
+      "version": ">=12.2.3 <13",
+      "onFail": "error"
+    }
+  },
+  "allowScripts": {
+    "esbuild": false,
+    "fsevents": false,
+    "vue-demi": false
+  },
   "engines": {
     "node": "26.6.0"
   },

@@ -23,8 +23,9 @@ UIにはNuxt UIを使い、ボタン・カード・バッジ・メニューの�
 ```sh
 nvm install
 nvm use
+npm install --global corepack@0.37.0 --ignore-scripts
+corepack enable npm
 npm ci
-npm run prepare
 npm run dev
 ```
 
