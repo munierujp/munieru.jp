@@ -152,5 +152,19 @@ export const works: Work[] = [
     github: 'https://github.com/munierujp/inochi-no-sunadokei',
     category: 'web',
     image: '/work-icons/inochi-no-sunadokei.png'
+  },
+  {
+    key: 'sukuera',
+    title: 'スクエラ',
+    titleLang: 'ja',
+    description: {
+      ja: 'IMAX・Dolby Cinema・ScreenX・4DX・ULTRA 4DX・MX4DなどのPLFを中心に、映画館のスクリーンサイズや設備を比較できるウェブアプリ',
+      en: 'A web app for comparing cinema screen sizes and equipment, focusing on premium large formats (PLF) such as IMAX, Dolby Cinema, ScreenX, 4DX, ULTRA 4DX, and MX4D.'
+    },
+    date: '2026-12-26',
+    url: 'https://sukuera.munieru.app/',
+    github: 'https://github.com/munierujp/sukuera',
+    category: 'web',
+    image: '/work-icons/sukuera.png'
   }
 ]
