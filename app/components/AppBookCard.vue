@@ -8,10 +8,9 @@
     target="_blank"
   >
     <template #header>
-      <NuxtPicture
-        class="block w-[clamp(96px,20vw,128px)] max-w-full"
+      <NuxtImg
+        class="block h-auto w-[clamp(96px,20vw,128px)] max-w-full rounded-lg"
         :src="book.image"
-        :img-attrs="{ class: 'block h-auto w-full rounded-lg' }"
         sizes="96px 480:20vw sm:128px"
         :alt="t('ui.cover', { title: book.title })"
         :width="book.imageWidth"

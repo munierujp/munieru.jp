@@ -1,4 +1,4 @@
-[![Netlify Status](https://api.netlify.com/api/v1/badges/df9f63fe-2cb3-4024-a774-9c4bb1affcfc/deploy-status)](https://app.netlify.com/sites/munieru/deploys)
+[![GitHub Pages](https://github.com/munierujp/munieru.jp/actions/workflows/pages.yml/badge.svg)](https://github.com/munierujp/munieru.jp/actions/workflows/pages.yml)
 [![typecheck](https://github.com/munierujp/munieru.jp/actions/workflows/typecheck.yml/badge.svg)](https://github.com/munierujp/munieru.jp/actions/workflows/typecheck.yml)
 [![eslint](https://github.com/munierujp/munieru.jp/actions/workflows/eslint.yml/badge.svg)](https://github.com/munierujp/munieru.jp/actions/workflows/eslint.yml)
 [![secretlint](https://github.com/munierujp/munieru.jp/actions/workflows/secretlint.yml/badge.svg)](https://github.com/munierujp/munieru.jp/actions/workflows/secretlint.yml)

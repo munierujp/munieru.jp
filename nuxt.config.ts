@@ -39,7 +39,7 @@ export default defineNuxtConfig({
   },
   /** ビルド時に生成する画像の品質・表示幅・変換方法。 */
   image: {
-    // Netlifyの画像サービスへ依存せず、静的生成時にローカルへ書き出す。
+    // GitHub Pagesで配信する画像を静的生成時にローカルへ書き出す。
     provider: 'ipx',
     // 圧縮による劣化を抑える方針で、生成画像の品質値を最大にする。
     quality: 100
@@ -92,7 +92,7 @@ export default defineNuxtConfig({
         // Manifestはアンカーリンクから検出されないため、言語別に静的生成する。
         '/manifest/ja.webmanifest', '/manifest/en.webmanifest',
         // クライアント描画の404画像を、app/error.vueの144px・1倍/2倍とimage.qualityに合わせて生成する。
-        '/_ipx/f_webp&q_100&s_144x144/404.png', '/_ipx/f_webp&q_100&s_288x288/404.png'
+        '/_ipx/q_100&s_144x144/404.png', '/_ipx/q_100&s_288x288/404.png'
       ]
     }
   }

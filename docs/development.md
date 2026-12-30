@@ -47,8 +47,8 @@ npm run preview
 ```
 
 `npm run build`は`nuxt build`、`npm run generate`は`nuxt generate`を実行します。
-Netlifyへの静的公開とローカルプレビューには、事前描画する`npm run generate`を使います。
-公開するファイルはNuxt標準の `.output/public/` に出力します。Netlifyにも同じコマンド・出力先を `netlify.toml` で指定しています。
+GitHub Pagesへの静的公開とローカルプレビューには、事前描画する`npm run generate`を使います。
+[公開ワークフロー](../.github/workflows/pages.yml)がNuxt標準の `.output/public/` をデプロイします。
 Nuxtが互換用に作成する`dist`は、この出力先へのリンクです。生成物としてGit管理・型チェックから除外します。
 本番用のNodeサーバーやAPIは不要です。
 
@@ -58,19 +58,19 @@ Nuxtが互換用に作成する`dist`は、この出力先へのリンクです�
 開発サーバーと同時に使う場合は、`PORT=4175 npm run preview`などで別のポートを指定してください。
 起動時に表示されるURLを開きます。
 編集しながら確認する場合は、自動反映される`npm run dev`を使います。
-Netlify固有の転送ルールは`public/_redirects`で管理し、NetlifyのDeploy Previewで確認します。
+[GitHub Pagesへの移行手順](github-pages.md)に、公開設定と切り戻し方法をまとめています。
 
-### Deploy Previewの検索除外
+### PRの確認
 
-Deploy Previewの検索除外は、[Netlifyが標準で付与する`X-Robots-Tag: noindex`レスポンスヘッダー](https://docs.netlify.com/deploy/deploy-types/deploy-previews/#keep-deploy-previews-out-of-search-indexes)に任せます。この用途だけのメタタグ・ヘッダー設定や、環境別の独自処理は追加しません。これはNetlifyで配信するDeploy Previewの機能であり、ローカルの`npm run preview`には同じヘッダーは付きません。
+PRはLighthouseとローカルプレビューで確認します。PR専用の公開URLは生成しません。
 
-プレビューでも、トップページのcanonicalは本番の言語別URL（日本語は`https://munieru.jp/`、英語は`https://munieru.jp/en/`）を指します。canonicalによる正規URLの通知と、`noindex`による検索除外は役割が異なります。検索除外の確認では、HTMLのメタタグだけでなく、Deploy PreviewのHTTPレスポンスに`X-Robots-Tag: noindex`が含まれることをブラウザの開発者ツールなどで確認してください。本番ではDeploy Preview用の検索除外を適用しません。
+プレビューでもcanonicalは本番の言語別URLを指します。
 
 ### 静的404の確認
 
 404はNuxt標準の`404.html` SPAフォールバックを使います。実験的な`prerenderErrorPages`、英語専用404の事前描画、生成時の404エラーを許可するフックは使いません。`npm run generate`のエラーは通常どおり確認し、終了コードと生成結果で成功を判断します。
 
-生成済みサイトの未知URL（例：`/missing/`・`/en/missing/`）で、JavaScript実行後に各言語の案内・画像・戻るボタンが表示されること、パス・クエリ・フラグメントが勝手に変わらないことを確認します。JavaScript無効時には専用の案内を表示せず、404用の言語別OGPも初期HTMLには出しません。HTTP 404の配信はNetlifyのDeploy Previewでも確認します。
+生成済みサイトの未知URL（例：`/missing/`・`/en/missing/`）で、JavaScript実行後に各言語の案内・画像・戻るボタンが表示されること、パス・クエリ・フラグメントが勝手に変わらないことを確認します。JavaScript無効時には専用の案内を表示せず、404用の言語別OGPも初期HTMLには出しません。HTTP 404の配信はGitHub Pagesでも確認します。
 
 404画像は通常ページのHTMLに現れないため、[Nuxt Imageの公式の静的生成方法](https://image.nuxt.com/advanced/static-images)に従って`nitro.prerender.routes`へ1倍・2倍の画像URLを指定しています。`app/error.vue`の表示寸法や画像品質を変更した場合は、この指定も合わせて更新し、生成物とブラウザからの画像読み込みを確認してください。
 
@@ -99,8 +99,8 @@ PR・既定ブランチ（master）へのpush・手動実行で、以下のチ�
 
 actionlint以外の各ワークフローは`.nvmrc`のNode.jsを使い、`npm ci`を先に実行します。
 各ジョブでsetup-npmを使い、開発環境と同じnpmを実行します。
-リポジトリを参照するActionsは完全なコミットSHAで固定し、コメントに完全なリリースバージョンを記載します。Dockerイメージはバージョンとdigestで固定します。権限は`contents: read`のみです。
-公開はNetlify、依存更新はRenovateで行います。
+リポジトリを参照するActionsは完全なコミットSHAで固定し、コメントに完全なリリースバージョンを記載します。Dockerイメージはバージョンとdigestで固定します。既定の権限は`contents: read`です。Pagesのデプロイには`pages: write`と`id-token: write`を使います。
+`pages.yml`は元リポジトリのmasterへのpushと同ブランチの手動実行でGitHub Pagesに公開します。依存更新はRenovateで行います。
 
 生成HTML・画像・配信サーバーの結合テストは[Issue #451](https://github.com/munierujp/munieru.jp/issues/451)で管理します。
 
@@ -154,7 +154,7 @@ CHROME_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' npm r
 
 [koh.devの運用記事](https://blog.koh.dev/2020-10-24-lighthouse-ci/)にある複数回計測と実行条件への注意、[ZOZOの導入事例](https://techblog.zozo.com/entry/wear-web-development-lighthouse-ci)にある用途に応じた保存・可視化の選択を参考にしています。このサイトでは公式の一時公開とActionsの保存を併用し、LHCIサーバー・外部データベース・独自集計・定期通知は導入しません。
 
-Chromeとランナーは完全固定ではなく、[Googleの説明](https://developers.google.com/web/tools/lighthouse/variability)のとおり、同じコードでも値は変動します。これはローカル静的配信のシミュレーション値で、実ユーザーの性能やNetlifyのCDN・圧縮・ヘッダー・転送ルールを検証するものではありません。表示や操作の手動確認、生成物・配信サーバーの結合テストも別途行います。
+Chromeとランナーは完全固定ではなく、[Googleの説明](https://developers.google.com/web/tools/lighthouse/variability)のとおり、同じコードでも値は変動します。これはローカル静的配信のシミュレーション値で、実ユーザーの性能やGitHub PagesのCDN・圧縮・ヘッダー・転送ルールを検証するものではありません。表示や操作の手動確認、生成物・配信サーバーの結合テストも別途行います。
 
 ### actionlint
 
@@ -168,9 +168,9 @@ Renovateの標準の`github-actions`マネージャーが`uses: docker://...`を
 
 ## トップページのMarkdown版
 
-`npm run generate` は、NitroのMarkdown用ルート `/index.md` と `/en/index.md` を事前描画します。`server/utils/homeMarkdown.ts` が `server/templates/home.handlebars.md` をテキストとしてインポートし、コンテンツデータと翻訳をHandlebarsで差し込みます。テンプレートではリンク名や画像の代替テキストには `{{{linkLabel 変数}}}` を使い、角括弧とバックスラッシュをMarkdown用にエスケープします。本文やURLには `{{{変数}}}` を使います。画像は `public/` にある元画像の公開URLを使います。日英トップのHTMLの `<head>` では、`rel="alternate" type="text/markdown"` で対応するMarkdown版を、`rel="describedby"` で静的ファイルの `/llms.txt` を案内します。NetlifyのHTTP `Link` ヘッダーでも各言語のMarkdown版を案内します。
+`npm run generate` は、NitroのMarkdown用ルート `/index.md` と `/en/index.md` を事前描画します。`server/utils/homeMarkdown.ts` が `server/templates/home.handlebars.md` をテキストとしてインポートし、コンテンツデータと翻訳をHandlebarsで差し込みます。テンプレートではリンク名や画像の代替テキストには `{{{linkLabel 変数}}}` を使い、角括弧とバックスラッシュをMarkdown用にエスケープします。本文やURLには `{{{変数}}}` を使います。画像は `public/` にある元画像の公開URLを使います。日英トップのHTMLの `<head>` では、`rel="alternate" type="text/markdown"` で対応するMarkdown版を、`rel="describedby"` で静的ファイルの `/llms.txt` を案内します。
 
-別ページのMarkdown版を公開する際は、対応する生成処理とルートを追加し、`nuxt.config.ts` の事前描画対象、HTMLの `<head>` と `netlify.toml` の案内リンク、`public/llms.txt` を更新します。ページ更新時の確認箇所は[内容の更新ガイド](content.md#markdown版の更新)を参照してください。
+別ページのMarkdown版を公開する際は、対応する生成処理とルートを追加し、`nuxt.config.ts` の事前描画対象、HTMLの `<head>` の案内リンク、`public/llms.txt` を更新します。ページ更新時の確認箇所は[内容の更新ガイド](content.md#markdown版の更新)を参照してください。
 
 ## TypeScriptと型チェック
 
@@ -297,9 +297,9 @@ ESLint拡張の既定の`onType`で、編集中に問題が波線と「問題」
 
 ### TOMLの汎用検査
 
-[`eslint-plugin-toml`の公式推奨設定](https://ota-meshi.github.io/eslint-plugin-toml/user-guide/)を`eslint.config.ts`から`**/*.toml`へ限定して適用します。`netlify.toml`などを隠しディレクトリも含めて`npm run lint:js`とVS Codeで検査します。依存パッケージ・Nuxt生成物は対象外です。
+[`eslint-plugin-toml`の公式推奨設定](https://ota-meshi.github.io/eslint-plugin-toml/user-guide/)を`eslint.config.ts`から`**/*.toml`へ限定して適用します。TOMLファイルを隠しディレクトリも含めて`npm run lint:js`とVS Codeで検査します。依存パッケージ・Nuxt生成物は対象外です。
 
-公開後7日以上経過した1.5.0へ固定し、Node.js 26.6.0・ESLint 10.15.0は宣言上の対応範囲内です。推奨設定で構文エラー・重複キーなどを検出し、整形ルールや独自の上書きは追加しません。Netlify固有の設定項目・配信時の動作は検証しないため、公開設定を変更した場合は引き続きDeploy Previewで確認します。
+公開後7日以上経過した1.5.0へ固定し、Node.js 26.6.0・ESLint 10.15.0は宣言上の対応範囲内です。推奨設定で構文エラー・重複キーなどを検出し、整形ルールや独自の上書きは追加しません。
 
 ### package.json固有の検査
 
@@ -461,7 +461,7 @@ npm run lint:html
 
 静的配信では生成済みの`.output/public/`だけを公開しますが、それを理由にすべての依存を`devDependencies`へまとめません。依存分類を変えても、ブラウザ向けにバンドルされるJavaScriptが減るわけではありません。
 
-生成時には開発依存も必要です。Netlifyの本番・Deploy Previewともに、`NODE_ENV`・`NPM_FLAGS`・npmのomit設定で開発依存を省略しないようにします。[Netlifyの依存管理](https://docs.netlify.com/build/configure-builds/manage-dependencies/#node-js-environment)では、`NODE_ENV=production`を設定すると開発依存がインストールされないと説明されています。
+生成には開発依存も必要です。公開ジョブの `npm ci` では開発依存を省略しません。
 
 `.npmrc` では依存スクリプトの承認制、バージョン固定、公開後1日間の待機を設定しています。
 `min-release-age` が適用されるかは使用するnpmの対応状況によります。
@@ -488,7 +488,7 @@ Takumiは2.15.0を維持しています。2.20.0では同じヒラギノのTTC�
 5. JSONC・JSON5の拡張子は非対応でもコメントを読み飛ばせる場合は、`.json`にコメントを記載。
 6. いずれも使えない場合は、コメントなしのJSON。
 
-GitHub ActionsのYAML、NetlifyのTOML、`.npmrc`など、JSONも使えず専用の形式が必要な設定はその形式を維持します。翻訳・アイコンのデータJSONと、自動生成するロックファイルは設定ファイルの形式変更方針の対象外です。コンテンツ一覧は型検査のため`app/data/*.ts`で定義します。
+GitHub ActionsのYAML、`.npmrc`など、JSONも使えず専用の形式が必要な設定はその形式を維持します。翻訳・アイコンのデータJSONと、自動生成するロックファイルは設定ファイルの形式変更方針の対象外です。コンテンツ一覧は型検査のため`app/data/*.ts`で定義します。
 
 ESLint・Stylelint・Markuplint・Nuxt・多言語設定・共有の公開設定はTS、Secretlintは型定義付きのCommonJS、lockfile-lintは型定義がないため`@ts-check`付きのESMを使います。Renovateは`.github/renovate.json`をJSONCとして読み込むため、拡張子を維持してコメントを記載します。`tsconfig.json`は拡張子を維持したままコメントを記載できます。`package.json`はコメントに対応しないため、通常のJSONのままにします。
 

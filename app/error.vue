@@ -20,7 +20,6 @@
             alt=""
             width="144"
             height="144"
-            format="webp"
             class="size-36 object-contain"
           />
         </template>
