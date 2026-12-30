@@ -7,10 +7,9 @@
     :aria-label="t('ui.slidesInfo', { title: talk.title })"
   >
     <template #header>
-      <NuxtPicture
-        class="mx-auto block w-full max-w-xl"
+      <NuxtImg
+        class="mx-auto block h-auto w-full max-w-xl rounded-lg"
         :src="talk.image"
-        :img-attrs="{ class: 'block h-auto w-full rounded-lg' }"
         sizes="100vw sm:576px"
         :alt="t('ui.cover', { title: talk.title })"
         :width="talk.imageWidth"

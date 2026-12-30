@@ -62,7 +62,7 @@ export default defineConfig(
   },
   {
     files: ['**/*.toml'],
-    // Netlify固有の動作検証とは別に、TOMLの推奨ルールを使う。
+    // TOMLの推奨ルールを使う。
     extends: [toml.configs.recommended]
   }
 )
