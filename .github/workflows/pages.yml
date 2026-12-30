@@ -1,4 +1,4 @@
-name: GitHub Pages に公開
+name: pages
 
 on:
   push:
