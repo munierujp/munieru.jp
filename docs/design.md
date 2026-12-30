@@ -22,7 +22,7 @@
 - 登壇一覧: `app/components/AppTalks.vue`
 - 支援先一覧: `app/components/AppSupport.vue`
 - 言語選択メニュー: `app/components/AppLanguageSelect.vue`の`UDropdownMenu`
-- テーマ選択メニュー: `app/components/AppThemeSelect.vue`の`UColorModeSelect`
+- テーマ選択メニュー: `app/components/AppThemeSelect.vue`の`USelect`
 - テーマ選択の円形表示: `app/utils/iconSelectUi.ts`（言語ボタンは`UButton square`で表示）
 - 作品カード: `app/components/AppWorkCard.vue`
 - 書籍カード: `app/components/AppBookCard.vue`
@@ -56,7 +56,7 @@ HTMLをJavaScript文字列として編集する必要はありません。
 - 言語は言語切り替えアイコン、テーマは状態アイコンを表示する44pxの円形トリガーです。言語は`UButton`からリンクのメニューを開き、テーマはセレクトの文字・下向き矢印を隠します。選択肢には文字を表示します。GitHub・Xへのアイコンリンクも円形です。
 - テーマの状態アイコンは`iconSelectUi.leadingIcon`で`text-default`を指定し、言語アイコンと同じ色にします。ライト／ダークのどちらでも通常の文字色に追従させ、円形トリガー内で識別しやすくします。
 - 言語・テーマの選択やメニュー項目の操作は、ブラウザで確認します。
-- フォントは端末搭載の書体を使うため自動フォントだけを無効にします。テーマ選択はNuxt UIのColor Mode連携を使い、メニュー用のLucideアイコンはローカルにバンドルします。
+- フォントは端末搭載の書体を使うため自動フォントだけを無効にします。テーマ選択はNuxt Color Modeの標準APIを使い、メニュー用のLucideアイコンはローカルにバンドルします。
 
 ### ページ遷移の通知
 
@@ -97,9 +97,9 @@ HTMLをJavaScript文字列として編集する必要はありません。
 
 テーマはシステム・ライト・ダークから選択でき、ブラウザへ保存します。
 保存できない環境ではそのページ内で切り替えます。システム選択時はOS設定の変更にも追従します。別タブで選択されたテーマは再読み込み時に反映します。
-`UColorModeSelect`と、Nuxt UIが自動登録するNuxt Color Modeが、初期描画前の適用・OS追従・保存を担当します。localStorageの保存キーは標準の`nuxt-color-mode`を使い、独自指定しません。
-静的HTMLでは保存値が分からないため、`AppThemeSelect`内の`UColorModeSelect`はクライアント初期化まで無効なシステム選択のフォールバックを表示します。読み上げ名は日本語で「表示モードを選択」、英語で「Select appearance」に固定し、現在値の管理は公式コンポーネントへ任せます。
-言語選択は`AppLanguageSelect`、テーマ選択は`AppThemeSelect`へまとめ、`AppHeader`は配置を担当します。ヘッダーをコンパクトに保つためトリガーは文字を省いた円形アイコンとし、44pxの操作領域を確保します。選択肢はメニュー内で文字を表示します。言語は`UDropdownMenu`と`UButton square`、テーマは`UColorModeSelect`と`app/utils/iconSelectUi.ts`で表示します。言語の選択肢は`useSwitchLocalePath()`が生成したURLへのリンクとし、別タブで開く・URLをコピーする操作にも対応します。閉じたメニューの選択肢は初期HTMLには出力されないため、言語版の通知は引き続きhreflang・サイトマップで行います。
+固定3項目の選択には検索を持たない`USelect`を使い、`useColorMode().preference`へ接続します。選択肢の翻訳・アイコンはNuxt UI、初期描画前の適用・OS追従・保存はNuxt UIが自動登録するNuxt Color Modeを使います。localStorageの保存キーは標準の`nuxt-color-mode`を使い、独自指定しません。
+静的HTMLでは保存値が分からないため、`AppThemeSelect`内の`USelect`は`colorMode.unknown`でクライアント初期化まで無効なシステム選択を表示します。読み上げ名は日本語で「表示モードを選択」、英語で「Select appearance」に固定し、現在値はNuxt Color Modeで管理します。
+言語選択は`AppLanguageSelect`、テーマ選択は`AppThemeSelect`へまとめ、`AppHeader`は配置を担当します。ヘッダーをコンパクトに保つためトリガーは文字を省いた円形アイコンとし、44pxの操作領域を確保します。選択肢はメニュー内で文字を表示します。言語は`UDropdownMenu`と`UButton square`、テーマは`USelect`と`app/utils/iconSelectUi.ts`で表示します。言語の選択肢は`useSwitchLocalePath()`が生成したURLへのリンクとし、別タブで開く・URLをコピーする操作にも対応します。閉じたメニューの選択肢は初期HTMLには出力されないため、言語版の通知は引き続きhreflang・サイトマップで行います。
 [Googleの多言語サイト向け推奨](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites?hl=ja)に合わせ、ブラウザ言語やCookieから言語を推測して自動転送しません。`detectBrowserLanguage: false`とし、`/`は日本語、`/en/`は英語を表示します。言語の変更は利用者の操作によるURL切り替えに任せ、リロード後もそのURLの言語を維持します。各言語のURLはcanonical・hreflang・サイトマップで検索エンジンへ伝えます。
 メニューの開閉・キー操作・フォーカス管理はライブラリへ委譲します。
 アクセント色と本文色はNuxt UI標準のcyan・zincです。`app/app.config.ts`でパレットを選びます。各セクションの見出しは中央揃えにし、見出し幅に沿う下線を付けています。リンク・スキル・支援の一覧も中央に配置し、カード内の配置は維持します。セクション見出しは本文と一緒にスクロールし、画面上部には固定しません。作品・書籍・登壇は日付の新しい順で固定表示します。
