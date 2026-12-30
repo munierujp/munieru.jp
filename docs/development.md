@@ -48,7 +48,7 @@ npm run preview
 
 `npm run build`は`nuxt build`、`npm run generate`は`nuxt generate`を実行します。
 GitHub Pagesへの静的公開とローカルプレビューには、事前描画する`npm run generate`を使います。
-[公開ワークフロー](../.github/workflows/pages.yml)がNuxt標準の `.output/public/` をデプロイします。
+[公開ワークフロー](../.github/workflows/github-pages.yml)がNuxt標準の `.output/public/` をデプロイします。
 Nuxtが互換用に作成する`dist`は、この出力先へのリンクです。生成物としてGit管理・型チェックから除外します。
 本番用のNodeサーバーやAPIは不要です。
 
@@ -100,7 +100,7 @@ PR・既定ブランチ（master）へのpush・手動実行で、以下のチ�
 actionlint以外の各ワークフローは`.nvmrc`のNode.jsを使い、`npm ci`を先に実行します。
 各ジョブでsetup-npmを使い、開発環境と同じnpmを実行します。
 リポジトリを参照するActionsは完全なコミットSHAで固定し、コメントに完全なリリースバージョンを記載します。Dockerイメージはバージョンとdigestで固定します。既定の権限は`contents: read`です。Pagesのデプロイには`pages: write`と`id-token: write`を使います。
-`pages.yml`は元リポジトリのmasterへのpushと同ブランチの手動実行でGitHub Pagesに公開します。依存更新はRenovateで行います。
+`github-pages.yml`は元リポジトリのmasterへのpushと同ブランチの手動実行でGitHub Pagesに公開します。依存更新はRenovateで行います。
 
 生成HTML・画像・配信サーバーの結合テストは[Issue #451](https://github.com/munierujp/munieru.jp/issues/451)で管理します。
 
