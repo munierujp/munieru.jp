@@ -1,4 +1,4 @@
-[![pages](https://github.com/munierujp/munieru.jp/actions/workflows/pages.yml/badge.svg)](https://github.com/munierujp/munieru.jp/actions/workflows/pages.yml)
+[![github-pages](https://github.com/munierujp/munieru.jp/actions/workflows/github-pages.yml/badge.svg)](https://github.com/munierujp/munieru.jp/actions/workflows/github-pages.yml)
 [![typecheck](https://github.com/munierujp/munieru.jp/actions/workflows/typecheck.yml/badge.svg)](https://github.com/munierujp/munieru.jp/actions/workflows/typecheck.yml)
 [![eslint](https://github.com/munierujp/munieru.jp/actions/workflows/eslint.yml/badge.svg)](https://github.com/munierujp/munieru.jp/actions/workflows/eslint.yml)
 [![secretlint](https://github.com/munierujp/munieru.jp/actions/workflows/secretlint.yml/badge.svg)](https://github.com/munierujp/munieru.jp/actions/workflows/secretlint.yml)

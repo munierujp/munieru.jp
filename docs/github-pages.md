@@ -18,7 +18,7 @@
 
 ## 公開の設定
 
-[参考にしたsukueraの構成](https://github.com/munierujp/sukuera/blob/main/.github/workflows/pages.yml)に合わせ、[公開ワークフロー](../.github/workflows/pages.yml)で生成とデプロイを分ける。こちらでは `nitro.preset: 'static'` で既に必要なHTMLを生成できる。実験的なエラーページ事前描画は使わない。
+[参考にしたsukueraの構成](https://github.com/munierujp/sukuera/blob/main/.github/workflows/pages.yml)に合わせ、[公開ワークフロー](../.github/workflows/github-pages.yml)で生成とデプロイを分ける。こちらでは `nitro.preset: 'static'` で既に必要なHTMLを生成できる。実験的なエラーページ事前描画は使わない。
 
 1. DNSの全レコード・TTL、Netlifyの公開コミットと設定を保存する。現状の観測値はNSがStar Domain、頂点のAが `104.198.14.52`。直前に再取得し、必要なら事前にTTLを短縮して旧TTL分待つ。GitHubのアカウント設定でドメイン所有権をTXTで検証する。
 2. 移行PRのマージ前にNetlifyの自動公開を止める。Settings → Pages のSourceをGitHub Actionsにする。環境 `github-pages` の公開元を `master` に限定する。Custom domain に `munieru.jp` を保存してからDNSを変更する。Actions公開ではCNAMEファイルは不要。

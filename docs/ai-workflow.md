@@ -6,7 +6,7 @@
 
 最初に`git status --short`・現在のブランチ・差分を確認し、依頼前からある変更と今回の変更を区別します。利用者の変更を破棄したり、関係のない修正を一緒にコミットしたりしません。
 
-依存バージョンとコマンドは`package.json`・`.nvmrc`、公開先は`.github/workflows/pages.yml`、現在の実装はソースを確認します。チャットの過去の説明や、以前取得した検証結果だけを現状の根拠にしません。環境構築と各コマンドの前提は[開発・検証ガイド](development.md)に従います。
+依存バージョンとコマンドは`package.json`・`.nvmrc`、公開先は`.github/workflows/github-pages.yml`、現在の実装はソースを確認します。チャットの過去の説明や、以前取得した検証結果だけを現状の根拠にしません。環境構築と各コマンドの前提は[開発・検証ガイド](development.md)に従います。
 
 PRを扱う場合は、現在のブランチで`gh pr view --json number,url,baseRefName,headRefName,headRefOid,body`を実行して対象を特定します。PR番号・ベースブランチ・HEADを固定値として引き継ぎません。Issueの状態・レビューの解決状態・チェック結果も、その都度取得します。
 
