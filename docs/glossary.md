@@ -19,7 +19,7 @@
 | 日本語 | 英語 | 指す範囲 | データ名・型または翻訳キー |
 | --- | --- | --- | --- |
 | プロフィール | Profile | 本人の画像、名前、自己紹介、個人開発、趣味。本文はサイト全体の説明文（`nuxtSiteConfig.description`）と区別する。 | 本文は `profile.summary`、`profile.development`、`profile.hobbies` |
-| リンク | Links | SNSなど外部サービスでの活動先。個々の項目を「サービスリンク」と呼ぶ。 | `serviceLinks`・`ServiceLink` |
+| リンク | Links | SNSなど外部サービスでの活動先へのリンク。 | `serviceLinks`・`ServiceLink` |
 | スキル | Skills | 扱う技術。技術名とアイコンを表示し、リンクは付けない。 | `skills`・`Skill` |
 | 作品 | Works | 自分で開発したウェブアプリ、Chrome拡張機能、ライブラリ、CLI。 | `works`・`Work` |
 | 書籍 | Books | 執筆や寄稿に関わった本。寄稿した章は書籍の紹介文に含める。 | `books`・`Book` |
